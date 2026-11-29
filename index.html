@@ -637,7 +637,7 @@ var pin=document.getElementById("pinata");
 var burstTimer=null,calm=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
 function candySvg(c){var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><polygon points="0,2 9,10 0,18" fill="'+c+'"/><polygon points="30,2 21,10 30,18" fill="'+c+'"/><ellipse cx="15" cy="10" rx="9.5" ry="7.5" fill="'+c+'" stroke="#3A2748" stroke-width="1.6"/><path d="M10 6.5q5 3.5 0 7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';}
 pin.addEventListener("click",function(ev){
-  pinKick(ev);pinAskMotion();
+  pinKick(ev);
   var cols=["#F3D96A","#B68FC4","#B1B9A2","#C9A3D6","#C9A9D8","#E8D27A"];
   function fling(el,dmin,dmax,fall,life){var a=Math.random()*Math.PI*2,d=dmin+Math.random()*(dmax-dmin);el.style.setProperty("--dx",Math.cos(a)*d+"px");el.style.setProperty("--dy",(Math.sin(a)*d+fall)+"px");el.style.setProperty("--r",(Math.random()*900-450)+"deg");pin.appendChild(el);setTimeout(function(){el.remove();},life);}
   if(!calm){
@@ -668,23 +668,6 @@ function pinTick(t){
   pW+=acc*dt;pTh+=pW*dt;
   pin.style.transform="rotate("+pTh.toFixed(2)+"deg)";
 }
-function pinOri(e){
-  var g=e.gamma,b=e.beta;if(g==null&&b==null)return;
-  var a=(screen.orientation&&screen.orientation.angle)||window.orientation||0,tilt;
-  if(a===90)tilt=b;else if(a===270||a===-90)tilt=-b;else if(a===180)tilt=-g;else tilt=g;
-  if(tilt==null)return;
-  pRestT=-Math.max(-35,Math.min(35,tilt))*.7;pMotion=true;
-}
-function pinAskMotion(){
-  try{
-    if(window.__pinMo)return;
-    var DO=window.DeviceOrientationEvent;
-    if(DO&&typeof DO.requestPermission==="function"){
-      DO.requestPermission().then(function(r){if(r==="granted"){window.__pinMo=1;}}).catch(function(){});
-    }
-  }catch(e){}
-}
-try{window.addEventListener("deviceorientation",pinOri);}catch(e){}
 if(!calm)requestAnimationFrame(pinTick);
 
 /* confeti: explota detrás del unicornio al entrar y queda cayendo suave mientras se navega */
