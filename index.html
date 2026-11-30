@@ -475,6 +475,23 @@ footer{padding-top:52px!important}
 :root[data-theme="dark"] .hero-search span.disp{color:#FDEFB9!important;text-shadow:0 2px 10px rgba(20,8,35,.55)!important}
 /* Novedades en celu: fotos de tamaño medio */
 @media(max-width:600px){.news .ncard{flex:0 0 64%!important}.news .ncard span{font-size:1rem!important}.news .nlist{gap:10px}}
+/* unicornio rompible */
+.pinata .cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pinata .cracks path{opacity:0;transition:opacity .15s}
+.pinata[data-crack="1"] .k1,.pinata[data-crack="2"] .k1,.pinata[data-crack="2"] .k2,.pinata[data-crack="3"] .k1,.pinata[data-crack="3"] .k2,.pinata[data-crack="3"] .k3{opacity:1}
+.pinata .cracks path{opacity:0}
+.pinata[data-crack="1"] .cracks .k1,.pinata[data-crack="2"] .cracks .k1,.pinata[data-crack="2"] .cracks .k2,.pinata[data-crack="3"] .cracks .k1,.pinata[data-crack="3"] .cracks .k2,.pinata[data-crack="3"] .cracks .k3{opacity:1}
+.pinata img{transition:filter .2s}
+.pinata.shake img{animation:pshake .3s ease}
+@keyframes pshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px) scale(.97)}45%{transform:translate(5px,-2px) scale(1.03)}70%{transform:translate(-3px,1px)}}
+.pinata.broken img,.pinata.broken .cracks{visibility:hidden}
+.pinata .half{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none;will-change:transform,opacity}
+.pinata .half.l{clip-path:polygon(0 0,52% 0,45% 18%,56% 36%,46% 58%,55% 80%,49% 100%,0 100%);transform-origin:30% 60%;animation:hfl 1.9s cubic-bezier(.4,0,.8,.6) forwards}
+.pinata .half.r{clip-path:polygon(52% 0,100% 0,100% 100%,49% 100%,55% 80%,46% 58%,56% 36%,45% 18%);transform-origin:70% 60%;animation:hfr 1.9s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes hfl{0%{transform:none;opacity:1}20%{transform:translate(-14px,-6px) rotate(-5deg)}100%{transform:translate(-120px,520px) rotate(-55deg);opacity:0}}
+@keyframes hfr{0%{transform:none;opacity:1}20%{transform:translate(14px,-6px) rotate(5deg)}100%{transform:translate(120px,540px) rotate(60deg);opacity:0}}
+.pinata.reborn img{animation:preborn .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes preborn{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
 /* tipografía: textos en minúscula más livianos */
 body{font-weight:400}
 p,li,small,.note,.empty,.hw-tx,.hw-tx *,.ct-tx,.ct-tx span,.ct-tx small,.ountil,.osub,.otags li,.legal,.legal *,.addr,.addr small,.ab-card p,.cu-b,.odesc,.catcard .lab small,.ct-row small,.how-list li,.how-list li *{font-weight:500!important}
@@ -914,6 +931,7 @@ var pin=document.getElementById("pinata");
 var burstTimer=null,calm=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
 function candySvg(c){var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><polygon points="0,2 9,10 0,18" fill="'+c+'"/><polygon points="30,2 21,10 30,18" fill="'+c+'"/><ellipse cx="15" cy="10" rx="9.5" ry="7.5" fill="'+c+'" stroke="#3A2748" stroke-width="1.6"/><path d="M10 6.5q5 3.5 0 7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';}
 pin.addEventListener("click",function(ev){
+  if(pin.classList.contains("broken"))return;
   pinKick(ev);
   var cols=["#F3D96A","#B68FC4","#B1B9A2","#C9A3D6","#C9A9D8","#E8D27A"];
   function fling(el,dmin,dmax,fall,life){var a=Math.random()*Math.PI*2,d=dmin+Math.random()*(dmax-dmin);el.style.setProperty("--dx",Math.cos(a)*d+"px");el.style.setProperty("--dy",(Math.sin(a)*d+fall)+"px");el.style.setProperty("--r",(Math.random()*900-450)+"deg");pin.appendChild(el);setTimeout(function(){el.remove();},life);}
@@ -928,6 +946,40 @@ pin.addEventListener("click",function(ev){
 });
 
 /*PINJS*/
+/* el unicornio se rompe como una piñata: 7 toques */
+(function(){
+  var HITS=7,hits=0,idle=null,img=pin.querySelector("img");
+  var cr=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  cr.setAttribute("viewBox","0 0 100 100");cr.setAttribute("preserveAspectRatio","none");cr.setAttribute("class","cracks");cr.setAttribute("aria-hidden","true");
+  cr.innerHTML='<g fill="none" stroke="#3A2748" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="k1" d="M52 30 L47 40 L54 47 L49 56"/><path class="k2" d="M38 62 L46 58 L50 66 L58 62 M54 47 L63 45 L67 38"/><path class="k3" d="M49 56 L45 70 L51 78 M58 62 L66 70 L63 80 M47 40 L38 38 L33 44"/></g>';
+  pin.appendChild(cr);
+  function setStage(){var st=hits>=6?3:hits>=4?2:hits>=2?1:0;pin.setAttribute("data-crack",st);}
+  function reset(){hits=0;setStage();}
+  function rain(){
+    var cols=["#F3D96A","#B68FC4","#B1B9A2","#C9A3D6","#C9A9D8","#E8D27A"];
+    for(var i=0;i<140;i++){
+      var el=document.createElement("span"),a=Math.random()*Math.PI*2,d=120+Math.random()*320;
+      if(i%3===0){el.className="candy";el.style.backgroundImage=candySvg(cols[i%cols.length]);}
+      else{el.className="bit";el.style.background=cols[i%cols.length];}
+      el.style.setProperty("--dx",Math.cos(a)*d+"px");el.style.setProperty("--dy",(Math.sin(a)*d+200)+"px");el.style.setProperty("--r",(Math.random()*900-450)+"deg");
+      pin.appendChild(el);(function(e){setTimeout(function(){e.remove();},2400);})(el);
+    }
+  }
+  function breakIt(){
+    pin.classList.add("broken");pin.setAttribute("data-crack","0");
+    var src=img.getAttribute("src");
+    ["l","r"].forEach(function(side){var h=document.createElement("i");h.className="half "+side;h.style.backgroundImage='url("'+src+'")';pin.appendChild(h);setTimeout(function(){h.remove();},2600);});
+    rain();confettiBurst();confettiBurst();
+    setTimeout(function(){pin.classList.remove("broken");pin.classList.add("reborn");reset();setTimeout(function(){pin.classList.remove("reborn");},900);},4200);
+  }
+  pin.addEventListener("click",function(){
+    if(pin.classList.contains("broken"))return;
+    hits++;clearTimeout(idle);idle=setTimeout(reset,7000);
+    pin.classList.remove("shake");void pin.offsetWidth;pin.classList.add("shake");
+    if(hits>=HITS){clearTimeout(idle);breakIt();}else setStage();
+  });
+})();
+
 /* unicornio péndulo: se mueve siempre, reacciona al toque y al giroscopio */
 var pTh=-35,pW=0,pRest=0,pRestT=0,pLast=0,pMotion=false,PK=3.4,PA=9;
 function pinKick(ev){
