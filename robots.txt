@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fabiolacotillon.github.io/sitemap.xml
+Sitemap: https://fabiolacotillon.com.ar/sitemap.xml
