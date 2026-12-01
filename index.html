@@ -563,6 +563,9 @@ html.scrolling .snow i,html.scrolling .snow i b,html.scrolling .xl:before,html.s
 #list .card,.grid .card{content-visibility:auto;contain-intrinsic-size:auto 380px}
 html.xmas .card .body{padding-left:25px!important;padding-right:25px!important;padding-bottom:26px!important}
 html.xmas .ncard span{padding-left:22px!important;padding-bottom:24px!important}
+/* cartel de instalar la app: queda por encima y el botón de música se oculta mientras se ve */
+.inst{z-index:90}
+html:has(#inst:not([hidden])) .xmus,html:has(#inst:not([hidden])) .totop{display:none!important}
 /* tipografía: textos en minúscula más livianos */
 body{font-weight:400}
 p,li,small,.note,.empty,.hw-tx,.hw-tx *,.ct-tx,.ct-tx span,.ct-tx small,.ountil,.osub,.otags li,.legal,.legal *,.addr,.addr small,.ab-card p,.cu-b,.odesc,.catcard .lab small,.ct-row small,.how-list li,.how-list li *{font-weight:500!important}
