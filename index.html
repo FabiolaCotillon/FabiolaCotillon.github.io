@@ -570,6 +570,9 @@ html:has(#inst:not([hidden])) .xmus,html:has(#inst:not([hidden])) .totop{display
 #splash{display:none}
 html.spl,html.spl body{overflow:hidden}
 html.spl #splash{display:flex;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 36%,#D2B3DD 0,#B68FC4 55%,#A276B4 100%);color:#3A2748;transition:opacity .55s ease,visibility .55s;overflow:hidden}
+html.spa #splash{background:#FDEFB9}
+html.spa #splash:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 36%,#D2B3DD 0,#B68FC4 55%,#A276B4 100%);opacity:0;animation:spafade .7s ease-out .25s forwards}
+@keyframes spafade{to{opacity:1}}
 html.spl #splash.out{opacity:0;visibility:hidden}
 .sp-wrap{display:flex;flex-direction:column;align-items:center;transition:transform .55s cubic-bezier(.4,0,.7,.3)}
 html.spl #splash.out .sp-wrap{transform:scale(.88) translateY(-10px)}
@@ -592,7 +595,7 @@ p,li,small,.note,.empty,.hw-tx,.hw-tx *,.ct-tx,.ct-tx span,.ct-tx small,.ountil,
 .body h3,.ocard .body h3,.catcard .lab b,.ncard span,.price,.oprice,.cm-item .nm{font-weight:600!important}
 p strong,li strong,p b,li b{font-weight:600!important}
 </style>
-<script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl";sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
+<script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp-wrap"><div class="sp-box"><i class="sp-sh"></i><img class="sp-uni" src="img/uni-crema.png" alt=""></div><img class="sp-logo" src="img/fabiola-crema.png" alt=""></div></div>
