@@ -616,6 +616,12 @@ html:has(.lb:not([hidden])) .slupa,html:has(.catmenu:not([hidden])) .slupa,html:
 html.sopen .fback{display:none!important}
 html.sopen .slupa{opacity:1;transform:none;pointer-events:auto}
 html:has(.lb:not([hidden])) .sbar,html:has(.catmenu:not([hidden])) .sbar,html:has(.aboutpanel:not([hidden])) .sbar,html:has(.contactpanel:not([hidden])) .sbar{display:none!important}
+body.searching .offers,body.searching .stage{display:none!important}
+html,body,.pinata,button,a,.card,.catcard{touch-action:manipulation}
+.pinata{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{background-image:repeating-linear-gradient(90deg,#EBDDF1 0 64px,#DCC4E6 64px 128px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){background-image:repeating-linear-gradient(90deg,#4C2B5A 0 64px,#43254F 64px 128px)}}
+:root[data-theme="dark"]{background-image:repeating-linear-gradient(90deg,#4C2B5A 0 64px,#43254F 64px 128px)}
 /* barra inferior */
 :root{--nb:96px}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--nb) + 16px + env(safe-area-inset-bottom,0px))}
@@ -633,7 +639,9 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--nb) + 16
 #list{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 .fab{bottom:calc(var(--nb) + 12px + env(safe-area-inset-bottom,0px))}
 .fback{bottom:auto;left:14px;top:calc(12px + env(safe-area-inset-top,0px));min-height:48px;font-size:1rem;padding:0 18px 0 12px;z-index:7}
-body:has(.fback:not([hidden])){padding-top:calc(68px + env(safe-area-inset-top,0px))}
+body:has(.fback:not([hidden]))::before{content:"";display:block;height:68px;background-image:repeating-linear-gradient(90deg,#EBDDF1 0 64px,#DCC4E6 64px 128px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body:has(.fback:not([hidden]))::before{background-image:repeating-linear-gradient(90deg,#4C2B5A 0 64px,#43254F 64px 128px)}}
+:root[data-theme="dark"] body:has(.fback:not([hidden]))::before{background-image:repeating-linear-gradient(90deg,#4C2B5A 0 64px,#43254F 64px 128px)}
 html:has(.lb:not([hidden])) :is(.topnav,.fab,.fback,.totop,.xmus){display:none!important}
 .totop{bottom:calc(var(--nb) + 82px + env(safe-area-inset-bottom,0px))}
 html.xmas .xmus{bottom:calc(var(--nb) + 80px + env(safe-area-inset-bottom,0px))}
@@ -1370,7 +1378,7 @@ function wrap(inner){return '<div class="wrap">'+inner+'</div>';}
 function back(to,text){return '<button type="button" class="back" data-to="'+to+'">‹ '+text+'</button>';}
 var searchShown=false;
 function render(){
-  var out="";syncNav();document.body.classList.toggle("incat",active!=="all"||(term!==""&&searchShown));
+  var out="";syncNav();document.body.classList.toggle("incat",active!=="all"||(term!==""&&searchShown));document.body.classList.toggle("searching",term!=="");
   if(term!==""){
     var res=PRODUCTS.filter(function(p){return (p.n+" "+p.d).toLowerCase().indexOf(term)>-1;});
     listEl.innerHTML=res.length?wrap('<h2 class="disp pill">Resultados</h2><p class="note">'+res.length+(res.length===1?' producto':' productos')+'</p><div class="grid">'+res.map(productCard).join('')+'</div>'):'<p class="empty">No encontramos nada con esa búsqueda. Probá con otra palabra o escribinos por WhatsApp.</p>';
