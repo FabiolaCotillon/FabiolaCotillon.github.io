@@ -649,6 +649,14 @@ html.xmas .xmus{bottom:calc(var(--nb) + 80px + env(safe-area-inset-bottom,0px))}
 html:has(.catmenu:not([hidden])) :is(.fab,.fback,.totop,.xmus),html:has(.aboutpanel:not([hidden])) :is(.fab,.fback,.totop,.xmus),html:has(.contactpanel:not([hidden])) :is(.fab,.fback,.totop,.xmus){visibility:hidden}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .topnav .tn-in,:root:not([data-theme="light"]) .catmenu,:root:not([data-theme="light"]) .aboutpanel,:root:not([data-theme="light"]) .contactpanel{background:rgba(36,22,54,.96)}:root:not([data-theme="light"]) .topnav .tn-in{background:rgba(36,22,54,.8)}:root:not([data-theme="light"]) .topnav .tn-btn{background:transparent}:root:not([data-theme="light"]) .topnav .tn-btn.on,:root:not([data-theme="light"]) .topnav .tn-btn[aria-expanded="true"]{background:#B68FC4;color:#3A2748}}
 :root[data-theme="dark"] .topnav .tn-in,:root[data-theme="dark"] .catmenu,:root[data-theme="dark"] .aboutpanel,:root[data-theme="dark"] .contactpanel{background:rgba(36,22,54,.96)}:root[data-theme="dark"] .topnav .tn-btn{background:transparent}
+
+/* avisos push */
+.notif{max-width:520px;margin:0 auto 22px;padding:0 20px;text-align:center;position:relative;z-index:2}
+.notif[hidden]{display:none}
+.notif-btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;background:#B68FC4;color:#3A2748;font:700 .95rem "Fredoka",system-ui,sans-serif;padding:11px 22px;border-radius:999px;box-shadow:0 8px 18px rgba(98,64,128,.22);-webkit-tap-highlight-color:transparent}
+.notif-btn:active{transform:scale(.97)}
+.notif-btn svg{width:20px;height:20px}
+.notif-msg{margin:10px auto 0;max-width:320px;font-size:.85rem;font-weight:500;line-height:1.4;color:#3A2748}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 </head>
@@ -767,6 +775,10 @@ html:has(.catmenu:not([hidden])) :is(.fab,.fback,.totop,.xmus),html:has(.aboutpa
       <li><span class="hw-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.9A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg></span><span class="hw-tx"><b>Escribinos por WhatsApp</b><span>Se abre el chat con el mensaje listo.</span></span></li>
       <li><span class="hw-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg></span><span class="hw-tx"><b>Te confirmamos</b><span>Contanos fecha y tema del cumple y te confirmamos precio, stock y entrega.</span></span></li>
     </ul>
+  </section>
+  <section class="notif" id="notif" hidden aria-label="Avisos de ofertas">
+    <button type="button" class="notif-btn" id="notifBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Avisame de ofertas y novedades</button>
+    <p class="notif-msg" id="notifMsg" hidden></p>
   </section>
 <footer>
   <canvas id="pile" aria-hidden="true"></canvas>
@@ -1903,6 +1915,38 @@ s.addEventListener("click",end);})();
   var had=false;q.addEventListener("input",function(){var was=h.value.trim()!=="";h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));if(!was&&q.value.trim()!=="")setTimeout(function(){try{scrollList();}catch(e){}},60);});
   bar.addEventListener("submit",function(e){e.preventDefault();h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));open(false);doSearch();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!bar.hidden)open(false);});
+})();
+</script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+/* avisos push (OneSignal) */
+(function(){
+  var box=document.getElementById("notif"),btn=document.getElementById("notifBtn"),msg=document.getElementById("notifMsg");
+  if(!box||!btn)return;
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  var can=("Notification" in window&&"serviceWorker" in navigator&&"PushManager" in window);
+  function say(t){msg.textContent=t;msg.hidden=!t;}
+  if(ios&&!standalone){box.hidden=false;btn.addEventListener("click",function(){say("En iPhone: tocá Compartir, elegí \"Agregar a inicio\", abrí Fabiola desde ahí y activá los avisos.");});return;}
+  if(!can)return;
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(function(OneSignal){
+    try{
+      OneSignal.init({appId:"09b398af-da34-4cce-97f6-0dc820e3f524",serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:"/"},notifyButton:{enable:false}}).then(function(){
+        function refresh(){
+          var on=OneSignal.Notifications.permission===true,denied=("Notification" in window&&Notification.permission==="denied");
+          if(on){box.hidden=true;return;}
+          box.hidden=false;
+          if(denied){btn.hidden=true;say("Tenés los avisos bloqueados. Podés activarlos desde los ajustes del navegador.");}
+        }
+        refresh();
+        OneSignal.Notifications.addEventListener("permissionChange",function(){refresh();});
+        btn.addEventListener("click",function(){
+          OneSignal.Notifications.requestPermission().then(function(){refresh();if(OneSignal.Notifications.permission===true)say("¡Listo! Te vamos a avisar de las ofertas.");});
+        });
+      }).catch(function(){});
+    }catch(e){}
+  });
 })();
 </script>
 </body>
