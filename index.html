@@ -673,6 +673,32 @@ html:has(.catmenu:not([hidden])) :is(.fab,.fback,.totop,.xmus),html:has(.aboutpa
 .nc-no{background:transparent;color:#3A2748}
 .nc-yes{background:#B68FC4;color:#3A2748}
 body:has(.lb:not([hidden])) .pushbox{display:none!important}
+html:has(.catmenu:not([hidden])),html:has(.aboutpanel:not([hidden])),html:has(.contactpanel:not([hidden])){overflow:hidden}
+.tn-in{position:relative;touch-action:none}
+.tn-pill{position:absolute;top:8px;left:0;height:64px;border-radius:24px;background:#B68FC4;pointer-events:none;z-index:0;opacity:0;transition:opacity .12s}
+.tn-in.drag .tn-pill{opacity:1}
+.tn-in.drag .tn-btn.on,.tn-in.drag .tn-btn[aria-expanded="true"]{background:transparent!important}
+.tn-in.drag .tn-btn{position:relative;z-index:1}
+.tn-in.drag .tn-btn.hot{color:#3A2748}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tn-pill{background:#8A66A0}:root:not([data-theme="light"]) .tn-in.drag .tn-btn.hot{color:#FFF3C8}}
+:root[data-theme="dark"] .tn-pill{background:#8A66A0}:root[data-theme="dark"] .tn-in.drag .tn-btn.hot{color:#FFF3C8}
+.catmenu .cm-in{position:relative}
+.cm-pill{position:absolute;left:4px;right:4px;top:0;height:40px;border-radius:16px;background:#E4D2EC;pointer-events:none;z-index:0;opacity:0;transition:opacity .12s}
+.cm-in.drag .cm-pill{opacity:1}
+.cm-in .cm-item,.cm-in .px-bar{position:relative;z-index:1}
+.cm-in.drag .cm-item,.cm-in.drag .cm-item.cur,.cm-in.drag .cm-item:hover,.cm-in.drag .cm-item:active{background:transparent!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cm-pill{background:#6B5496}}
+:root[data-theme="dark"] .cm-pill{background:#6B5496}
+/* botones flotantes más transparentes */
+.fab,.fab.mini,.fback,html.xmas .xmus,html.xmas .xmus.mini,.sbar{opacity:.8}
+.totop.on,.slupa.on,html.sopen .slupa{opacity:.8}
+/* paneles y visor de fotos un poco transparentes */
+.catmenu,.aboutpanel,.contactpanel{background:rgba(253,239,185,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.catmenu .cm-in{background:rgba(255,255,255,.72)}
+.ab-card{background:rgba(255,255,255,.74)}.how-list{background:rgba(255,255,255,.76)}.ct-row{background:rgba(255,255,255,.76)}
+.lb{background:rgba(40,22,58,.74)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .catmenu,:root:not([data-theme="light"]) .aboutpanel,:root:not([data-theme="light"]) .contactpanel{background:rgba(50,33,73,.82)}:root:not([data-theme="light"]) .catmenu .cm-in{background:rgba(64,44,93,.7)}:root:not([data-theme="light"]) .ab-card{background:rgba(64,44,93,.74)}:root:not([data-theme="light"]) .how-list,:root:not([data-theme="light"]) .ct-row{background:rgba(64,44,93,.76)}}
+:root[data-theme="dark"] .catmenu,:root[data-theme="dark"] .aboutpanel,:root[data-theme="dark"] .contactpanel{background:rgba(50,33,73,.82)}:root[data-theme="dark"] .catmenu .cm-in{background:rgba(64,44,93,.7)}:root[data-theme="dark"] .ab-card{background:rgba(64,44,93,.74)}:root[data-theme="dark"] .how-list,:root[data-theme="dark"] .ct-row{background:rgba(64,44,93,.76)}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 </head>
@@ -1476,10 +1502,63 @@ function scrollList(){enterAnim();var el=document.getElementById("list"),rm=wind
 /* menú superior */
 var tnHome=document.getElementById("tnHome"),tnCats=document.getElementById("tnCats"),cmEl=document.getElementById("catmenu");
 var tnAbout=document.getElementById("tnAbout"),apEl=document.getElementById("aboutpanel");
+/* con un panel abierto, el fondo no se desliza */
+document.addEventListener("touchmove",function(e){
+  if(cmEl.hidden&&apEl.hidden&&cpEl.hidden)return;
+  var pn=e.target.closest&&e.target.closest(".catmenu,.aboutpanel,.contactpanel");
+  if(pn&&pn.scrollHeight>pn.clientHeight+1)return;
+  e.preventDefault();
+},{passive:false});
+/* el marcador sigue al dedo en la barra inferior */
+(function(){
+  var bar=document.querySelector("#topnav .tn-in");if(!bar)return;
+  var pill=document.createElement("i");pill.className="tn-pill";bar.insertBefore(pill,bar.firstChild);
+  var btns=[].slice.call(bar.querySelectorAll(".tn-btn")),sx=0,drag=false,hot=null;
+  function at(x){var best=btns[0],bd=1e9;btns.forEach(function(b){var r=b.getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=b;}});return best;}
+  function place(x){var br=bar.getBoundingClientRect(),b=at(x),r=b.getBoundingClientRect(),w=r.width;
+    var l=Math.max(6,Math.min(br.width-w-6,x-br.left-w/2));
+    pill.style.width=w+"px";pill.style.transition="opacity .12s";pill.style.transform="translateX("+l+"px)";
+    if(hot!==b){if(hot)hot.classList.remove("hot");hot=b;b.classList.add("hot");}}
+  bar.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;drag=false;},{passive:true});
+  bar.addEventListener("touchmove",function(e){var t=e.touches[0];
+    if(!drag&&Math.abs(t.clientX-sx)<8)return;
+    drag=true;bar.classList.add("drag");place(t.clientX);e.preventDefault();},{passive:false});
+  function end(e,ok){
+    if(!drag)return;
+    var t=e.changedTouches&&e.changedTouches[0],b=hot;
+    bar.classList.remove("drag");if(hot){hot.classList.remove("hot");hot=null;}
+    drag=false;
+    if(ok&&b)e.preventDefault(); /* al soltar no se abre nada */
+  }
+  bar.addEventListener("touchend",function(e){end(e,true);},{passive:false});
+  bar.addEventListener("touchcancel",function(e){end(e,false);},{passive:true});
+})();
 function menuOpen(o){cmEl.hidden=!o;tnCats.setAttribute("aria-expanded",String(o));}
 function aboutOpen(o){apEl.hidden=!o;tnAbout.setAttribute("aria-expanded",String(o));if(o)apEl.scrollTop=0;}
 var tnContact=document.getElementById("tnContact"),cpEl=document.getElementById("contactpanel");
 function contactOpen(o){cpEl.hidden=!o;tnContact.setAttribute("aria-expanded",String(o));if(o)cpEl.scrollTop=0;}
+/* menú de catálogo: el marcador sigue al dedo */
+(function(){
+  var sy=0,armed=false,drag=false,hot=null,timer=null,pill=null,inn=null;
+  function items(){return [].slice.call(cmEl.querySelectorAll(".cm-item"));}
+  function pick(y){var best=null,bd=1e9;items().forEach(function(b){var r=b.getBoundingClientRect(),d=y<r.top?r.top-y:(y>r.bottom?y-r.bottom:0);if(d<bd){bd=d;best=b;}});return best;}
+  function place(y){var b=pick(y);if(!b)return;
+    if(!pill||pill.parentNode!==inn){pill=document.createElement("i");pill.className="cm-pill";inn.insertBefore(pill,inn.firstChild);}
+    pill.style.height=b.offsetHeight+"px";pill.style.transform="translateY("+b.offsetTop+"px)";hot=b;}
+  function stop(){clearTimeout(timer);armed=false;if(inn)inn.classList.remove("drag");drag=false;hot=null;}
+  cmEl.addEventListener("touchstart",function(e){
+    inn=cmEl.querySelector(".cm-in");if(inn)inn.classList.remove("drag");if(!inn||!e.target.closest(".cm-item")){armed=false;return;}
+    sy=e.touches[0].clientY;drag=false;clearTimeout(timer);
+    if(cmEl.scrollHeight>cmEl.clientHeight+1){armed=false;timer=setTimeout(function(){armed=true;},280);}else armed=true;
+  },{passive:true});
+  cmEl.addEventListener("touchmove",function(e){var y=e.touches[0].clientY;
+    if(!armed){if(Math.abs(y-sy)>8)clearTimeout(timer);return;}
+    if(!drag&&Math.abs(y-sy)<12)return;
+    drag=true;inn.classList.add("drag");place(y);e.preventDefault();},{passive:false});
+  cmEl.addEventListener("touchend",function(e){clearTimeout(timer);
+    if(drag){e.preventDefault();drag=false;armed=false;}else stop();},{passive:false}); /* al soltar no se abre nada: el marcador queda y se abre con un toque */
+  cmEl.addEventListener("touchcancel",stop,{passive:true});
+})();
 function buildMenu(){
   var h='<div class="cm-in"><div class="px-bar"><button type="button" class="px-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>';
   CATS.forEach(function(c,i){var n=inCat(c.id).length;
