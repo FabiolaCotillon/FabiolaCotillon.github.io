@@ -2135,6 +2135,7 @@ s.addEventListener("click",end);})();
   function dismissed(){try{var t=+localStorage.getItem(KEY)||0;return Date.now()-t<7*864e5;}catch(e){return false;}}
   function setOff(){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
   function hideCard(){card.classList.remove("on");setTimeout(function(){card.hidden=true;},500);}
+  function hideNow(){card.style.transition="none";card.classList.remove("on");card.hidden=true;}
   function askable(){
     if(ios&&!standalone)return true;
     if(!can||!OS)return false;
@@ -2147,11 +2148,12 @@ s.addEventListener("click",end);})();
     setTimeout(function(){if(card.classList.contains("on")&&cbt.hidden){hideCard();}},9000);
   }
   function schedule(){setTimeout(showCard,8000);}
-  cno.addEventListener("click",function(){setOff();hideCard();});
+  cno.addEventListener("click",function(){setOff();hideNow();});
   cyes.addEventListener("click",function(){
     if(ios&&!standalone){ctx.textContent=IOSMSG;cbt.hidden=true;setOff();setTimeout(hideCard,9000);return;}
     if(!OS)return;
-    OS.Notifications.requestPermission().then(function(){hideCard();if(OS.Notifications.permission===true)say("¡Listo! Te vamos a avisar de las ofertas.");});
+    hideNow();
+    OS.Notifications.requestPermission().then(function(){if(OS.Notifications.permission===true)say("¡Listo! Te vamos a avisar de las ofertas.");});
   });
   if(ios&&!standalone){box.hidden=false;btn.addEventListener("click",function(){say(IOSMSG);});schedule();return;}
   if(!can)return;
