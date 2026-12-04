@@ -1,4 +1,5 @@
 <title>Caja Fabiola</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="theme-color" content="#E6D3EC">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -93,7 +94,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 .cart{display:none;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:16px;gap:12px;flex-direction:column}
 .cart h2{font-size:1.2rem;display:flex;justify-content:space-between;align-items:center}
-.lines{display:grid;gap:10px;max-height:38vh;overflow:auto;padding-right:2px}
+.cart>*{flex:none}
+.lines{display:grid;gap:10px;padding-right:2px}
+.cart .btn.ok[disabled]{opacity:1;background:color-mix(in srgb,var(--ok) 40%,var(--surface))}
+.cart .btn.ok{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px var(--surface)}
 .line{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .line:last-child{border:0}
 .line .ln{font-weight:800;min-width:0}
@@ -116,15 +120,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .done{display:grid;gap:12px;text-align:center;padding:10px 0}
 .done h3{font-size:1.4rem;color:var(--ok)}
 .cartbar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:15;
-  border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);padding:14px 18px;font-weight:800;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(58,39,72,.3)}
-.sale-pad{height:84px}
+  border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);padding:12px 16px;font-weight:800;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(58,39,72,.3)}
+.cb-lines{display:grid;gap:3px;padding-bottom:6px;border-bottom:1px solid rgba(58,39,72,.22)}
+.cb-line{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;font-weight:700}
+.cb-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-more{font-size:.78rem;font-weight:700;opacity:.75}
+.cb-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cb-row .num{font-size:1.1rem}
+.sale-pad{height:170px}
 .sheet-open .cart{display:flex;position:fixed;z-index:40;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 48px);border-radius:22px 22px 0 0;
   padding:16px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
 .sheet-open .lines{max-height:none}
 .sheet-open .cartbar{display:none}
 @media (min-width:900px){
   .sale{grid-template-columns:minmax(0,1fr) 380px}
-  .cart{display:flex;position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);max-height:calc(100vh - 96px);overflow:auto}
+  .cart{display:flex;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto;padding:14px;gap:10px}
+  .line{gap:4px 8px;padding-bottom:7px}.line .ctl{gap:6px}.step button{width:32px;height:32px}.pin{padding:5px 8px;width:100px}
   .cartbar,.sale-pad,.closecart{display:none!important}
   .plist{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 }
@@ -157,13 +168,28 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .modal{position:fixed;inset:0;z-index:50;background:rgba(33,22,48,.55);display:grid;place-items:end center;padding:0}
 .modal>.card{width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
 @media (min-width:700px){.modal{place-items:center;padding:16px}.modal>.card{border-radius:22px}}
-.prod-row{display:grid;grid-template-columns:56px minmax(0,1fr) 112px 92px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prod-row{display:grid;grid-template-columns:56px minmax(0,1fr) 112px 92px auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .prod-row input{padding:8px 10px;text-align:right}
-@media (max-width:640px){.prod-row{grid-template-columns:56px minmax(0,1fr);}.prod-row .f{grid-column:2}.prod-row .f2{grid-column:2}}
+@media (max-width:640px){.prod-row{grid-template-columns:56px minmax(0,1fr);}.prod-row .f{grid-column:2}.prod-row .f2{grid-column:2}.prod-row .pa{grid-column:2;justify-content:flex-start}}
+.prod-row .pa{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:60;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
 .empty{text-align:center;color:var(--muted);padding:28px 10px}
 .hint{font-size:.82rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ticket imprimible */
+#ticket{display:none}
+@media print{
+  @page{margin:6mm}
+  body>*:not(#ticket){display:none!important}
+  #ticket{display:block!important;color:#000;background:#fff;font:13px/1.35 "Courier New",monospace;width:72mm;max-width:100%;margin:0 auto}
+  #ticket h1{font:700 17px/1.2 "Courier New",monospace;text-align:center;margin:0 0 2px}
+  #ticket .c{text-align:center}
+  #ticket hr{border:0;border-top:1px dashed #000;margin:6px 0}
+  #ticket .r{display:flex;justify-content:space-between;gap:8px}
+  #ticket .r span:first-child{min-width:0;overflow-wrap:anywhere}
+  #ticket .tot{font-weight:700;font-size:15px}
+}
 </style>
 
 <div class="wrap" id="root">
@@ -204,10 +230,10 @@ function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.h
 function fail(e){var m=(e&&e.message)||"No se pudo guardar.";S.err="No se pudo guardar: "+m;toast("No se pudo guardar. Probá de nuevo.");render();}
 
 /* catálogo combinado con precios y stock guardados */
-function allProducts(){
-  var out=BASE.map(function(b){var o=S.items[b.id]||{};return{id:b.id,n:b.n,c:b.c,s:b.s,k:b.k,price:isNum(o.price)?o.price:null,stock:isNum(o.stock)?o.stock:null,min:isNum(o.min)?o.min:2};});
-  Object.keys(S.items).forEach(function(id){var o=S.items[id];if(o&&o.custom&&!o.gone)out.push({id:id,n:o.n||"Producto",c:o.c||"deco",s:"",k:-1,custom:true,price:isNum(o.price)?o.price:null,stock:isNum(o.stock)?o.stock:null,min:isNum(o.min)?o.min:2});});
-  return out;
+function allProducts(inc){
+  var out=BASE.map(function(b){var o=S.items[b.id]||{};return{id:b.id,n:o.n||b.n,c:b.c,s:b.s,k:b.k,gone:!!o.gone,price:isNum(o.price)?o.price:null,stock:isNum(o.stock)?o.stock:null,min:isNum(o.min)?o.min:2};});
+  Object.keys(S.items).forEach(function(id){var o=S.items[id];if(o&&o.custom)out.push({gone:!!o.gone,id:id,n:o.n||"Producto",c:o.c||"deco",s:"",k:-1,custom:true,price:isNum(o.price)?o.price:null,stock:isNum(o.stock)?o.stock:null,min:isNum(o.min)?o.min:2});});
+  return inc?out:out.filter(function(p){return !p.gone;});
 }
 function isNum(v){return typeof v==="number"&&isFinite(v);}
 var PMAP={};
@@ -284,6 +310,19 @@ async function cobrar(){
     for(var i=0;i<lines.length;i++){var it=S.items[lines[i].id];if(it&&isNum(it.stock)){await setItem(lines[i].id,{stock:it.stock-lines[i].q});}}
   }catch(e){S.busy=false;fail(e);return;}
   S.last={sale:sale};S.cart=[];S.disc="";S.recv="";S.note="";S.busy=false;saveCart();render();
+}
+function printTicket(s){
+  var m=function(n){return money(n);};
+  var h='<h1>Fabiola Cotillón</h1><div class="c">Mendoza, Argentina</div><div class="c">'+esc(new Date(s.ts).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short"}))+'</div><hr>';
+  s.lines.forEach(function(l){h+='<div class="r"><span>'+l.q+' x '+esc(l.n)+'</span><span>'+m(l.q*l.p)+'</span></div>';});
+  h+='<hr>';
+  if(s.disc>0)h+='<div class="r"><span>Descuento</span><span>-'+m(s.disc)+'</span></div>';
+  h+='<div class="r tot"><span>TOTAL</span><span>'+m(s.total)+'</span></div><div class="r"><span>Medio de pago</span><span>'+esc(s.method)+'</span></div>';
+  if(s.paid&&s.method==="Efectivo")h+='<div class="r"><span>Recibido</span><span>'+m(s.paid)+'</span></div><div class="r"><span>Vuelto</span><span>'+m(s.paid-s.total)+'</span></div>';
+  if(s.note)h+='<hr><div>'+esc(s.note)+'</div>';
+  h+='<hr><div class="c">¡Gracias por tu compra!</div><div class="c">fabiolacotillon.com.ar</div><div class="c">Comprobante no válido como factura</div>';
+  var t=document.getElementById("ticket");if(!t){t=document.createElement("div");t.id="ticket";document.body.appendChild(t);}
+  t.innerHTML=h;setTimeout(function(){window.print();},60);
 }
 function receipt(s){
   var L=["Fabiola Cotillón",new Date(s.ts).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short"}),""];
@@ -380,7 +419,7 @@ function viewVenta(){
     '<button class="btn sec" data-act="free">Venta libre</button></div>'+
     '<div class="chips">'+chips+'</div>'+subSel+'<div id="plist"></div><div class="sale-pad"></div></section>'+
     '<aside class="cart" id="cartpanel" aria-label="Pedido"></aside>'+
-    '<button class="cartbar" id="cartbar" data-act="sheet"></button></div>';
+    '<div class="cartbar" id="cartbar" data-act="sheet" role="button" tabindex="0" aria-label="Ver pedido y cobrar"></div></div>';
 }
 function renderList(){
   var el=document.getElementById("plist");if(!el)return;
@@ -396,7 +435,9 @@ function renderList(){
 function renderBar(){
   var b=document.getElementById("cartbar");if(!b)return;
   var t=cartTotals(),n=cartCount();
-  b.innerHTML='<span>'+(n?n+(n===1?" producto":" productos"):"Pedido vacío")+'</span><span class="num">'+money(t.total)+'</span>';
+  var L=S.cart,sh=L.slice(-3),more=L.length-sh.length;
+  b.innerHTML=(n?'<span class="cb-lines">'+(more>0?'<span class="cb-more">+ '+more+(more===1?" producto más":" productos más")+'</span>':"")+sh.map(function(l){return '<span class="cb-line"><span class="cb-n">'+l.q+' x '+esc(l.n)+'</span><span class="num">'+(num(l.p)>0?money(l.q*num(l.p)):"Sin precio")+'</span></span>';}).join("")+'</span>':"")+
+    '<span class="cb-row"><span>'+(n?n+(n===1?" producto":" productos")+" · Ver y cobrar":"Pedido vacío")+'</span><span class="num">'+money(t.total)+'</span></span>';
 }
 function renderCart(){
   var el=document.getElementById("cartpanel");if(!el)return;
@@ -404,7 +445,7 @@ function renderCart(){
   if(S.last){
     var s=S.last.sale;
     el.innerHTML='<div class="done"><h3>Venta cobrada</h3><div class="big num">'+money(s.total)+'</div><div class="muted">'+esc(s.method)+(s.paid&&s.method==="Efectivo"?" · Vuelto "+money(s.paid-s.total):"")+'</div>'+
-      '<button class="btn sec" data-act="copyrec">Copiar comprobante</button><button class="btn" data-act="newsale">Nueva venta</button></div>';
+      '<button class="btn sec" data-act="printrec">Imprimir ticket</button><button class="btn sec" data-act="copyrec">Copiar comprobante</button><button class="btn" data-act="newsale">Nueva venta</button></div>';
     renderBar();return;
   }
   var t=cartTotals();
@@ -417,7 +458,7 @@ function renderCart(){
       '<button class="x" data-act="rm" data-v="'+i+'" aria-label="Quitar">Quitar</button></div></div>';}).join(""):'<p class="empty">Tocá un producto para sumarlo al pedido.</p>';
   var pay=METHODS.map(function(m){return '<button class="chip" aria-pressed="'+(S.method===m)+'" data-act="method" data-v="'+m+'">'+m+'</button>';}).join("");
   var ok=S.cart.length&&t.total>0&&!S.cart.some(function(l){return !(num(l.p)>0);})&&!!db&&!S.busy;
-  el.innerHTML='<h2>Pedido '+close+'</h2><div class="lines">'+lines+'</div>'+
+  el.innerHTML='<h2>Pedido'+(S.cart.length?' <span class="muted" style="font-size:.9rem">('+cartCount()+')</span>':'')+' '+close+'</h2><div class="lines">'+lines+'</div>'+
     '<div class="totals"><div class="trow"><span class="muted">Subtotal</span><span class="num" id="subT">'+money(t.sub)+'</span></div>'+
     '<div class="discrow"><input inputmode="decimal" placeholder="Descuento" value="'+esc(S.disc)+'" data-bind="disc" aria-label="Descuento"><span class="seg"><button data-act="dm" data-v="$" aria-pressed="'+(S.discMode==="$")+'">$</button><button data-act="dm" data-v="%" aria-pressed="'+(S.discMode==="%")+'">%</button></span></div>'+
     '<div class="trow"><span>Total</span><span class="big num" id="totT">'+money(t.total)+'</span></div></div>'+
@@ -489,7 +530,7 @@ function viewCaja(){
     var ask=S.delAsk==="s"+s._id;
     return '<div class="sale-item'+(s.void?" void":"")+'"><div class="row sp"><b>'+new Date(s.ts).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})+' · '+esc(s.method)+'</b><b class="num">'+money(s.total)+'</b></div>'+
       '<div class="muted">'+s.lines.map(function(l){return l.q+" x "+esc(l.n);}).join(", ")+(s.note?' · '+esc(s.note):"")+'</div>'+
-      (s.void?'<span class="pill mut">Anulada</span>':ask?'<span class="row"><span class="hint">¿Anular y devolver el stock?</span><button class="btn danger sm" data-act="void" data-v="'+s._id+'">Anular</button><button class="btn ghost sm" data-act="cancelask">No</button></span>':'<span class="row"><button class="btn ghost sm" data-act="vask" data-v="'+s._id+'">Anular</button><button class="btn ghost sm" data-act="copyone" data-v="'+s._id+'">Copiar comprobante</button></span>')+'</div>';}).join("")||'<p class="empty">No hay ventas este día.</p>';
+      (s.void?'<span class="pill mut">Anulada</span>':ask?'<span class="row"><span class="hint">¿Anular y devolver el stock?</span><button class="btn danger sm" data-act="void" data-v="'+s._id+'">Anular</button><button class="btn ghost sm" data-act="cancelask">No</button></span>':'<span class="row"><button class="btn ghost sm" data-act="vask" data-v="'+s._id+'">Anular</button><button class="btn ghost sm" data-act="printone" data-v="'+s._id+'">Imprimir</button><button class="btn ghost sm" data-act="copyone" data-v="'+s._id+'">Copiar comprobante</button></span>')+'</div>';}).join("")||'<p class="empty">No hay ventas este día.</p>';
   var plist=D.pays.map(function(x){return '<div class="tr"><span>'+esc(x.o.customer)+' · '+esc(x.p.kind||"Pago")+' · '+esc(x.p.method)+'</span><b class="num">'+money(x.p.amt)+'</b></div>';}).join("");
   var top=D.top.map(function(t){return '<div class="tr"><span>'+esc(t[0])+'</span><b>'+t[1]+'</b></div>';}).join("");
   /* últimos 7 días */
@@ -513,7 +554,7 @@ function viewProductos(){
   var cc='<button class="chip" aria-pressed="'+(S.pcat==="all")+'" data-act="pcat" data-v="all">Todo</button>'+CATS.map(function(c){return '<button class="chip" aria-pressed="'+(S.pcat===c.id)+'" data-act="pcat" data-v="'+c.id+'">'+esc(c.name)+'</button>';}).join("");
   var subs=S.pcat==="all"?[]:subList(S.pcat,pcs);
   var nl=pcs.filter(low).length,np=pcs.filter(function(p){return p.price==null;}).length;
-  var fl=[["all","Todos"],["noprice","Sin precio ("+np+")"],["low","Poco stock ("+nl+")"],["tracked","Con stock controlado"]].map(function(f){return '<button class="chip" aria-pressed="'+(S.pflt===f[0])+'" data-act="pflt" data-v="'+f[0]+'">'+f[1]+'</button>';}).join("");
+  var fl=[["all","Todos"],["noprice","Sin precio ("+np+")"],["low","Poco stock ("+nl+")"],["tracked","Con stock controlado"],["gone","Quitados ("+allProducts(true).filter(function(p){return p.gone;}).length+")"]].map(function(f){return '<button class="chip" aria-pressed="'+(S.pflt===f[0])+'" data-act="pflt" data-v="'+f[0]+'">'+f[1]+'</button>';}).join("");
   return '<div class="row sp"><h2>Productos, precios y stock</h2><button class="btn" data-act="pnew">Agregar producto</button></div>'+
     '<p class="hint" style="margin:6px 0 12px">Los precios y el stock quedan guardados. Si dejás el stock vacío, ese producto no se descuenta al vender.</p>'+
     '<div class="tools"><input id="pq" type="search" placeholder="Buscar producto" value="'+esc(S.pq)+'" data-bind="pq" data-rr="plist2" autocomplete="off" aria-label="Buscar producto"></div>'+
@@ -522,7 +563,8 @@ function viewProductos(){
     '<div class="chips" style="margin-top:10px">'+fl+'</div><div id="bulkbox"></div><div id="plist2" class="card" style="margin-top:12px"></div>';
 }
 function prodFiltered(){
-  return allProducts().filter(function(p){
+  return allProducts(S.pflt==="gone").filter(function(p){
+    if(S.pflt==="gone")return p.gone&&matchQ(p,S.pq);
     if(S.pcat!=="all"&&p.c!==S.pcat)return false;if(S.psub&&p.s!==S.psub)return false;if(!matchQ(p,S.pq))return false;
     if(S.pflt==="noprice")return p.price==null;if(S.pflt==="low")return low(p);if(S.pflt==="tracked")return p.stock!=null;return true;});
 }
@@ -536,17 +578,18 @@ function renderPList(){
   el.innerHTML=shown.map(function(p){
     return '<div class="prod-row">'+thumb(p)+'<div style="min-width:0"><b class="pname">'+esc(p.n)+'</b><span class="psub">'+esc(p.s||CATN[p.c]||"")+(p.custom?' · propio':"")+'</span></div>'+
       '<label class="f">Precio<input inputmode="decimal" value="'+(p.price==null?"":esc(String(p.price).replace(".",",")))+'" placeholder="Sin precio" data-chg="price" data-id="'+esc(p.id)+'"></label>'+
-      '<label class="f2">Stock<input inputmode="numeric" value="'+(p.stock==null?"":p.stock)+'" placeholder="Sin control" data-chg="stock" data-id="'+esc(p.id)+'"></label></div>';}).join("")+
+      '<label class="f2">Stock<input inputmode="numeric" value="'+(p.stock==null?"":p.stock)+'" placeholder="Sin control" data-chg="stock" data-id="'+esc(p.id)+'"></label>'+
+      '<div class="pa">'+(p.gone?'<button class="btn sec sm" data-act="prestore" data-v="'+esc(p.id)+'">Restaurar</button>':(S.delAsk==="p"+p.id?'<span class="hint">¿Quitar?</span><button class="btn danger sm" data-act="pdel" data-v="'+esc(p.id)+'">Sí, quitar</button><button class="btn ghost sm" data-act="pno">No</button>':'<button class="btn sec sm" data-act="pedit" data-v="'+esc(p.id)+'">Editar</button><button class="btn ghost sm" data-act="pask" data-v="'+esc(p.id)+'">Quitar</button>'))+'</div></div>';}).join("")+
     (all.length>shown.length?'<p style="text-align:center;margin-top:10px"><button class="btn ghost" data-act="pmore">Mostrar más ('+(all.length-shown.length)+')</button></p>':"");
 }
 function productModal(){
   var f=S.modal.data;
-  return '<div class="modal" data-act="mclose"><div class="card" role="dialog" aria-modal="true" aria-label="Producto" data-stop="1"><h2 style="margin-bottom:12px">Agregar producto</h2><div class="form">'+
+  return '<div class="modal" data-act="mclose"><div class="card" role="dialog" aria-modal="true" aria-label="Producto" data-stop="1"><h2 style="margin-bottom:12px">'+(f.id?"Editar producto":"Agregar producto")+'</h2><div class="form">'+
     '<label class="full">Nombre<input data-bind="m.n" value="'+esc(f.n)+'" autocomplete="off"></label>'+
-    '<label>Categoría<select data-bind="m.c">'+CATS.map(function(c){return '<option value="'+c.id+'"'+(f.c===c.id?" selected":"")+'>'+esc(c.name)+'</option>';}).join("")+'</select></label>'+
+    (!f.id||f.custom?'<label>Categoría<select data-bind="m.c">'+CATS.map(function(c){return '<option value="'+c.id+'"'+(f.c===c.id?" selected":"")+'>'+esc(c.name)+'</option>';}).join("")+'</select></label>':"")+
     '<label>Precio<input data-bind="m.price" inputmode="decimal" value="'+esc(f.price)+'"></label>'+
-    '<label>Stock (opcional)<input data-bind="m.stock" inputmode="numeric" value="'+esc(f.stock)+'"></label>'+
-    '<div class="full row"><button class="btn" data-act="psave">Guardar</button><button class="btn ghost" data-act="mclose">Cancelar</button></div></div></div></div>';
+    '<label>Stock (opcional)<input data-bind="m.stock" inputmode="numeric" value="'+esc(f.stock)+'"></label>'+(f.id?'<label>Avisar con poco stock desde<input data-bind="m.min" inputmode="numeric" value="'+esc(f.min)+'"></label>':"")+
+    '<div class="full row"><button class="btn" data-act="psave">'+(f.id?"Guardar cambios":"Guardar")+'</button><button class="btn ghost" data-act="mclose">Cancelar</button></div></div></div></div>';
 }
 function freeModal(){
   var f=S.modal.data;
@@ -621,6 +664,8 @@ document.addEventListener("click",function(e){
     case"method":S.method=v;renderCart();break;
     case"sheet":S.sheet=!S.sheet;render();break;
     case"cobrar":cobrar();break;
+    case"printrec":if(S.last)printTicket(S.last.sale);break;
+    case"printone":var ps=S.sales.filter(function(x){return x._id===v;})[0];if(ps)printTicket(ps);break;
     case"copyrec":if(S.last)copyText(receipt(S.last.sale));break;
     case"newsale":S.last=null;S.sheet=false;render();break;
     case"free":S.modal={type:"free",data:{n:"",q:"1",p:""}};render();break;
@@ -656,7 +701,14 @@ document.addEventListener("click",function(e){
     case"bulkgo":(async function(){var list=prodFiltered(),pr=num(S.bulk);S.bulkAsk=false;toast("Guardando "+list.length+" precios...");
       try{for(var i=0;i<list.length;i++){await setItem(list[i].id,{price:pr});}toast("Precio aplicado a "+list.length+" productos.");}catch(er){fail(er);}render();})();break;
     case"pnew":S.modal={type:"prod",data:{n:"",c:S.pcat!=="all"?S.pcat:"deco",price:"",stock:""}};render();break;
+    case"pedit":var ep=prodById(v);if(!ep)break;S.modal={type:"prod",data:{id:ep.id,custom:!!ep.custom,n:ep.n,c:ep.c,price:ep.price==null?"":String(ep.price).replace(".",","),stock:ep.stock==null?"":String(ep.stock),min:String(ep.min)}};render();break;
+    case"pask":S.delAsk="p"+v;renderPList();break;
+    case"pno":S.delAsk=null;renderPList();break;
+    case"pdel":S.delAsk=null;setItem(v,{gone:true}).then(function(){toast("Producto quitado. Lo recuperás en Quitados.");render();}).catch(fail);break;
+    case"prestore":setItem(v,{gone:undefined}).then(function(){toast("Producto restaurado.");render();}).catch(fail);break;
     case"psave":var pf=S.modal.data;if(!String(pf.n).trim()){toast("Poné el nombre.");break;}
+      if(pf.id){var pp={n:String(pf.n).trim(),price:num(pf.price)>0?num(pf.price):undefined,stock:String(pf.stock).trim()===""?null:Math.round(num(pf.stock)),min:String(pf.min).trim()===""?2:Math.max(0,Math.round(num(pf.min)))};if(pf.custom)pp.c=pf.c;
+        setItem(pf.id,pp).then(function(){S.modal=null;toast("Producto actualizado.");render();}).catch(fail);break;}
       var nid="c-"+Date.now().toString(36);
       setItem(nid,{custom:true,n:String(pf.n).trim(),c:pf.c,price:num(pf.price)>0?num(pf.price):undefined,stock:String(pf.stock).trim()===""?null:Math.round(num(pf.stock)),min:2}).then(function(){S.modal=null;toast("Producto agregado.");render();}).catch(fail);break;
   }
