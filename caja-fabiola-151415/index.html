@@ -653,7 +653,7 @@ function dueInfo(o){
 }
 function orderWaText(o,dep){
   var c=company(),pd=0;(o.pays||[]).forEach(function(x){pd+=num(x.amt);});
-  var L=["Hola "+o.customer+", gracias por elegir "+c.name+".","","Resumen de tu pedido:"];
+  var L=["Hola "+fn(o.customer)+", gracias por elegir "+c.name+".","","Resumen de tu pedido:"];
   if(o.desc)L.push("- Pedido: "+o.desc);
   if(o.size)L.push("- Tamaño: "+o.size);
   if(o.kind)L.push("- Tipo de trabajo: "+o.kind);
@@ -684,7 +684,7 @@ function waField(f){var on=(f.sendwa===undefined?!f.id:String(f.sendwa)==="1");r
 function wantWa(f){return(f.sendwa===undefined?!f.id:String(f.sendwa)==="1")&&!!waNum(f.phone);}
 function rentWaText(o){
   var c=company(),pd=0;(o.pays||[]).forEach(function(x){pd+=num(x.amt);});
-  var L=["Hola "+o.customer+", gracias por elegir "+c.name+".","","Resumen de tu alquiler:"];
+  var L=["Hola "+fn(o.customer)+", gracias por elegir "+c.name+".","","Resumen de tu alquiler:"];
   (o.items||[]).forEach(function(l){L.push("- "+l.q+" x "+l.n);});
   if(o.date)L.push("- Retiro o entrega: "+rLong(o.date)+(o.time?" · "+o.time:""));
   if(o.ret&&o.ret!==o.date)L.push("- Devolución: "+rLong(o.ret));
@@ -697,7 +697,7 @@ function rentWaText(o){
   return L.join("\n");
 }
 function quoteWaText(o){
-  var c=company(),L=["Hola "+o.customer+", gracias por consultar en "+c.name+".","","Tu presupuesto:"];
+  var c=company(),L=["Hola "+fn(o.customer)+", gracias por consultar en "+c.name+".","","Tu presupuesto:"];
   (o.items||[]).forEach(function(l){L.push("- "+l.q+" x "+l.n+": "+money(l.q*l.p));});
   if(num(o.flete))L.push("- Flete / armado: "+money(o.flete));
   if(o.date)L.push("","Fecha del evento: "+rLong(o.date));
@@ -842,21 +842,21 @@ function docSpec(k,id){
       info:[["CLIENTE",r.customer,r.phone||""],["EVENTO",rLong(r.date),(r.time||"")+(r.place?" · "+r.place:"")],["DEVOLUCIÓN",r.ret?rLong(r.ret):rLong(r.date),r.mode||""]],
       cols:[["Artículo",0],["Cant.",1],["Precio unit.",1],["Subtotal",1]],rows:rows,
       totals:[["Total",money(r.total),1],["Pagado",money(rPaid(r))],["Saldo",money(rBal(r)),1],["Garantía",gt==="Dinero"?money(num(r.gar)):gt+(r.gNote?" ("+r.gNote+")":"")]],
-      blocks:[r.notes?{h:"Observaciones",t:r.notes}:null,{h:"Condiciones del alquiler",t:c.rentTerms||RENT_TERMS,bul:1}].filter(Boolean),sigs:["Firma y aclaración del cliente",c.name],phone:r.phone,wa:"Hola "+r.customer+"! Te paso el comprobante de tu alquiler en Fabiola Cotillón."};}
+      blocks:[r.notes?{h:"Observaciones",t:r.notes}:null,{h:"Condiciones del alquiler",t:c.rentTerms||RENT_TERMS,bul:1}].filter(Boolean),sigs:["Firma y aclaración del cliente",c.name],phone:r.phone,wa:"Hola "+fn(r.customer)+"! Te paso el comprobante de tu alquiler en Fabiola Cotillón."};}
   if(k==="pay"){var pr=String(id).split(":"),isR=pr[0]==="r",ob=(isR?S.rentals:S.orders).filter(function(x){return x._id===pr[1];})[0];if(!ob)return null;
     var ix=+pr[2],pp=(ob.pays||[])[ix];if(!pp)return null;var upto=0;(ob.pays||[]).forEach(function(z,i){if(i<=ix&&(!isR||GK.indexOf(z.kind)<0))upto+=num(z.amt);});var tt=num(ob.total);
     return{file:"Recibo-"+ob.customer,title:"RECIBO DE PAGO",no:String(ob._id).slice(-4).toUpperCase()+"-"+(ix+1),date:rLong(pp.day||td),
       info:[["CLIENTE",ob.customer,ob.phone||""],[isR?"ALQUILER":"PEDIDO",isR?rLong(ob.date):(ob.desc||ob.kind||"Pedido"),""],["MEDIO DE PAGO",pp.method||"Efectivo",""]],
       cols:[["Concepto",0],["Importe",1]],rows:[[(pp.kind||"Pago")+" de "+(isR?"alquiler":"pedido"),money(num(pp.amt))]],
       totals:[["Importe recibido",money(num(pp.amt)),1],["Total",money(tt)],["Pagado a esta fecha",money(upto)],["Saldo pendiente",money(Math.max(0,tt-upto)),1]],blocks:[],sigs:null,phone:ob.phone,
-      wa:"Hola "+ob.customer+", te paso el recibo de tu pago de "+money(num(pp.amt))+". Saldo pendiente: "+money(Math.max(0,tt-upto))+". ¡Gracias!"};}
+      wa:"Hola "+fn(ob.customer)+", te paso el recibo de tu pago de "+money(num(pp.amt))+". Saldo pendiente: "+money(Math.max(0,tt-upto))+". ¡Gracias!"};}
   if(k==="order"){var o=S.orders.filter(function(x){return x._id===id;})[0];if(!o)return null;
     var rw=[[o.desc||o.kind||"Pedido","",money(num(o.total))]];
     (o.pays||[]).forEach(function(p){rw.push([(p.kind||"Pago")+" · "+(p.day||"")+" · "+(p.method||""),"","- "+money(num(p.amt))]);});
     return{file:"Pedido-"+o.customer,title:"COMPROBANTE DE PEDIDO",no:String(o._id).slice(-4).toUpperCase(),date:rLong(td),
       info:[["CLIENTE",o.customer,o.phone||""],["TRABAJO",o.kind||"Pedido",""],["ENTREGA",o.due?rLong(o.due):"A definir",(o.time||"")+(o.place?" · "+o.place:"")]],
       cols:[["Concepto",0],["",1],["Importe",1]],rows:rw,totals:[["Total",money(num(o.total)),1],["Pagado",money(paidOf(o))],["Saldo",money(Math.max(0,num(o.total)-paidOf(o))),1]],
-      blocks:[{h:"Condiciones",t:c.terms||"",bul:1}].filter(function(b){return b.t;}),sigs:null,phone:o.phone,wa:"Hola "+o.customer+"! Te paso el comprobante de tu pedido en Fabiola Cotillón."};}
+      blocks:[{h:"Condiciones",t:c.terms||"",bul:1}].filter(function(b){return b.t;}),sigs:null,phone:o.phone,wa:"Hola "+fn(o.customer)+"! Te paso el comprobante de tu pedido en Fabiola Cotillón."};}
   if(k==="client"){var cl=S.clients.filter(function(x){return x.id===id;})[0];if(!cl)return null;var run=0;
     var rr=movesAsc(id).map(function(m){run+=num(m.delta);return[m.day||dayStr(m.ts),m.kind+(m.note?" · "+m.note:""),money(num(m.delta)),money(run)];});
     return{file:"Estado-de-cuenta-"+cl.name,title:"ESTADO DE CUENTA",no:"",date:rLong(td),
@@ -870,6 +870,9 @@ function docSpec(k,id){
       cols:[["Medio de pago",0],["Importe",1]],rows:rows3,totals:tot,blocks:[],sigs:null,phone:"",wa:""};}
   return null;
 }
+var QR_WEB=["11111110111000011010001111111", "10000010100000001101001000001", "10111010101110011010101011101", "10111010011010001111101011101", "10111010100110111011001011101", "10000010011010011000001000001", "11111110101010101010101111111", "00000000000111011011000000000", "10011111101101000100010010111", "10101101010001001011000110110", "01000111111001011010101010100", "00010001101011001100110101001", "01011010011111011000101100001", "11000101001001101110001111111", "11110111001001001101100000101", "01011000100010010000101010101", "10101110101110101001100101000", "11101000000101101011100010110", "11110010011110010101111011001", "11001101011010100001010011100", "11101111101111111111111111110", "00000000110000100111100011000", "11111110100100100001101011000", "10000010111000110111100010000", "10111010111111101001111111000", "10111010110110000010010000010", "10111010010100011010110110111", "10000010001100011000001001101", "11111110101100111001101010000"],QR_WA=["11111110110011110100101111111", "10000010110111110111001000001", "10111010111001100000101011101", "10111010010100110110001011101", "10111010101011010101101011101", "10000010011101100110101000001", "11111110101010101010101111111", "00000000010100100010100000000", "10011111111111111111110010111", "11001001101010100001100110110", "11101110101010100010000010100", "10011100110000110110011001001", "10100110011001100011011100001", "00000001100000000000101111111", "01011111011000110111000000101", "11110000001011101011010100101", "11101010111100010010010101000", "11110100111010000101010110110", "11010111000111101011101011001", "11111000101101011010110011100", "11001110101001000011111111110", "00000000111001001111100011000", "11111110100001011001101011000", "10000010110111001010100010010", "10111010101001011101111111010", "10111010110010101010100000010", "10111010001010001011100110111", "10000010000001110001011101101", "11111110110111001110110011000"];
+function drawQR(cx,x,y,size,rows){var n=rows.length,k=Math.floor(size/(n+2)),o=Math.floor((size-k*n)/2);cx.fillStyle="#fff";cx.fillRect(x,y,size,size);cx.fillStyle="#3A2748";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(rows[r].charAt(c)==="1")cx.fillRect(x+o+c*k,y+o+r*k,k,k);}
+function drawQRs(cx,rightX,y,txt){var S=140,g=40,x2=rightX-S,x1=x2-g-S;drawQR(cx,x1,y,S,QR_WEB);drawQR(cx,x2,y,S,QR_WA);txt("Nuestra web",x1+S/2,y+S+26,22,"#555",false,"center");txt("WhatsApp",x2+S/2,y+S+26,22,"#555",false,"center");}
 function docPages(sp){
   var W=1240,H=1754,M=83,CW=W-2*M,pages=[],cv,cx,y,F='Helvetica, Arial, sans-serif',c=company(),INK="#3A2748",LIL="#B68FC4";
   function np(){cv=document.createElement("canvas");cv.width=W;cv.height=H;cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);cx.textBaseline="alphabetic";pages.push(cv);y=M;}
@@ -880,7 +883,7 @@ function docPages(sp){
   var lw=140,lh=Math.round(lw*382/300);try{cx.drawImage(IMG_LOGO,M,y,lw,lh);}catch(e){}
   var tx=M+lw+24,ty=y+52;txt(c.name,tx,ty,52,INK,true);ty+=38;
   [[c.legal,c.cuit?"CUIT "+c.cuit:"",c.iva].filter(Boolean).join(" · "),c.address,[c.phone,c.email].filter(Boolean).join(" · "),[c.web,c.social].filter(Boolean).join(" · ")].filter(Boolean).forEach(function(l){txt(l,tx,ty,25,"#555");ty+=33;});
-  txt(sp.title,W-M,y+46,34,INK,true,"right");var yy2=y+92;if(sp.no){txt("N° "+sp.no,W-M,yy2,30,INK,true,"right");yy2+=40;}txt("Fecha: "+sp.date,W-M,yy2,26,"#333",false,"right");
+  var tsz=44;cx.font="bold "+tsz+"px "+F;while(cx.measureText(sp.title).width>457&&tsz>28){tsz-=2;cx.font="bold "+tsz+"px "+F;}txt(sp.title,W-M,y+46,tsz,INK,true,"right");var yy2=y+92;if(sp.no){txt("N° "+sp.no,W-M,yy2,30,INK,true,"right");yy2+=40;}txt("Fecha: "+sp.date,W-M,yy2,26,"#333",false,"right");
   y+=lh+24;cx.fillStyle=LIL;cx.fillRect(M,y,CW,5);y+=34;
   rr(M,y,CW,120,14,"#f7f1fa");var col=CW/3;
   sp.info.forEach(function(b,i){var x=M+24+i*col;txt(b[0],x,y+38,20,"#7a6a86");cx.font="bold 29px "+F;var v=wrapTxt(cx,b[1]||"",col-40)[0];txt(v,x,y+72,29,"#222",true);if(b[2]){cx.font="25px "+F;txt(wrapTxt(cx,b[2],col-40)[0],x,y+104,25,"#333");}});
@@ -898,17 +901,22 @@ function docPages(sp){
     cx.fillStyle="#e6dcec";cx.fillRect(M,y+h-2,CW,2);y+=h;
   });
   if(!sp.rows.length){txt("Sin movimientos.",M+16,y+40,26,"#777");y+=66;}
-  need(90+sp.totals.length*60);y+=22;
-  sp.totals.forEach(function(t){var bold=!!t[2];if(bold)rr(W-M-520,y,520,60,10,INK);txt(t[0],W-M-500,y+41,bold?30:27,bold?"#fff":"#333",bold);txt(t[1],W-M-20,y+41,bold?32:27,bold?"#fff":"#222",bold,"right");y+=bold?66:54;});
-  y+=14;
-  (sp.blocks||[]).forEach(function(b){
-    cx.font="24px "+F;var tl=[];String(b.t).split("\n").filter(function(z){return z.trim();}).forEach(function(z){wrapTxt(cx,z,CW-30).forEach(function(l,i){tl.push([l,i===0]);});});
-    need(70);txt(b.h,M,y+28,27,INK,true);y+=46;
-    tl.forEach(function(t){need(34);if(b.bul&&t[1]){cx.fillStyle="#444";cx.beginPath();cx.arc(M+8,y+14,4,0,7);cx.fill();}txt(t[0],M+(b.bul?26:0),y+22,24,"#444");y+=32;});y+=18;
-  });
-  if(sp.sigs){need(260);y+=90;[[M,sp.sigs[0]],[W/2+30,sp.sigs[1]]].forEach(function(s){cx.fillStyle="#555";cx.fillRect(s[0],y,CW/2-30,2);txt(s[1],s[0]+(CW/2-30)/2,y+32,22,"#555",false,"center");});y+=70;}
-  need(110);y+=10;cx.fillStyle="#d9cce1";cx.fillRect(M,y,CW,2);y+=22;
-  txt("Gracias por elegirnos.",M,y+34,24,INK,true);
+  /* total, notas, condiciones, firma y pie: al final de la hoja, igual que el presupuesto */
+  var bl=(sp.blocks||[]).map(function(b){cx.font="24px "+F;var tl=[];String(b.t).split("\n").filter(function(z){return z.trim();}).forEach(function(z){wrapTxt(cx,z,CW-30).forEach(function(l,i){tl.push([l,i===0]);});});return{b:b,tl:tl};});
+  var totH=0;sp.totals.forEach(function(t){totH+=t[2]?90:54;});
+  var blH=0;bl.forEach(function(o){blH+=46+o.tl.length*32+18;});
+  var cli=sp.title!=="CIERRE DE CAJA";
+  var Hb=26+totH+30+blH+(sp.sigs?90+70:0)+200+(cli?34:0);
+  if(y+Hb>H-M)np();
+  if(y<H-M-Hb)y=H-M-Hb;
+  y+=26;
+  sp.totals.forEach(function(t){var bold=!!t[2];if(bold){rr(W-M-460,y,460,76,12,INK);txt(t[0].toUpperCase(),W-M-440,y+51,bold&&t[0].length>12?26:32,"#fff",true);txt(t[1],W-M-20,y+51,36,"#fff",true,"right");y+=90;}else{txt(t[0],W-M-440,y+36,27,"#333");txt(t[1],W-M-20,y+36,27,"#222",false,"right");y+=54;}});
+  y+=30;
+  bl.forEach(function(o){var b=o.b;txt(b.h,M,y+28,27,INK,true);y+=46;
+    o.tl.forEach(function(t){if(b.bul&&t[1]){cx.fillStyle="#444";cx.beginPath();cx.arc(M+8,y+14,4,0,7);cx.fill();}txt(t[0],M+(b.bul?26:0),y+22,24,"#444");y+=32;});y+=18;});
+  if(sp.sigs){y+=90;[[M,sp.sigs[0]],[W/2+30,sp.sigs[1]]].forEach(function(s2){cx.fillStyle="#555";cx.fillRect(s2[0],y,CW/2-30,2);txt(s2[1],s2[0]+(CW/2-30)/2,y+32,22,"#555",false,"center");});y+=70;}
+  y+=10;cx.fillStyle="#d9cce1";cx.fillRect(M,y,CW,2);y+=22;
+  txt("Gracias por elegirnos.",M,y+34,26,INK,true);if(cli)txt("Esperamos acompañarte en tu próxima fiesta.",M,y+68,22,"#666");txt("Documento no válido como factura",M,y+(cli?106:72),22,"#555",true);drawQRs(cx,W-M,y,txt);
   return pages;
 }
 function docFile(sp){
@@ -1275,7 +1283,7 @@ function modalHtml(){
 }
 function readyText(o){
   var c=company(),bal=Math.max(0,num(o.total)-paidOf(o));
-  var L=["Hola "+o.customer+", ¡tu pedido está listo para retirar!"];
+  var L=["Hola "+fn(o.customer)+", ¡tu pedido está listo para retirar!"];
   if(o.desc)L.push("- Pedido: "+o.desc+(o.size?" · "+o.size:""));
   if(bal>0)L.push("Saldo pendiente: "+money(bal));
   L.push("",c.name+(c.address?" · "+c.address:""),"¡Gracias!");
@@ -1397,7 +1405,7 @@ function stmtText(c){
   movesAsc(c.id).forEach(function(m){run+=num(m.delta);L.push(fmtDate(m.ts)+" "+mvLabel(m)+" "+mvText(m)+" (saldo "+money(run)+")");});
   L.push("","Saldo actual: "+money(balOf(c.id)));return L.join("\n");
 }
-function remindText(c){var b=balOf(c.id);return "Hola "+(c.contact||c.name)+"! Te escribimos de Fabiola Cotillón. Tu saldo pendiente es de "+money(b)+". Cualquier duda avisanos. ¡Gracias!";}
+function remindText(c){var b=balOf(c.id);return "Hola "+(c.contact?fn(c.contact):c.name)+"! Te escribimos de Fabiola Cotillón. Tu saldo pendiente es de "+money(b)+". Cualquier duda avisanos. ¡Gracias!";}
 
 /* ===== alquileres ===== */
 var RCATS=["Estructura","Cartel LED","Número con luces","Otro"],GK=["Garantía","Devolución garantía"];
@@ -1559,7 +1567,7 @@ async function saveRItem(){
   try{await ref.set(o);S.modal=null;toast("Artículo guardado.");}catch(e){fail(e);return;}render();
 }
 function rWhats(r){
-  var t="Hola "+r.customer+"! Te escribimos de Fabiola Cotillón por tu alquiler del "+rLong(r.date)+". ";
+  var t="Hola "+fn(r.customer)+"! Te escribimos de Fabiola Cotillón por tu alquiler del "+rLong(r.date)+". ";
   if(r.status==="entregado")t+="Te recordamos que la devolución es el "+rLong(rEnd(r))+".";else if(rBal(r)>0)t+="Tu saldo pendiente es de "+money(rBal(r))+".";else t+="Está todo confirmado. ¡Gracias!";
   return "https://wa.me/"+waNum(r.phone)+"?text="+encodeURIComponent(t);
 }
@@ -1825,8 +1833,9 @@ document.addEventListener("input",function(e){var t=e.target;if(t.getAttribute&&
 document.addEventListener("change",function(e){var b=e.target.getAttribute&&e.target.getAttribute("data-bind");if(b==="rp"||b==="xm"){S[b]=e.target.value;render();}});
 
 /* ===== v4: empresa, presupuesto A4, fotos, garantía ===== */
-var CO_DEF={name:"Fabiola Cotillón",legal:"",cuit:"",iva:"",address:"Entre Ríos 118, Mendoza, Argentina",phone:"+54 9 261 373-0222",email:"",web:"fabiolacotillon.com.ar",social:"",terms:"Precios expresados en pesos argentinos.\nEl presupuesto tiene validez hasta la fecha indicada.\nLa reserva de la fecha se confirma con una seña.\nLos precios pueden variar si cambian los materiales o la fecha del evento."};
-function company(){return Object.assign({},CO_DEF,S.items._company||{});}
+var CO_DEF={name:"Fabiola Cotillón",legal:"",cuit:"",iva:"",address:"Entre Ríos 118, Ciudad, Mendoza - Argentina",phone:"+54 9 261 373-0222",email:"",web:"fabiolacotillon.com.ar",social:"",terms:"Precios expresados en pesos argentinos.\nEl presupuesto tiene validez hasta la fecha indicada.\nLa reserva de la fecha se confirma con una seña.\nLos precios pueden variar si cambian los materiales o la fecha del evento."};
+function fn(n){return String(n||"").trim().split(/\s+/)[0];}
+function company(){var c=Object.assign({},CO_DEF,S.items._company||{});if(!c.address||/^Entre R[ií]os 118, Mendoza, Argentina$/i.test(c.address))c.address=CO_DEF.address;return c;}
 var COF=[["name","Nombre comercial"],["legal","Razón social (opcional)"],["cuit","CUIT (opcional)"],["iva","Condición frente al IVA (opcional)"],["address","Dirección"],["phone","Teléfono / WhatsApp"],["email","Email"],["web","Sitio web"],["social","Instagram u otra red"]];
 function coForm(){
   var d=S.coDraft||company();
@@ -1885,6 +1894,7 @@ function phModal(){
   function isPh(t){return t&&t.tagName==="INPUT"&&/phone/i.test(t.getAttribute("data-bind")||"");}
   function fire(t){t.dispatchEvent(new Event("input",{bubbles:true}));}
   document.addEventListener("focusin",function(e){var t=e.target;if(!isPh(t)||t.value.trim())return;t.value="+54 261 ";fire(t);try{var n=t.value.length;t.setSelectionRange(n,n);}catch(x){}});
+  document.addEventListener("input",function(e){var t=e.target;if(!isPh(t))return;var m=/^\+54 261 (\+54.*|54.*|0.*)$/.exec(t.value);if(m)t.value=m[1];},true);
   document.addEventListener("focusout",function(e){var t=e.target;if(!isPh(t))return;if(t.value.replace(/\D/g,"")==="54261"){t.value="";fire(t);}});
 })();
 /* sin relleno sugerido del navegador */
@@ -1940,7 +1950,7 @@ function quotePages(q){
   var terms=String(c.terms||"").split("\n").filter(function(x){return x.trim();});
   cx.font="26px "+F;var nl0=q.notes?wrapTxt(cx,"Observaciones: "+q.notes,CW):[];
   cx.font="24px "+F;var tl0=0;terms.forEach(function(t){tl0+=wrapTxt(cx,t,CW-30).length;});
-  var Hb=132+(nl0.length?nl0.length*34+14:0)+(tl0?46+tl0*32+10:0)+90+70+170;
+  var Hb=132+(nl0.length?nl0.length*34+14:0)+(tl0?46+tl0*32+10:0)+90+70+260;
   if(y+Hb>H-M){np();}
   if(y<H-M-Hb)y=H-M-Hb;
   y+=26;rr(W-M-460,y,460,76,12,INK);txt("TOTAL",W-M-440,y+51,32,"#fff",true);txt(money(q.total),W-M-20,y+51,36,"#fff",true,"right");y+=76+30;
@@ -1949,7 +1959,7 @@ function quotePages(q){
   y+=90;
   [[M,"Firma y aclaración del cliente"],[W/2+30,c.name]].forEach(function(s){cx.fillStyle="#555";cx.fillRect(s[0],y,CW/2-30,2);txt(s[1],s[0]+(CW/2-30)/2,y+32,22,"#555",false,"center");});
   y+=70;cx.fillStyle="#d9cce1";cx.fillRect(M,y,CW,2);y+=22;
-  txt("Gracias por elegirnos.",M,y+34,26,INK,true);txt("Esperamos acompañarte en tu próxima fiesta.",M,y+68,22,"#666");
+  txt("Gracias por elegirnos.",M,y+34,26,INK,true);txt("Esperamos acompañarte en tu próxima fiesta.",M,y+68,22,"#666");txt("Documento no válido como factura",M,y+106,22,"#555",true);drawQRs(cx,W-M,y,function(t,x,yy,sz,c,b,al){txt(t,x,yy,sz,c,b,al);});
   try{cx.imageSmoothingEnabled=false;cx.drawImage(IMG_QR,W-M-150,y-6,150,150);}catch(e){}
   return pages;
 }
@@ -1981,7 +1991,7 @@ function savePdfFile(f){var a=document.createElement("a");a.href=URL.createObjec
 function shareQuote(q){
   var f;try{f=quotePdfFile(q);}catch(e){toast("No se pudo armar el PDF.");return;}
   var data={files:[f],title:"Presupuesto "+qNo(q),text:"Presupuesto de Fabiola Cotillón"};
-  function fallback(){savePdfFile(f);toast("Se descargó el PDF. Adjuntalo en el chat de WhatsApp.");var n=waNum(q.phone);setTimeout(function(){try{window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Hola "+q.customer+"! Te paso el presupuesto de Fabiola Cotillón. Total: "+money(q.total)),"_blank");}catch(e){}},600);}
+  function fallback(){savePdfFile(f);toast("Se descargó el PDF. Adjuntalo en el chat de WhatsApp.");var n=waNum(q.phone);setTimeout(function(){try{window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Hola "+fn(q.customer)+"! Te paso el presupuesto de Fabiola Cotillón. Total: "+money(q.total)),"_blank");}catch(e){}},600);}
   if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share(data).catch(function(e){if(e&&e.name!=="AbortError")fallback();});}else fallback();
 }
 
