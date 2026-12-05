@@ -896,7 +896,7 @@ var CATS=[
   {id:"pinatas",name:"Piñatas",short:"Piñatas",sub:"Elegí el personaje o tema de tu piñata.",subs:[]},
   {id:"deco",name:"Decoración",short:"Decoración",sub:"Armados de decoración, por temática.",mu:["foto","fotos"],su:["foto","fotos"],subs:[
     {id:"morado",name:"Morado y blanco"},{id:"lila",name:"Lila y menta"},{id:"abejita",name:"Abejita"},{id:"abejitarosa",name:"Abejita rosa y dorado"},{id:"quincerojo",name:"15 años rojo y dorado"},{id:"quincedorado",name:"15 años dorado y violeta"},{id:"quincerosa",name:"15 años rosa y dorado"},{id:"quinceletras",name:"15 años letras luminosas"},{id:"quincevioleta",name:"15 años violeta y plata"},{id:"quincenegro",name:"15 años negro y plata"},{id:"bts",name:"BTS"},{id:"pawpatrol",name:"Paw Patrol"},
-    {id:"comunion",name:"Primera comunión"},{id:"bebefinn",name:"Bebefinn"},{id:"bautismo",name:"Bautismo"},{id:"bautismoverde",name:"Bautismo durazno y verde"},{id:"spa",name:"Spa"},{id:"mickeyprincipe",name:"Mickey príncipe azul y dorado"},{id:"encanto",name:"Encanto"},{id:"rosalima",name:"Rosa y verde lima"},{id:"dinobebe",name:"Dinosaurios bebé"},{id:"spiderman",name:"Spider-Man"},{id:"granja",name:"Granja rosa"},{id:"gokuazul",name:"Goku azul"},{id:"nubes",name:"Nubes y arcoíris"},{id:"bettyboop",name:"Betty Boop"},{id:"plimplim",name:"Plim Plim"},{id:"gokunaranja",name:"Goku naranja y azul"},{id:"moana",name:"Moana"},{id:"argentina",name:"Selección Argentina"},{id:"safaridec",name:"Safari"},{id:"safariarco",name:"Safari arco de globos"}]},
+    {id:"comunion",name:"Primera comunión"},{id:"bebefinn",name:"Bebefinn"},{id:"bautismo",name:"Bautismo"},{id:"bautismoverde",name:"Bautismo durazno y verde"},{id:"spa",name:"Spa"},{id:"mickeyprincipe",name:"Mickey príncipe azul y dorado"},{id:"encanto",name:"Encanto"},{id:"rosalima",name:"Rosa y verde lima"},{id:"dinobebe",name:"Dinosaurios bebé"},{id:"spiderman",name:"Spider-Man"},{id:"granja",name:"Granja rosa"},{id:"gokuazul",name:"Goku azul"},{id:"nubes",name:"Nubes y arcoíris"},{id:"foca",name:"Foquita celeste y rosa"},{id:"bettyboop",name:"Betty Boop"},{id:"plimplim",name:"Plim Plim"},{id:"gokunaranja",name:"Goku naranja y azul"},{id:"moana",name:"Moana"},{id:"argentina",name:"Selección Argentina"},{id:"safaridec",name:"Safari"},{id:"safariarco",name:"Safari arco de globos"}]},
   {id:"nombres",name:"Nombres",short:"Nombres",sub:"Nombres decorados para cumples y eventos."},
   {id:"carteles",name:"Carteles",short:"Carteles",sub:"Carteles luminosos para bodas, bautismos y más."},
   {id:"centros",name:"Centros de mesa",short:"Centros de mesa",sub:"Centros de mesa para cada celebración."},
@@ -1223,6 +1223,9 @@ var PRODUCTS=[
   {c:"deco",s:"bautismo",n:"Decoración de bautismo 2",m:"decoración de bautismo",d:"Armado de decoración. Consultá precio y fecha.",p:null,img:"img/0f0d156e42.jpg",big:"img/hd/0f0d156e42.jpg"},
   {c:"deco",s:"bautismo",n:"Decoración de bautismo 3",m:"decoración de bautismo",d:"Armado de decoración. Consultá precio y fecha.",p:null,img:"img/fce994f4ab.jpg",big:"img/hd/fce994f4ab.jpg"},
   {c:"deco",s:"bautismo",n:"Decoración de bautismo 4",m:"decoración de bautismo",d:"Armado de decoración. Consultá precio y fecha.",p:null,img:"img/e10d6059d9.jpg",big:"img/hd/e10d6059d9.jpg"},
+  {c:"deco",s:"foca",n:"Decoración foquita celeste y rosa 1",m:"decoración de foquita celeste y rosa",d:"Armado de decoración. Consultá precio y fecha.",p:null,ad:"2026-12-05",img:"img/146b4cf3b7.jpg",big:"img/hd/146b4cf3b7.jpg"},
+  {c:"deco",s:"foca",sq:1,n:"Decoración foquita celeste y rosa 2",m:"decoración de foquita celeste y rosa",d:"Armado de decoración. Consultá precio y fecha.",p:null,ad:"2026-12-05",img:"img/4cbfa5e88b.jpg",big:"img/hd/4cbfa5e88b.jpg"},
+  {c:"deco",s:"foca",sq:1,n:"Decoración foquita celeste y rosa 3",m:"decoración de foquita celeste y rosa",d:"Armado de decoración. Consultá precio y fecha.",p:null,ad:"2026-12-05",img:"img/0240eaebe0.jpg",big:"img/hd/0240eaebe0.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Euguenia",m:"nombre Euguenia",d:"Nombre en degradé blanco y azul con luces. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/32f9adf4d9.jpg",big:"img/hd/32f9adf4d9.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Catalina",m:"nombre Catalina",d:"Nombre en rojo con luces. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/c5379ced57.jpg",big:"img/hd/c5379ced57.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Adriel",m:"nombre Adriel",d:"Nombre en degradé blanco y celeste con luces. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/101ba6c21a.jpg",big:"img/hd/101ba6c21a.jpg"},
@@ -1713,22 +1716,18 @@ var lbEl=document.getElementById("lb"),lbOpen=false,lbName="";
 function wmark(bl){
   return new Promise(function(ok){
     try{
-      var im=new Image(),lg=new Image(),u=URL.createObjectURL(bl),n=0;
+      var im=new Image(),u=URL.createObjectURL(bl),n=1;
       function go(){if(++n<2)return;
         try{
           var W=im.naturalWidth,H=im.naturalHeight,c=document.createElement("canvas");c.width=W;c.height=H;
           var x=c.getContext("2d");x.drawImage(im,0,0,W,H);
-          if(lg.naturalWidth){var w=Math.round(Math.min(W,H)*.17),h=Math.round(w*lg.naturalHeight/lg.naturalWidth),m=Math.round(Math.min(W,H)*.035);
-            x.save();x.globalAlpha=.55;x.shadowColor="rgba(40,22,58,.4)";x.shadowBlur=Math.round(w*.05);x.shadowOffsetY=Math.round(w*.012);
-            x.drawImage(lg,W-w-m,H-h-m,w,h);x.restore();}
-          var f1=Math.max(14,Math.round(W*.04)),m2=Math.round(Math.min(W,H)*.035);
-          x.save();x.font="600 "+f1+"px Fredoka,Arial,sans-serif";x.textAlign="left";x.textBaseline="alphabetic";x.fillStyle="rgba(255,255,255,.88)";x.shadowColor="rgba(0,0,0,.65)";x.shadowBlur=Math.round(f1*.18);x.fillText("fabiolacotillon.com.ar",m2,H-m2);x.restore();
+          
           x.save();x.translate(W/2,H/2);x.rotate(-28*Math.PI/180);x.font="700 "+Math.round(W*.115)+"px Fredoka,Arial,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle="rgba(255,255,255,.3)";x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=3;x.fillText("Fabiola Cotillón",0,0);x.restore();
           c.toBlob(function(b){URL.revokeObjectURL(u);ok(b||bl);},"image/jpeg",.92);
         }catch(e){ok(bl);}
       }
-      im.onload=go;im.onerror=function(){ok(bl);};lg.onload=go;lg.onerror=go;
-      im.src=u;lg.src="img/uni-crema.png";
+      im.onload=go;im.onerror=function(){ok(bl);};
+      im.src=u;
     }catch(e){ok(bl);}
   });
 }
