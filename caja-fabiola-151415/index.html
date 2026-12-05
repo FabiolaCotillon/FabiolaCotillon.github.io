@@ -623,6 +623,30 @@ html.vfit,body.vfit{overflow:hidden;height:100%}
 .sprow{font-size:.95rem}.sprow input{min-height:36px}
 }
 @media (min-width:1500px){.sale{grid-template-columns:minmax(0,1fr) 580px}}
+
+/* Venta en escritorio: el pedido ocupa toda la altura, desde arriba */
+@media (min-width:900px){
+.vfit{--z:1}.vfit .cart{--cw:380px;position:fixed;top:12px;bottom:auto;right:14px;width:var(--cw);max-height:none;height:calc(100vh/var(--z) - 24px);height:calc(100dvh/var(--z) - 24px);z-index:20;box-sizing:border-box}.vfit .out{white-space:nowrap}.vfit .top .tabs{overflow:visible}.vfit .top .tabs button{padding-left:14px;padding-right:14px}
+.vfit .wrap{max-width:none;margin:0;padding-right:calc(var(--cwp,380px) + 34px)}
+.vfit .sale{grid-template-columns:minmax(0,1fr)}
+.vfit{--cwp:380px}
+}
+@media (min-width:1000px){.vfit .cart{--cw:520px}.vfit{--cwp:520px}}
+@media (min-width:1280px){.vfit,.vfit .cart{--z:1.15}}
+@media (min-width:1600px){.vfit,.vfit .cart{--z:1.3}}
+@media (min-width:1900px){.vfit,.vfit .cart{--z:1.45}}
+@media (min-width:1500px){.vfit .cart{--cw:580px}.vfit{--cwp:580px}}
+
+.qrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#chgok{margin:0}
+@media (min-width:900px){
+.vfit .top{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.vfit .top .brand{order:1;margin:0}.vfit .top .out{order:2;margin-left:auto}.vfit .top .who{display:none}
+.vfit .top .hoybtn{order:3}.vfit .top .tabs{order:4;width:auto;max-width:100%}
+.vfit .cart .lines{min-height:150px}.vfit .cart .chead{margin:0;min-height:0}.vfit .cart .cextra{margin-top:-4px}.vfit .cart .paygrid{gap:6px}.vfit .cart .recvrow{gap:8px}.vfit .cart .optrow{gap:8px}
+}
+
+/* Cerrar sesión solo en la pantalla Hoy */
+body:not([data-tab=hoy]) .top .out{display:none!important}
 </style>
 
 <div class="wrap" id="root">
@@ -1502,7 +1526,7 @@ function renderCart(){
     (!can("disc")&&!S.disc?'':'<div class="discrow"><input inputmode="decimal" placeholder="Descuento" value="'+esc(S.disc)+'" data-bind="disc" aria-label="Descuento"'+(!can("disc")?' readonly':'')+'><span class="seg"><button data-act="dm" data-v="$" aria-pressed="'+(S.discMode==="$")+'">$</button><button data-act="dm" data-v="%" aria-pressed="'+(S.discMode==="%")+'">%</button></span></div>')+(isAdmin()?"":'<p class="hint" id="dbk" style="margin:2px 0 0;color:'+(discBlock(t)?"var(--bad,#b3261e)":"inherit")+'">'+esc(discBlock(t)||(S.me&&typeof S.me.maxDisc==="number"?"Descuento máximo: "+String(S.me.maxDisc).replace(".",",")+" %":""))+'</p>')+
     '<div class="trow"><span>Total</span><span class="big num" id="totT">'+money(t.total)+'</span></div></div>'+
     '<div class="plab plabrow">'+(S.split?'<span class="spst'+(spOk(tt0)?" okk":"")+'" id="spst">'+spStatus(tt0)+'</span>':'<span>Forma de pago</span>')+'<span class="row">'+(S.method!==CC?'<button class="chip sm" aria-pressed="'+(!!S.split)+'" data-act="splitt">Dividir pago</button>':"")+'<button class="chip sm" aria-pressed="'+autoPrintOn()+'" data-act="autop" title="Imprime el ticket al cobrar en este equipo">Ticket al cobrar</button></span></div>'+(S.split?payBody:'<div class="chips paygrid">'+pay+'</div>')+
-    (!S.split&&S.method==="Efectivo"?'<div class="recvrow"><label>Recibido<input inputmode="decimal" value="'+esc(S.recv)+'" data-bind="recv" aria-label="Efectivo recibido"></label><div class="chgbox"><small>Vuelto</small><b class="num" id="chgT">'+(t.change==null?"-":money(t.change))+'</b></div></div><div class="qcash" id="qcash">'+qcashHtml(t)+'</div>'+'<button class="chip sm" id="chgok"'+(t.change>0?"":" hidden")+' aria-pressed="'+(!!S.chgGiven)+'" data-act="chgok">Vuelto entregado</button>'+'':"")+
+    (!S.split&&S.method==="Efectivo"?'<div class="recvrow"><label>Recibido<input inputmode="decimal" value="'+esc(S.recv)+'" data-bind="recv" aria-label="Efectivo recibido"></label><div class="chgbox"><small>Vuelto</small><b class="num" id="chgT">'+(t.change==null?"-":money(t.change))+'</b></div></div><div class="qrow"><div class="qcash" id="qcash">'+qcashHtml(t)+'</div>'+'<button class="chip sm" id="chgok"'+(t.change>0?"":" hidden")+' aria-pressed="'+(!!S.chgGiven)+'" data-act="chgok">Vuelto entregado</button></div>'+'':"")+
     '<div class="optrow"><button class="chip" aria-pressed="'+(!!S.viaWa)+'" data-act="viawa">Pedido por WhatsApp</button><input placeholder="Nota (opcional)" value="'+esc(S.note)+'" data-bind="note" aria-label="Nota"></div>'+
     '<button class="btn ok" data-act="cobrar"'+(ok?"":" disabled")+'>'+(S.busy?"Guardando...":"Cobrar "+money(t.total))+'</button>';
   renderBar();
