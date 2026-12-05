@@ -1488,7 +1488,7 @@ function cszModal(){
 }
 function varModal(){
   var p=prodById(S.modal.data.id);if(!p)return "";
-  return mHead(p.n,"Tamaños")+'<p class="hint" style="text-align:center;font-size:1.05rem">Elegí el tamaño</p><div class="tbl">'+effVars(p).map(function(v,i){return '<button class="sale-item crow" data-act="addvar" data-v="'+esc(p.id)+'" data-i="'+i+'"><b>'+esc(v.n)+'</b><span class="num">'+money(v.price)+'</span></button>';}).join("")+'</div>'+(p.incl?'<p class="hint">Incluye: '+esc(p.incl)+'</p>':"")+'<div class="full row" style="margin-top:10px"><button class="btn ghost" data-act="mclose">Cancelar</button></div></div></div>';
+  return mHead(p.n,"Tamaños")+'<p class="hint" style="text-align:center;font-size:1.05rem">Elegí el tamaño</p><div class="tbl">'+effVars(p).map(function(v,i){return '<button class="sale-item crow" data-act="addvar" data-v="'+esc(p.id)+'" data-i="'+i+'"><b>'+esc(v.n)+'</b><span class="num">'+money(v.price)+'</span></button>';}).join("")+'</div><div class="form" style="margin-top:12px"><h3 class="full" style="text-align:center;margin:4px 0 0">Otro tamaño o monto</h3><label>Tamaño<input data-bind="m.cn" value="'+esc(S.modal.data.cn||"")+'" placeholder="Ej: 1 metro" autocomplete="off"></label><label>Monto<input data-bind="m.cp" inputmode="decimal" value="'+esc(S.modal.data.cp||"")+'" placeholder="$"></label><div class="full row"><button class="btn" data-act="addcustom" data-v="'+esc(p.id)+'">Agregar al pedido</button></div></div>'+(p.incl?'<p class="hint">Incluye: '+esc(p.incl)+'</p>':"")+'<div class="full row" style="margin-top:10px"><button class="btn ghost" data-act="mclose">Cancelar</button></div></div></div>';
 }
 
 /* ---------- agenda ---------- */
@@ -1988,6 +1988,7 @@ document.addEventListener("click",function(e){
     case"agday":S.agDay=v;render();break;
     case"agprev":case"agnext":case"agtoday":var am=S.agMonth||todayStr().slice(0,7),ay=+am.slice(0,4),amo=+am.slice(5,7)-1;if(a==="agtoday"){S.agMonth=todayStr().slice(0,7);S.agDay=todayStr();}else{var nd2=new Date(ay,amo+(a==="agnext"?1:-1),1);S.agMonth=nd2.getFullYear()+"-"+String(nd2.getMonth()+1).padStart(2,"0");}render();break;
     case"agoto":S.tab=v;render();window.scrollTo(0,0);break;
+    case"addcustom":var np0=prodById(v),cd=S.modal&&S.modal.data,cpr=num(cd&&cd.cp);if(!np0)break;if(!(cpr>0)){flag(['[data-bind="m.cp"]']);break;}var cn0=String(cd.cn||"").trim();S.modal=null;pushCart(v,np0.n+(cn0?" - "+cn0:""),cpr,cn0||"Monto libre");render();break;
     case"addvar":var vp=prodById(v);if(vp&&effVars(vp)[+t.getAttribute("data-i")]){var vv=effVars(vp)[+t.getAttribute("data-i")];S.modal=null;pushCart(v,vp.n+" - "+vv.n,vv.price,vv.n);render();}break;
     case"qflt":S.qFlt=v;render();break;
     case"qnew":S.modal={type:"quote",data:{customer:"",phone:"",kind:"Decoración",date:"",valid:"",flete:"",notes:"",items:[{n:"",q:"1",p:""}]}};render();break;
