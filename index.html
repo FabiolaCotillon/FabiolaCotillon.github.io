@@ -661,7 +661,7 @@ html:has(.catmenu:not([hidden])) :is(.fab,.fback,.totop,.xmus),html:has(.aboutpa
 .notif-btn svg{width:20px;height:20px}
 .notif-msg{margin:10px auto 0;max-width:320px;font-size:.85rem;font-weight:500;line-height:1.4;color:#3A2748}
 /* cartel flotante de avisos */
-.pushbox{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;margin:0 auto;max-width:420px;z-index:80;background:#fff;color:#3A2748;border-radius:22px;padding:14px 14px 12px;box-shadow:0 16px 40px rgba(58,39,72,.28),0 2px 8px rgba(58,39,72,.12);display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;transform:translateY(-140%);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.15),opacity .3s;font-family:"Fredoka",system-ui,sans-serif}
+.pushbox{position:fixed;touch-action:pan-x;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;margin:0 auto;max-width:420px;z-index:80;background:#fff;color:#3A2748;border-radius:22px;padding:14px 14px 12px;box-shadow:0 16px 40px rgba(58,39,72,.28),0 2px 8px rgba(58,39,72,.12);display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;transform:translateY(-140%);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.15),opacity .3s;font-family:"Fredoka",system-ui,sans-serif}
 .pushbox.on{transform:none;opacity:1}
 .pushbox[hidden]{display:none}
 .nc-ic{width:42px;height:42px;border-radius:50%;background:#B68FC4;display:grid;place-items:center;color:#3A2748}
@@ -719,6 +719,7 @@ html body .topnav,html:root .topnav{background:none!important;box-shadow:none!im
 .fab .fl{max-width:100px}html.xmas .xmus span{max-width:104px}
 .fab .wi,.xmus svg{transition:width .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1)}
 .fab,html.xmas .xmus{min-width:50px}
+img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 </head>
@@ -914,7 +915,7 @@ var PRODUCTS=[
   {c:"pinatas",s:"plimplim",n:"Piñata de Plim Plim rosa",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/98d4824dd2.jpg",big:"img/hd/98d4824dd2.jpg"},
   {c:"pinatas",s:"plimplim",n:"Piñata de Plim Plim con globos",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/8b9422b5d7.jpg",big:"img/hd/8b9422b5d7.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de Lyna y Mandarina",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/1812b85c9b.jpg",big:"img/hd/1812b85c9b.jpg"},
-  {c:"pinatas",s:"bossbaby",n:"Piñata de Bebé Jefazo",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/b0e8dd187b.jpg",big:"img/hd/b0e8dd187b.jpg"},
+  {c:"pinatas",s:"bossbaby",n:"Piñata de Jefe en pañales",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/b0e8dd187b.jpg",big:"img/hd/b0e8dd187b.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de Bart Simpson",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/cdea77d221.jpg",big:"img/hd/cdea77d221.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de casita de hongo",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/775499bb43.jpg",big:"img/hd/775499bb43.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de Lola Bunny bebé",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/2111a61da5.jpg",big:"img/hd/2111a61da5.jpg"},
@@ -1105,8 +1106,8 @@ var PRODUCTS=[
   {c:"pinatas",s:"up",n:"Piñata número 1 de Dug y Russell (Up)",d:"Con la edad del cumpleañero y su personaje favorito. Consultá tamaño y tiempo de entrega.",p:null,img:"img/f9bc2f617d.jpg",big:"img/hd/f9bc2f617d.jpg"},
   {c:"pinatas",s:"sailormoon",n:"Piñata de Sailor Moon",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/6a0cb509af.jpg",big:"img/hd/6a0cb509af.jpg"},
   {c:"pinatas",s:"pooh",n:"Piñata número 2 de Winnie Pooh, Tigger y Piglet",d:"Con la edad del cumpleañero y su personaje favorito. Consultá tamaño y tiempo de entrega.",p:null,img:"img/4032360ba2.jpg",big:"img/hd/4032360ba2.jpg"},
-  {c:"pinatas",s:"bossbaby",n:"Piñata número 1 de Bebé Jefazo azul y dorado",d:"Con la edad del cumpleañero y su personaje favorito. Consultá tamaño y tiempo de entrega.",p:null,img:"img/0a7adb90c3.jpg",big:"img/hd/0a7adb90c3.jpg"},
-  {c:"pinatas",s:"bossbaby",n:"Piñata número 1 de Bebé Jefazo con traje",d:"Con la edad del cumpleañero y su personaje favorito. Consultá tamaño y tiempo de entrega.",p:null,img:"img/d1ff2828a1.jpg",big:"img/hd/d1ff2828a1.jpg"},
+  {c:"pinatas",s:"bossbaby",n:"Piñata número 1 de Jefe en pañales azul y dorado",d:"Con la edad del cumpleañero y su personaje favorito. Consultá tamaño y tiempo de entrega.",p:null,img:"img/0a7adb90c3.jpg",big:"img/hd/0a7adb90c3.jpg"},
+  {c:"pinatas",s:"bossbaby",n:"Piñata número 1 de Jefe en pañales con traje",d:"Con la edad del cumpleañero y su personaje favorito. Consultá tamaño y tiempo de entrega.",p:null,img:"img/d1ff2828a1.jpg",big:"img/hd/d1ff2828a1.jpg"},
   {c:"pinatas",s:"frutillita",n:"Piñata de Frutillita",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/affc12063f.jpg",big:"img/hd/affc12063f.jpg"},
   {c:"pinatas",s:"tortugasninja",n:"Piñata de Tortuga Ninja Leonardo con camiseta de Argentina",d:"Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-04",img:"img/d8ba22e300.jpg",big:"img/hd/d8ba22e300.jpg"},
   {c:"pinatas",s:"tortugasninja",n:"Piñata de Tortuga Ninja Raphael con camiseta de Argentina",d:"Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-04",img:"img/fbf4583628.jpg",big:"img/hd/fbf4583628.jpg"},
@@ -1231,7 +1232,9 @@ var PRODUCTS=[
   {c:"carteles",g:"el",sq:1,n:"Cartel Nuestra Boda con novios",m:"cartel Nuestra Boda con novios",d:"Cartel luminoso con novios y alianzas. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/21b6168e9c.jpg",big:"img/hd/21b6168e9c.jpg"},
   {c:"carteles",g:"el",sq:1,n:"Cartel Nuestra Boda con corazón",m:"cartel Nuestra Boda con corazón",d:"Cartel luminoso en blanco y dorado. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/769acc2f81.jpg",big:"img/hd/769acc2f81.jpg"},
   {c:"carteles",g:"el",sq:1,n:"Cartel Mi Bautismo",m:"cartel Mi Bautismo",d:"Cartel luminoso con angelito. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/a5c8fc5e97.jpg",big:"img/hd/a5c8fc5e97.jpg"},
+  {c:"carteles",g:"el",sq:1,n:"Cartel Godoy Cruz Mendoza",m:"cartel Godoy Cruz Mendoza",d:"Escudo del Tomba en cartel con aro plateado. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-05",img:"img/1d2b467de7.jpg",big:"img/hd/1d2b467de7.jpg"},
   {c:"logos",g:"el",sq:1,n:"Logo infinito con mariposas",m:"logo infinito con mariposas",d:"Infinito naranja con mariposas turquesa. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/c71e463e86.jpg",big:"img/hd/c71e463e86.jpg"},
+  {c:"logos",g:"el",sq:1,n:"Logo Pau Beauty",m:"logo Pau Beauty con corona",d:"Logo negro con corona dorada y letras blancas. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-05",img:"img/9711e3a601.jpg",big:"img/hd/9711e3a601.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Adriano",m:"nombre Adriano",d:"Nombre en rojo con luces. Consultá tamaño y tiempo de entrega.",p:null,img:"img/116364db24.jpg",big:"img/hd/116364db24.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Madisón",m:"nombre Madisón",d:"Nombre en verde con luces. Consultá tamaño y tiempo de entrega.",p:null,img:"img/4a194758cb.jpg",big:"img/hd/4a194758cb.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Isabella",m:"nombre Isabella",d:"Nombre en degradé rosa y blanco con luces. Consultá tamaño y tiempo de entrega.",p:null,img:"img/1be88fd751.jpg"},
@@ -1267,9 +1270,10 @@ var PRODUCTS=[
   {c:"relieve",g:"el",n:"Dibujo relieve de Winnie Pooh",m:"dibujo relieve de Winnie Pooh",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,img:"img/e1a1125888.jpg",big:"img/hd/e1a1125888.jpg"},
   {c:"relieve",g:"el",n:"Dibujo relieve de Mario y Yoshi",m:"dibujo relieve de Mario y Yoshi",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,img:"img/2af78f6c7a.jpg",big:"img/hd/2af78f6c7a.jpg"},
   {c:"relieve",g:"el",n:"Dibujo relieve de Maui",m:"dibujo relieve de Maui",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,img:"img/f117318317.jpg",big:"img/hd/f117318317.jpg"},
+  {c:"relieve",g:"el",sq:1,n:"Dibujo relieve de Jefe en pañales y su hermana",m:"dibujo relieve de Jefe en pañales y su hermana",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,ad:"2026-12-05",img:"img/e81d86dbcb.jpg",big:"img/hd/e81d86dbcb.jpg"},
   {c:"senaladores",g:"el",n:"Señalador de bienvenida",m:"señalador de bienvenida",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,img:"img/e1e2ec1886.jpg",big:"img/hd/e1e2ec1886.jpg"},
 ];
-var CHAR_NAMES={tortugasninja:"Tortugas Ninja",vaquita:"Vaca Lola",minnie:"Minnie",stitch:"Stitch",mario:"Mario Bros",frozen:"Frozen",sanrio:"Sanrio",superheroes:"Superhéroes",vehiculos:"Vehículos",animalitos:"Animalitos",pawpatrol:"Paw Patrol",toystory:"Toy Story",campanita:"Campanita",espacio:"Espacio",futbol:"Fútbol",princesas:"Princesas",mariposas:"Mariposas",kpopdh:"KPop Demon Hunters",cars:"Cars",arcoiris:"Arcoíris",nick:"Nick (Zootopia)",caballito:"Caballito",granja:"La Granja",pollita:"Pollita rosa",rodete:"Chica con rodete",sonic:"Sonic",mickey:"Mickey",bluey:"Bluey",goku:"Goku",kuromi:"Kuromi",minecraft:"Minecraft",deadpool:"Deadpool",gabby:"Gabby’s Dollhouse",plimplim:"Plim Plim",unicornios:"Unicornios",dinosaurios:"Dinosaurios",bobesponja:"Bob Esponja",bossbaby:"Bebé Jefazo",pooh:"Winnie Pooh",up:"Up",sailormoon:"Sailor Moon",frutillita:"Frutillita"};
+var CHAR_NAMES={tortugasninja:"Tortugas Ninja",vaquita:"Vaca Lola",minnie:"Minnie",stitch:"Stitch",mario:"Mario Bros",frozen:"Frozen",sanrio:"Sanrio",superheroes:"Superhéroes",vehiculos:"Vehículos",animalitos:"Animalitos",pawpatrol:"Paw Patrol",toystory:"Toy Story",campanita:"Campanita",espacio:"Espacio",futbol:"Fútbol",princesas:"Princesas",mariposas:"Mariposas",kpopdh:"KPop Demon Hunters",cars:"Cars",arcoiris:"Arcoíris",nick:"Nick (Zootopia)",caballito:"Caballito",granja:"La Granja",pollita:"Pollita rosa",rodete:"Chica con rodete",sonic:"Sonic",mickey:"Mickey",bluey:"Bluey",goku:"Goku",kuromi:"Kuromi",minecraft:"Minecraft",deadpool:"Deadpool",gabby:"Gabby’s Dollhouse",plimplim:"Plim Plim",unicornios:"Unicornios",dinosaurios:"Dinosaurios",bobesponja:"Bob Esponja",bossbaby:"Jefe en pañales",pooh:"Winnie Pooh",up:"Up",sailormoon:"Sailor Moon",frutillita:"Frutillita"};
 // ====== FIN DATOS ======
 
 // Regla de piñatas: un personaje necesita 3 fotos o más para tener su propia categoría; con menos pasa a "Otros personajes".
@@ -1705,7 +1709,7 @@ updFback();
 (function(){var m=document.getElementById("ctmap"),r=document.getElementById("ctroute");
   if(/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)){m.src=m.getAttribute("data-src");m.hidden=false;r.style.display="none";}})();
 var lbEl=document.getElementById("lb"),lbOpen=false,lbName="";
-/* marca de agua pequeña en la foto que se comparte (si algo falla, se comparte la foto original) */
+/* marca de agua (logo, web y nombre) solo en la foto que se comparte (si algo falla, se comparte la foto original) */
 function wmark(bl){
   return new Promise(function(ok){
     try{
@@ -1717,6 +1721,9 @@ function wmark(bl){
           if(lg.naturalWidth){var w=Math.round(Math.min(W,H)*.17),h=Math.round(w*lg.naturalHeight/lg.naturalWidth),m=Math.round(Math.min(W,H)*.035);
             x.save();x.globalAlpha=.55;x.shadowColor="rgba(40,22,58,.4)";x.shadowBlur=Math.round(w*.05);x.shadowOffsetY=Math.round(w*.012);
             x.drawImage(lg,W-w-m,H-h-m,w,h);x.restore();}
+          var f1=Math.max(14,Math.round(W*.04)),m2=Math.round(Math.min(W,H)*.035);
+          x.save();x.font="600 "+f1+"px Fredoka,Arial,sans-serif";x.textAlign="left";x.textBaseline="alphabetic";x.fillStyle="rgba(255,255,255,.88)";x.shadowColor="rgba(0,0,0,.65)";x.shadowBlur=Math.round(f1*.18);x.fillText("fabiolacotillon.com.ar",m2,H-m2);x.restore();
+          x.save();x.translate(W/2,H/2);x.rotate(-28*Math.PI/180);x.font="700 "+Math.round(W*.115)+"px Fredoka,Arial,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle="rgba(255,255,255,.3)";x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=3;x.fillText("Fabiola Cotillón",0,0);x.restore();
           c.toBlob(function(b){URL.revokeObjectURL(u);ok(b||bl);},"image/jpeg",.92);
         }catch(e){ok(bl);}
       }
@@ -1742,6 +1749,7 @@ document.getElementById("lbshare").addEventListener("click",function(){
 function lbHide(){lbEl.hidden=true;lbOpen=false;document.body.style.overflow="";try{if(lbPrev&&document.contains(lbPrev))lbPrev.focus({preventScroll:true});}catch(e){}lbPrev=null;}
 lbEl.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var f=[].filter.call(lbEl.querySelectorAll("button,a[href]"),function(x){return x.offsetParent!==null;});if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
 var lbPrev=null,lbGroup=[],lbIdx=0;
+(function(){var li=document.getElementById("lbimg");if(li)li.addEventListener("error",function(){var u=li.getAttribute("src")||"";if(u.indexOf("img/hd/")>-1)li.src=u.replace("img/hd/","img/");});})();
 var BIGMAP={};PRODUCTS.forEach(function(p){if(p.big&&p.img)BIGMAP[p.img]=p.big;});
 function bigFor(src){for(var k in BIGMAP){if(src.slice(-k.length)===k)return BIGMAP[k];}return src;}
 function lbShow(src,name,href,group,idx){
@@ -1972,6 +1980,9 @@ oList.addEventListener("click",function(e){
 <script>
 /* app instalable (PWA) */
 (function(){
+  /* fotos: sin menú de guardar, sin arrastrar, sin mantener apretado */
+  document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault();});
+  document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault();});
   var h=location.hostname;if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0\.0\.1/.test(h))return;
   if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
   var box=document.getElementById("inst"),go=document.getElementById("instgo"),x=document.getElementById("instx"),sub=document.getElementById("instsub"),dp=null;
@@ -2151,6 +2162,16 @@ s.addEventListener("click",end);})();
   }
   function schedule(){setTimeout(showCard,8000);}
   cno.addEventListener("click",function(){setOff();hideNow();});
+  (function(){var y0=null,dy=0,id=null;
+    function up(){if(y0===null)return;var d=dy;y0=null;dy=0;card.style.transition="";
+      if(d<-40){card.style.transform="translateY(-160%)";card.style.opacity="0";setTimeout(function(){card.style.transform="";card.style.opacity="";hideNow();card.style.transition="";},260);}
+      else{card.style.transform="";}}
+    card.addEventListener("touchstart",function(e){if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;card.style.transition="none";},{passive:true});
+    card.addEventListener("touchmove",function(e){if(y0===null)return;dy=Math.min(0,e.touches[0].clientY-y0);card.style.transform="translateY("+dy+"px)";},{passive:true});
+    card.addEventListener("touchend",up);card.addEventListener("touchcancel",up);
+    var m0=null;card.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")m0=e.clientY;});
+    window.addEventListener("pointerup",function(e){if(m0!==null&&e.clientY-m0<-40){hideNow();}m0=null;});
+  })();
   cyes.addEventListener("click",function(){
     if(ios&&!standalone){ctx.textContent=IOSMSG;cbt.hidden=true;setOff();setTimeout(hideCard,9000);return;}
     if(!OS)return;
