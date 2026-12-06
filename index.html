@@ -1448,6 +1448,7 @@ html .ofhome i{font-style:normal;font-weight:900;font-size:1.6rem;color:#B68FC4;
 .ofhome-wrap{max-width:820px;margin:0 auto;padding:26px 16px 4px;position:relative;z-index:2}
 .ofhome-wrap .ofhome{margin:0}
 html.incat .ofhome-wrap,body.incat .ofhome-wrap{display:none!important}
+.cm-pill,html .cm-in.drag .cm-pill{display:none!important}
 @media (prefers-reduced-motion:reduce){#csheet,#csheet .cs-in,#csheet .csi,#csheet .cs-more,#csheet .csf,#csheet .cs-info{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.cm-subs,.cm-subview{animation:none}}
 </style>
@@ -2801,7 +2802,7 @@ function contactOpen(o){cpEl.hidden=!o;tnContact.setAttribute("aria-expanded",St
   cmEl.addEventListener("touchstart",function(e){
     inn=cmEl.querySelector(".cm-in");if(inn)inn.classList.remove("drag");if(!inn||!e.target.closest(".cm-item")){armed=false;return;}
     sy=e.touches[0].clientY;sx=e.touches[0].clientX;drag=false;clearTimeout(timer);
-    if(cmEl.scrollHeight>cmEl.clientHeight+1){armed=false;timer=setTimeout(function(){armed=true;},280);}else armed=true;
+    armed=false; /* sin marcador al deslizar: solo scroll normal */
   },{passive:true});
   cmEl.addEventListener("touchmove",function(e){var y=e.touches[0].clientY;
     if(!armed){if(Math.abs(y-sy)>8)clearTimeout(timer);return;}
