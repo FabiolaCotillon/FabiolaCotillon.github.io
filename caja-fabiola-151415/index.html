@@ -1244,6 +1244,38 @@ body.kbo .cartbar{display:none}
 .fsheet .alrt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0}
 .fsheet .alrt .altx{flex:1;min-width:0}
 .fsheet .fs .hint{color:var(--muted)}
+
+/* teléfono: hoja del pedido ordenada */
+@media (max-width:899px){
+.sheet-open .cart .chead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.sheet-open .cart .chead>.row{display:contents}
+.sheet-open .cart .chead h2{order:1;flex:1 1 auto;margin:0}
+.sheet-open .cart .chead .closecart{order:2}
+.sheet-open .cart .chead .cpickbtn{order:3;flex:1 1 60%;min-width:0;justify-content:center}
+.sheet-open .cart .chead [data-act=clear]{order:4}
+.sheet-open .cart .plabrow{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:stretch}
+.sheet-open .cart .plabrow>.row{display:flex;gap:6px;flex-wrap:nowrap;width:100%}
+.sheet-open .cart .plabrow>.row .chip{flex:1 1 0;min-width:0;min-height:42px;justify-content:center;white-space:nowrap;font-size:.84rem;padding:6px 8px}
+.sheet-open .cart .plabrow>.row .chip.sndb{flex:0 0 48px}
+.sheet-open .cart .paygrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px}
+.sheet-open .cart .paygrid .chip{grid-column:span 2;flex-direction:column;gap:3px;min-height:60px;font-size:.84rem;line-height:1.1;padding:6px 4px;text-align:center}
+.sheet-open .cart .paygrid .chip:nth-child(4):nth-last-child(2),.sheet-open .cart .paygrid .chip:nth-child(5):last-child{grid-column:span 3}
+.sheet-open .cart .paygrid .chip:only-child{grid-column:1/-1}
+.sheet-open .cart .recvrow{align-items:stretch}
+.sheet-open .cart .chgbox{display:flex;flex-direction:column;justify-content:center;min-width:104px}
+.sheet-open .cart .optrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.sheet-open .cart .optrow .chip{min-height:46px;width:100%;justify-content:center;white-space:normal;line-height:1.1;font-size:.84rem;text-align:center}
+.sheet-open .cart .optrow input{min-height:46px;width:100%;min-width:0}
+.sheet-open .cart>.btn.ok{margin-top:auto}
+}
+
+/* teléfono: pie de formularios con 3 botones, sin desbordar */
+@media(max-width:520px){
+.modal .rfoot{flex-direction:column;align-items:stretch;gap:8px}
+.modal .rfoot .row:has(>.btn:nth-child(3)){flex-wrap:wrap!important;width:100%!important}
+.modal .rfoot .row:has(>.btn:nth-child(3))>.btn{flex:1 1 0!important;min-width:0!important;white-space:normal!important;line-height:1.15;padding-inline:10px!important}
+.modal .rfoot .row:has(>.btn:nth-child(3))>.btn:first-child{order:3;flex:1 1 100%!important}
+}
 </style>
 
 <div class="wrap" id="root">
