@@ -3128,7 +3128,7 @@ function lbStep(d){
   var it=lbGroup[lbIdx],im=document.getElementById("lbimg");
   im.classList.remove("lbin-l","lbin-r");void im.offsetWidth;im.classList.add(d>0?"lbin-r":"lbin-l");
   im.src=bigFor(it.src);im.alt=it.name;
-  document.getElementById("lbcap").textContent=it.name;document.getElementById("lbwa").href=it.href;lbName=it.name;
+  document.getElementById("lbcap").textContent=it.name;document.getElementById("lbwa").href=it.href;lbName=it.name;lbBtn(it.src,it.href);
   lbMore(it.src);lbNavUi();fabTrack("foto/"+it.name,"Foto: "+it.name);
 }
 document.getElementById("lbprev").addEventListener("click",function(e){e.stopPropagation();lbStep(-1);});
