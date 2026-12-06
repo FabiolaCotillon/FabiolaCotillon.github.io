@@ -929,6 +929,16 @@ body[data-tab=hoy] .top .out{margin-right:58px}
 .alrt.rd{opacity:.72}.alrt.unrd .altx{font-weight:800}
 #hvoid{margin-bottom:14px}#hvoid .tr{align-items:center}
 @media(min-width:1000px){body{zoom:var(--z,1)}.cart{max-height:calc(100vh/var(--z,1) - 24px)}.modal{height:calc(100vh/var(--z,1));height:calc(100dvh/var(--z,1))}.modal>.card{max-height:calc(100vh/var(--z,1) - 24px);max-height:calc(100dvh/var(--z,1) - 24px)}}
+
+/* desktop: panel de pestañas más grande fuera de Inicio y Venta; saludo grande en Inicio */
+@media(min-width:1000px){
+body:not([data-tab=hoy]):not([data-tab=venta]) .top .tabs{padding:7px;gap:8px;border-radius:22px}
+body:not([data-tab=hoy]):not([data-tab=venta]) .top .tabs .tab,body:not([data-tab=hoy]):not([data-tab=venta]) .top .tabs button{font-size:1.28rem;padding:15px 32px;border-radius:16px}
+body:not([data-tab=hoy]):not([data-tab=venta]) .top .tabs .dot{min-width:24px;height:24px;line-height:24px;font-size:.82rem}
+body[data-tab=hoy] .top .greet b{font-size:clamp(1.5rem,2.4vw,2.5rem)!important;line-height:1.15}
+body[data-tab=hoy] .top .greet small{font-size:clamp(1rem,1.3vw,1.4rem)!important}
+body[data-tab=hoy] .top .greet small.gst{font-size:clamp(.95rem,1.2vw,1.3rem)!important}
+}
 </style>
 
 <div class="wrap" id="root">
