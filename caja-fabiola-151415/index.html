@@ -555,7 +555,7 @@ input[inputmode="decimal"]:not([data-bind="disc"]):not([data-bind="discount"]){p
 
 /* pantalla de bienvenida */
 #wel{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)!important;color:#3A2748;overflow:hidden;animation:none!important;transition:opacity .55s ease,visibility .55s}
-#wel.out{opacity:0;visibility:hidden}
+#wel.welout{opacity:0;visibility:hidden}
 .wx-top{position:absolute;top:max(36px,8vh);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:2px}
 .wx-lg{display:block;width:min(58vw,250px);height:auto;clip-path:inset(0 100% 0 0)}
 .wx-caja{font-family:var(--display,inherit);font-weight:600;font-size:1.05rem;letter-spacing:.7em;margin-right:-.7em;color:#A276B4;opacity:0}
@@ -1073,6 +1073,29 @@ html.kiosk .btn,html.kiosk .chip,html.kiosk .tab,html.kiosk .tile{min-height:56p
 .fchip .fn{overflow:hidden;text-overflow:ellipsis;max-width:130px}
 .vfit .cart .lines{min-height:70px}
 @media (max-height:860px){.vfit .cart .paygrid .chip{min-height:34px}.vfit .cart .qcash .chip{min-height:30px}.vfit .cart [data-act=cobrar]{min-height:54px}}
+
+/* bienvenida fuera del zoom del body y pedido vacío sin recortes */
+#wel{zoom:1}
+.vfit .cart .lines:has(.cempty){min-height:0;flex:0 0 auto;overflow:visible}
+.cempty{padding:20px 10px}
+@media (max-height:860px){.vfit .cart .cempty{padding:12px 8px;gap:2px}.vfit .cart .cempty svg{width:26px;height:26px}}
+
+/* pedido: renglones que se achican a medida que se agregan productos */
+.lines.ld2 .line,.lines.ld3 .line{grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;padding-bottom:6px;gap:4px 8px}
+.lines.ld2 .line .ctl,.lines.ld3 .line .ctl{display:contents}
+.lines.ld2 .line .ln,.lines.ld3 .line .ln{grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lines.ld2 .line .step,.lines.ld3 .line .step{grid-column:2;grid-row:1}
+.lines.ld2 .line .pin,.lines.ld3 .line .pin{grid-column:3;grid-row:1;width:92px;min-height:32px!important}
+.lines.ld2 .line .lt,.lines.ld3 .line .lt{grid-column:4;grid-row:1;min-width:72px}
+.lines.ld2 .line .x,.lines.ld3 .line .x{grid-column:5;grid-row:1;font-size:0;width:28px;height:28px;padding:0;display:grid;place-items:center}
+.lines.ld2 .line .x::before,.lines.ld3 .line .x::before{content:"\00d7";font-size:1.3rem;line-height:1}
+.lines.ld2 .line [data-act=saveprice],.lines.ld3 .line [data-act=saveprice]{grid-column:1/-1;grid-row:2;justify-self:start}
+.lines.ld2 .line .step button{width:30px;height:30px}.lines.ld2 .line .ln,.lines.ld2 .line .lt{font-size:.95rem}
+.lines.ld3{gap:6px}.lines.ld3 .line{padding-bottom:4px}.lines.ld3 .line .ln,.lines.ld3 .line .lt{font-size:.85rem}.lines.ld3 .line .step button{width:26px;height:26px;font-size:1rem}.lines.ld3 .line .qin{width:34px;font-size:.9rem}.lines.ld3 .line .pin{width:80px;min-height:28px!important;font-size:.85rem}.lines.ld3 .line .lt{min-width:64px}
+.discopen{display:none;justify-self:start}
+@media (min-width:900px) and (max-height:900px){.vfit .cart .discopen{display:inline-flex}.vfit .cart .discrow.fold{display:none}}
+
+@media (min-width:900px) and (max-height:900px){.vfit .cart .paygrid{grid-template-columns:repeat(5,minmax(0,1fr))}.vfit .cart .paygrid .chip{min-height:34px;padding:4px 2px;font-size:.74rem;gap:0}.vfit .cart .paygrid .chip .ico{display:none}.vfit .cart .recvrow input{min-height:38px}.vfit .cart .totals{padding:6px 12px}.vfit .cart .optrow input{min-height:36px}}
 </style>
 
 <div class="wrap" id="root">
@@ -1251,8 +1274,8 @@ function startDb(){
       try{var o=document.getElementById("wel");if(o)o.remove();
       o=document.createElement("div");o.id="wel";o.setAttribute("role","status");
       o.innerHTML='<div class="wx-mid"><p class="wx-t">'+esc(g||"Bienvenida")+'</p><p class="wx-n">'+esc(n)+'</p></div>';
-      var gone=false;function end(){if(gone)return;gone=true;o.classList.add("out");setTimeout(function(){if(o.parentNode)o.remove();},600);}
-      o.addEventListener("click",end);document.body.appendChild(o);
+      var gone=false;function end(){if(gone)return;gone=true;o.classList.add("welout");setTimeout(function(){if(o.parentNode)o.remove();},600);}
+      o.addEventListener("click",end);document.documentElement.appendChild(o);
       var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
       if(rm||!o.animate){setTimeout(end,2200);return;}
       var A=function(e,k,op){if(!op.fill)op.fill="both";return e.animate(k,op);};
@@ -2278,9 +2301,9 @@ function renderCart(){
   var payBody=S.split?'<div class="splitbox">'+METHODS.map(function(m){return '<div class="sprow"><span>'+m+'</span><input inputmode="decimal" data-bind="sp" data-m="'+m+'" value="'+esc((S.sp||{})[m]||"")+'" aria-label="Monto en '+m+'"><button class="btn ghost sm" data-act="spfill" data-v="'+m+'">Resto</button></div>';}).join("")+'</div>':null;
   var pay=(cl?METHODS.concat([CC]):METHODS).map(function(m){return '<button class="chip" aria-pressed="'+(S.method===m)+'" data-act="method" data-v="'+m+'">'+m+'</button>';}).join("");
   var ok=canPay(t);
-  el.innerHTML='<div class="chead"><h2>Pedido'+(S.cart.length?' <span class="cnt2">'+cartCount()+'</span>':'')+'</h2><span class="row">'+(cl?"":'<button class="btn sec sm cpickbtn" data-act="cpick">Cliente mayorista</button>')+(S.cart.length?'<button class="btn ghost sm" data-act="clear">Vaciar</button>':"")+close+'</span></div>'+(cl?clientRow:"")+extra+'<div class="lines">'+lines+'</div>'+
+  el.innerHTML='<div class="chead"><h2>Pedido'+(S.cart.length?' <span class="cnt2">'+cartCount()+'</span>':'')+'</h2><span class="row">'+(cl?"":'<button class="btn sec sm cpickbtn" data-act="cpick">Cliente mayorista</button>')+(S.cart.length?'<button class="btn ghost sm" data-act="clear">Vaciar</button>':"")+close+'</span></div>'+(cl?clientRow:"")+extra+'<div class="lines ld'+(S.cart.length<=2?1:S.cart.length<=4?2:3)+'">'+lines+'</div>'+
     '<div class="totals"><div class="trow"><span class="muted">Subtotal</span><span class="num" id="subT">'+money(t.sub)+'</span></div>'+
-    (!can("disc")&&!S.disc?'':'<div class="discrow"><input inputmode="decimal" placeholder="Descuento" value="'+esc(S.disc)+'" data-bind="disc" aria-label="Descuento"'+(!can("disc")?' readonly':'')+'><span class="seg"><button data-act="dm" data-v="$" aria-pressed="'+(S.discMode==="$")+'">$</button><button data-act="dm" data-v="%" aria-pressed="'+(S.discMode==="%")+'">%</button></span>'+(can("disc")?'<span class="dq">'+[5,10,15].map(function(p){return '<button class="chip sm" data-act="dq" data-v="'+p+'" aria-pressed="'+(S.discMode==="%"&&num(S.disc)===p)+'">'+p+' %</button>';}).join("")+'</span>':"")+'</div>')+(isAdmin()?"":'<p class="hint" id="dbk" style="margin:2px 0 0;color:'+(discBlock(t)?"var(--bad,#b3261e)":"inherit")+'">'+esc(discBlock(t)||(S.me&&typeof S.me.maxDisc==="number"?"Descuento máximo: "+String(S.me.maxDisc).replace(".",",")+" %":""))+'</p>')+
+    (!can("disc")&&!S.disc?'':(S.disc||S.discOpen?'':'<button class="chip sm discopen" data-act="discopen">Agregar descuento</button>')+'<div class="discrow'+(S.disc||S.discOpen?'':' fold')+'"><input inputmode="decimal" placeholder="Descuento" value="'+esc(S.disc)+'" data-bind="disc" aria-label="Descuento"'+(!can("disc")?' readonly':'')+'><span class="seg"><button data-act="dm" data-v="$" aria-pressed="'+(S.discMode==="$")+'">$</button><button data-act="dm" data-v="%" aria-pressed="'+(S.discMode==="%")+'">%</button></span>'+(can("disc")?'<span class="dq">'+[5,10,15].map(function(p){return '<button class="chip sm" data-act="dq" data-v="'+p+'" aria-pressed="'+(S.discMode==="%"&&num(S.disc)===p)+'">'+p+' %</button>';}).join("")+'</span>':"")+'</div>')+(isAdmin()?"":'<p class="hint" id="dbk" style="margin:2px 0 0;color:'+(discBlock(t)?"var(--bad,#b3261e)":"inherit")+'">'+esc(discBlock(t)||(S.me&&typeof S.me.maxDisc==="number"?"Descuento máximo: "+String(S.me.maxDisc).replace(".",",")+" %":""))+'</p>')+
     '<div class="trow"><span>Total</span><span class="big num" id="totT">'+money(t.total)+'</span></div></div>'+
     '<div class="plab plabrow">'+(S.split?'<span class="spst'+(spOk(tt0)?" okk":"")+'" id="spst">'+spStatus(tt0)+'</span>':'<span>Forma de pago</span>')+'<span class="row">'+(S.method!==CC?'<button class="chip sm" aria-pressed="'+(!!S.split)+'" data-act="splitt">Dividir pago</button>':"")+'<button class="chip sm sndb" aria-pressed="'+sndOn()+'" data-act="snd" aria-label="Sonido al cobrar" title="Sonido al cobrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/>'+(sndOn()?'':'<path d="m19 9 4 6m0-6-4 6"/>')+'</svg></button><button class="chip sm" aria-pressed="'+autoPrintOn()+'" data-act="autop" title="Imprime el ticket al cobrar en este equipo">Ticket al cobrar</button></span></div>'+(S.split?payBody:'<div class="chips paygrid">'+pay+'</div>')+
     (!S.split&&S.method==="Efectivo"?'<div class="recvrow"><label>Recibido<input inputmode="decimal" value="'+esc(S.recv)+'" data-bind="recv" aria-label="Efectivo recibido"></label><div class="chgbox"><small>Vuelto</small><b class="num" id="chgT">'+(t.change==null?"-":money(t.change))+'</b></div></div><div class="qrow"><div class="qcash" id="qcash">'+qcashHtml(t)+'</div>'+'<button class="chip sm" id="chgok"'+(t.change>0?"":" hidden")+' aria-pressed="'+(!!S.chgGiven)+'" data-act="chgok">Vuelto entregado</button></div>'+'':"")+
@@ -4098,6 +4121,7 @@ document.addEventListener("click",function(e){
     case"cat":S.cat=v;S.sub="";S.show=24;render();break;
     case"vmore":S.show+=24;renderList();break;
     case"add":addToCart(v);break;
+    case"discopen":S.discOpen=true;renderCart();return;
     case"favtog":favToggle(v);return;
     case"dens":try{localStorage.setItem("fcDens",densC()?"g":"c");}catch(e){}t.setAttribute("aria-pressed",String(densC()));renderList();return;
     case"kbhelp":toast("F2 busca · F4 cobra · Esc dos veces vacía el pedido · Enter agrega si queda un solo resultado");return;
