@@ -1,6 +1,6 @@
 /* Service worker de Fabiola Cotillón: la página abre aunque falle la conexión y las fotos se guardan al verlas. */
 try{importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");}catch(e){}
-var V="fabiola-v18",SHELL=["./","index.html","404.html","icon-192.png","icon-512.png"];
+var V="fabiola-v61",SHELL=["./","index.html","404.html","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener("fetch",function(e){
@@ -17,6 +17,6 @@ self.addEventListener("fetch",function(e){
   }
   e.respondWith(caches.match(r).then(function(h){
     if(h)return h;
-    return fetch(r).then(function(res){if(res&&res.ok){var c=res.clone();caches.open(V).then(function(ca){ca.put(r,c);});}return res;});
+    return fetch(r).then(function(res){if(res&&res.ok){var c=res.clone();caches.open(V).then(function(ca){ca.put(r,c).then(function(){return ca.keys();}).then(function(ks){if(ks.length>420){ks.filter(function(k){return k.url.indexOf("/img/hd/")>-1;}).slice(0,ks.length-420).forEach(function(k){ca.delete(k);});}});});}return res;});
   }));
 });
