@@ -1103,6 +1103,19 @@ html.kiosk .btn,html.kiosk .chip,html.kiosk .tab,html.kiosk .tile{min-height:56p
 .vfit .cart .chgbox{display:flex;align-items:center;gap:8px;padding:4px 12px;min-height:38px}.vfit .cart .chgbox b{font-size:1.2rem}
 .vfit .cart .plab{margin:0}.vfit .cart .optrow .chip{min-height:36px}
 }
+
+/* pedido v3: cantidad mas chica, sin 'Guardar precio', subtotal compacto */
+.cart .line .step{border-radius:10px}.cart .line .step button{width:26px;height:28px;font-size:1rem}.cart .line .qin{width:30px;font-size:.95rem}
+.lines.ld1 .line .pin{min-height:34px!important;width:104px}
+.lines.ld2 .line .step button,.lines.ld3 .line .step button{width:24px;height:26px;font-size:.95rem}.lines.ld2 .line .qin,.lines.ld3 .line .qin{width:28px;font-size:.9rem}
+.vfit .cart .discopen{display:inline-flex;min-height:28px;padding:2px 10px;font-size:.78rem}.vfit .cart .discrow.fold{display:none}
+.vfit .cart .totals{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 12px}
+.vfit .cart .totals>.trow{flex:1 1 100%}
+.vfit .cart .totals:has(.discopen)>.trow:first-child{display:none}
+.vfit .cart .totals:has(.discopen)>.discopen{order:0}
+.vfit .cart .totals:has(.discopen)>.trow:last-of-type{flex:1 1 0;border:0;padding-top:0;min-width:0}
+.vfit .cart .totals .trow .muted{font-size:.85rem}.vfit .cart .totals .trow .big{font-size:1.6rem}
+.vfit .cart .lines.ld1{min-height:96px}.vfit .cart .lines.ld2,.vfit .cart .lines.ld3{min-height:136px}
 </style>
 
 <div class="wrap" id="root">
@@ -2294,7 +2307,7 @@ function renderCart(){
     return '<div class="line"><span class="ln">'+esc(l.n)+'</span><span class="lt num" id="lt'+i+'">'+money(num(l.p)*l.q)+'</span>'+
       '<div class="ctl"><span class="step"><button data-act="dec" data-v="'+i+'" aria-label="Menos">-</button><input class="qin num" inputmode="numeric" value="'+l.q+'" data-bind="lineq" data-i="'+i+'" aria-label="Cantidad"><button data-act="inc" data-v="'+i+'" aria-label="Más">+</button></span>'+
       '<input class="pin num'+(need?" need":"")+'" inputmode="decimal" placeholder="Precio" value="'+(l.p?esc(String(l.p).replace(".",",")):"")+'" data-bind="line" data-i="'+i+'" aria-label="Precio unitario"'+(!can("price")&&pr&&effPrice(pr)!=null&&!/^x-/.test(l.id)?' readonly':'')+'>'+
-      (canSave?'<button class="btn ghost sm" data-act="saveprice" data-v="'+i+'">Guardar precio</button>':"")+
+      
       '<button class="x" data-act="rm" data-v="'+i+'" aria-label="Quitar">Quitar</button></div></div>';}).join(""):'<div class="cempty"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20.5h.01M18 20.5h.01"/></svg><b>El pedido está vacío</b><span>Tocá un producto para sumarlo.</span></div>';
   if(S.method===CC&&!S.cartClient)S.method="Efectivo";
   var cl=S.cartClient?cliById(S.cartClient):null;
