@@ -4627,8 +4627,9 @@ function viewReportes(){
   var chart='<div class="card rpc"><h3 class="tglab" style="margin:0 0 8px">Últimos 6 meses</h3><div class="mchart">'+bars+'</div><p class="hint" style="margin:8px 0 0"><i class="lg bi"></i> Ingresos <i class="lg be"></i> Gastos</p></div>';
   var nos='<details class="rpc card"><summary class="tglab" style="cursor:pointer">Sin ventas en el período · '+nosold.length+(nosold.length===1?" producto":" productos")+'</summary><p class="hint" style="margin:8px 0 0">'+(nosold.length?esc(nosold.slice(0,40).map(function(p){return p.n;}).join(", "))+(nosold.length>40?"...":""):"Se vendió todo lo que tiene precio.")+'</p></details>';
   var ex='<div class="card rpc"><h3 class="tglab" style="margin:0 0 8px">Copia de seguridad (Excel)</h3><p class="hint" style="margin:0 0 8px">Descargá tus datos en archivos que abre Excel.</p><div class="row wrap">'+[["ventas","Ventas"],["pedidos","Pedidos"],["alquileres","Alquileres"],["clientes","Clientes y saldos"],["gastos","Gastos"],["productos","Productos"]].map(function(x){return '<button class="btn ghost sm" data-act="export" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div></div>';
+  var rst=!isAdmin()?"":'<div class="card rpc"><h3 class="tglab" style="margin:0 0 8px">Borrar datos de prueba</h3><p class="hint" style="margin:0 0 8px">Para empezar de cero después de las pruebas. Borra ventas, caja diaria, movimientos de clientes, pedidos, alquileres, presupuestos, gastos e historial. <b>No borra</b> productos, precios, stock, categorías, clientes ni vendedoras.</p>'+(S.rstAsk?'<p class="hint" style="margin:0 0 8px">Se descarga una copia de seguridad antes de borrar. Para confirmar escribí <b>BORRAR</b>:</p><div class="row wrap"><input id="rsttxt" autocomplete="off" placeholder="BORRAR" style="max-width:160px"><button class="btn danger sm" data-act="rstgo">Borrar ahora</button><button class="btn ghost sm" data-act="rstno">Cancelar</button></div>':'<button class="btn danger sm" data-act="rstask">Borrar datos de prueba</button>')+'</div>';
   return '<div class="sect rpx"><h2 style="text-align:left">Reportes</h2><div class="chips rpchips">'+chips+'</div><p class="rpper">'+esc(per)+'</p>'+K+
-    '<div class="rptop">'+chart+share+'</div>'+
+    '<div class="rptop">'+chart+share+'</div>'+rst+
     '<div class="rpg">'+rpCard("De dónde entra la plata",rpBars(R.src))+rpCard("Por medio de pago",rpBars(R.by))+rpCard("Por categoría",rpBars(R.cat),"Ventas de mostrador")+rpCard("Por vendedor",rpBars(R.who))+rpCard("Gastos por categoría",rpBars(R.expc))+
     rpCard("Más vendidos",rpBars(tq,10,true),"Unidades")+rpCard("Bajaron sus ventas",dropCard,"Productos fuertes del período anterior que hoy venden 30 % o más por debajo.")+rpCard("Mejores clientes mayoristas",rpBars(CB,8),"Lo que compraron a cuenta corriente en el período.")+rpCard("Clientes con deuda",debtCard)+rpCard("Los que más plata dejan",rpBars(R.rev,10))+pmHtml(R)+'</div>'+rpCard("Resumen semanal",wkCard,"Cada lunes te aparece el aviso en Inicio. Con un toque mandás el resumen de la semana pasada a tu WhatsApp o mail.")+nos+ex+'</div>';
 }
@@ -5168,6 +5169,15 @@ document.addEventListener("click",function(e){
       Promise.all([setItem("_meta",{cats:cats,limits:lim})].concat(ren.reduce(function(a,r){S.expenses.filter(function(e){return e.cat===r.o;}).forEach(function(e){a.push(db.collection("expenses").doc(e._id).update({cat:r.n}));});return a;},[]))).then(function(){S.modal=null;S.xc="";toast("Categorías guardadas.");render();}).catch(fail);})();break;
     case"expdel":if(isAdmin())delUndo("expenses/"+v,"Gasto");break;
     case"export":doExport(v);break;
+    case"rstask":S.rstAsk=true;render();break;
+    case"rstno":S.rstAsk=false;render();break;
+    case"rstgo":(async function(){var el=document.getElementById("rsttxt");if(!el||String(el.value).trim().toUpperCase()!=="BORRAR"){toast("Escribí BORRAR para confirmar.");return;}
+      if(!isAdmin()||S.rstBusy)return;S.rstBusy=true;toast("Borrando datos de prueba...");
+      try{bkJson();}catch(e){}
+      var cols=["sales","clientMoves","days","orders","rentals","quotes","expenses","audit"],n=0,bad=0;
+      for(var c=0;c<cols.length;c++){try{var sn=await db.collection(cols[c]).get();var ds=sn.docs;for(var i=0;i<ds.length;i+=20){await Promise.all(ds.slice(i,i+20).map(function(d){return db.doc(cols[c]+"/"+d.id).delete();}));}n+=ds.length;}catch(e){bad++;}}
+      S.rstBusy=false;S.rstAsk=false;try{audit("Borró los datos de prueba",n+" registros");}catch(e){}
+      toast(bad?"Se borró lo que se pudo ("+n+"). Algo quedó, revisá la conexión y repetí.":"Listo: se borraron "+n+" registros. Productos y stock intactos.");render();})();break;
     case"cosave":setItem("_company",Object.assign({},S.coDraft||company())).then(function(){S.coDraft=null;S.eqDirty=false;toast("Datos de la empresa guardados.");render();}).catch(fail);break;
     case"phrm":S.modal.data.photos.splice(+v,1);render();updRit();break;
     case"phview":S.modal={type:"ph",data:{id:v}};render();break;

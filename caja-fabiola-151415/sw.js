@@ -1,5 +1,5 @@
 /* Service worker de la Caja: abre la app aunque no haya internet y guarda lo que ya cargó. */
-var V="caja-v20",SHELL=["./","index.html","config.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fabiola-logo-cream.png","fabiola-logo-ink.png","fabiola-logo-lila.png","thumbs.jpg"];
+var V="caja-v21",SHELL=["./","index.html","config.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fabiola-logo-cream.png","fabiola-logo-ink.png","fabiola-logo-lila.png","thumbs.jpg"];
 var HOSTS=["www.gstatic.com","fonts.googleapis.com","fonts.gstatic.com","cdn.jsdelivr.net"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(u).catch(function(){});}));}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("caja-")===0&&k!==V;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
