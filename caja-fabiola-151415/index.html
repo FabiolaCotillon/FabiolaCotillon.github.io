@@ -1318,7 +1318,7 @@ body.hasfab #app [data-act=onew],body.hasfab #app [data-act=anew],body.hasfab #a
 /* ===== iPhone y Android: pantalla instalada y escáner ===== */
 .scanov{padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));height:100vh;height:100dvh;align-content:center}
 .scanov .scbox{max-height:100%;overflow:auto}
-.scanov .scv{max-height:min(60dvh,420px);max-height:min(60vh,420px)}
+.scanov .scv{max-height:min(72dvh,640px);max-height:min(72vh,640px);aspect-ratio:3/4}.scanov #scanov .scbox,.scanov .scbox{width:min(100%,640px)}
 .scanov .scbox:has(.sct.bad) .scl{display:none}
 .catalog .tools .freebtn{white-space:nowrap}
 .scanov .scr{display:flex;gap:8px;margin-top:10px}.scanov .scr .btn{flex:1;min-height:48px;justify-content:center}.scanov .scr .btn[hidden]{display:none}
@@ -2804,6 +2804,7 @@ function prodFiltered(){
     return nm(a,b);});
   return L;
 }
+function genList(){var r=[];try{allProducts(true).forEach(function(p){var c=String(p.code||"");if(p.id&&/^20\d{11}$/.test(c)&&bcNorm(c))r.push(p);});}catch(e){}return r;}
 function renderPList(){
   var el=document.getElementById("plist2");if(!el)return;
   var all=prodFiltered(),shown=all.slice(0,S.pshow);
@@ -2813,7 +2814,7 @@ function renderPList(){
     (nsel?'<b class="pcount">'+nsel+' seleccionado'+(nsel===1?"":"s")+'</b>':"")+'<span class="grow"></span>'+
     '<button class="btn sm" data-act="pbopen">'+(nsel?"Cambiar precio o stock":"Cambiar precios de la lista")+'</button>'+
     (nsel?'<button class="btn ghost sm" data-act="psclear">Limpiar selección</button>':"")+
-    '<button class="btn ghost sm" data-act="lblopen">Imprimir etiquetas</button><button class="btn ghost sm" data-act="pexp">Descargar Excel</button><label class="btn ghost sm" for="pimp">Cargar desde Excel</label><input type="file" id="pimp" accept=".csv,text/csv,.txt" hidden></div>':"";
+    '<button class="btn ghost sm" data-act="lblopen">Imprimir etiquetas</button>'+(function(){var g=genList().length;if(!g)return "";return S.lblAsk?'<span class="hint">¿Quitar '+g+' códigos generados?</span><button class="btn danger sm" data-act="lblcleango">Sí, quitar</button><button class="btn ghost sm" data-act="lblcleanno">No</button>':'<button class="btn ghost sm" data-act="lblclean">Quitar códigos generados ('+g+')</button>';})()+'<button class="btn ghost sm" data-act="pexp">Descargar Excel</button><label class="btn ghost sm" for="pimp">Cargar desde Excel</label><input type="file" id="pimp" accept=".csv,text/csv,.txt" hidden></div>':"";
   if(!all.length){el.innerHTML='<p class="empty">No hay productos con ese filtro.</p>';return;}
   var ro=!isAdmin();
   el.innerHTML=shown.map(function(p){
@@ -3079,7 +3080,7 @@ function genCode(){var mx=window.__bcSeq||0;
 function lblHtml(list,o){
   var a4=o.size==="a4";
   var css='@page{size:'+(a4?'A4;margin:12mm 5mm':'50mm 30mm;margin:0')+'}*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}'+
-   (a4?'.sheet{display:grid;grid-template-columns:repeat(3,66mm);justify-content:center}.lb{width:66mm;height:36mm;padding:2.5mm 3mm;border:.2mm dashed #bbb;overflow:hidden;page-break-inside:avoid}':'.lb{width:50mm;height:30mm;padding:1.5mm 2.5mm;overflow:hidden;page-break-after:always}')+
+   (a4?'.sheet{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.lb{min-width:0;height:36mm;padding:2.5mm 3mm;border:.2mm dashed #bbb;overflow:hidden;page-break-inside:avoid}':'.lb{width:50mm;height:30mm;padding:1.5mm 2.5mm;overflow:hidden;page-break-after:always}')+
    '.nm{font-weight:700;font-size:'+(a4?'9pt':'7.5pt')+';line-height:1.15;max-height:'+(a4?'8.5mm':'7mm')+';overflow:hidden;text-align:center}.cd{font:'+(a4?'8pt':'6.5pt')+' "Courier New",monospace;text-align:center;letter-spacing:.06em;margin-top:.6mm}.pr{font-weight:700;font-size:'+(a4?'12pt':'10pt')+';text-align:center;margin-top:.4mm}.bw{margin-top:1mm;padding:0 1mm}';
   var items=list.map(function(x){var n=lblNorm(x.code),pr=o.price&&x.price>0?'<div class="pr">'+money(x.price)+'</div>':"";
     return '<div class="lb"><div class="nm">'+esc(x.n)+'</div><div class="bw">'+bcSvg(n,a4?"13mm":"10mm")+'</div><div class="cd">'+esc(n.c)+'</div>'+pr+'</div>';}).join("");
@@ -3091,10 +3092,30 @@ async function lblPrint(prods,o){
     if(!lblNorm(p.code)){skip.push(p.n);continue;}
     for(var k=0;k<o.copies;k++)list.push(p);}
   if(!list.length){toast(skip.length?"Ese código tiene caracteres que no se pueden imprimir. Usá Generar código.":"No hay nada para imprimir.");return false;}
-  openDoc(lblHtml(list,o),"etiquetas","width=900,height=900");
+  lblPrev(list,o);
   toast((made?made+(made===1?" código generado. ":" códigos generados. "):"")+list.length+(list.length===1?" etiqueta":" etiquetas")+(skip.length?" · "+skip.length+" omitidos (código no estándar)":""));
-  try{renderPList();}catch(e){}
   return true;}
+function lblPrev(list,o){
+  var h=lblHtml(list,o),css=(h.match(/<style>([\s\S]*?)<\/style>/)||[])[1]||"",body=(h.match(/<body>([\s\S]*?)<script>/)||[])[1]||"";
+  var pg=css.match(/@page\{[^}]*\}/);css=css.replace(/@page\{[^}]*\}/,"");
+  ["lblprev","lblpg"].forEach(function(i){var e=document.getElementById(i);if(e)e.remove();});
+  var a4=o.size==="a4",de=document.documentElement,ov=de.style.overflow;
+  var st=document.createElement("style");st.id="lblpg";
+  st.textContent=(pg?pg[0]:"")+"@media print{body{display:none!important}html{background:#fff!important;overflow:visible!important;height:auto!important}#lblprev{position:static!important;overflow:visible!important;height:auto!important;background:#fff!important;display:block!important}#lblprev .lpbar,#lblprev .lpsp{display:none!important}#lblsh{zoom:1!important}}@media screen{#lblsh{zoom:var(--lz,1)}}";
+  document.head.appendChild(st);
+  var w=document.createElement("div");w.id="lblprev";
+  w.style.cssText="position:fixed;inset:0;z-index:2147483100;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch";
+  w.innerHTML='<div class="lpbar" style="position:fixed;left:0;right:0;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:max(10px,env(safe-area-inset-top,0px)) 12px 10px;background:#2E1B45"><button type="button" class="btn" data-lpp="1" style="flex:1">Imprimir</button><button type="button" class="btn ghost" data-lpx="1" style="color:#fff;border-color:#fff8">Cerrar</button></div><div class="lpsp" style="height:calc(64px + env(safe-area-inset-top,0px))"></div><div id="lblsh"></div>';
+  var host=w.querySelector("#lblsh"),sr=host.attachShadow({mode:"open"});
+  sr.innerHTML='<style>'+css+'.wrap{background:#fff;width:'+(a4?'198mm':'50mm')+'}@media print{.wrap{width:auto}}</style><div class="wrap">'+body+'</div>';
+  var wpx=(a4?210:50)*3.78;w.style.setProperty("--lz",String(Math.min(1,(window.innerWidth-8)/wpx)));
+  de.appendChild(w);de.style.overflow="hidden";
+  function close(){document.removeEventListener("keydown",kd);de.style.overflow=ov;w.remove();st.remove();try{renderPList();}catch(e){}}
+  function kd(e){if(e.key==="Escape")close();}document.addEventListener("keydown",kd);window.addEventListener("afterprint",function(){var b=w.querySelector(".lpbar");if(b)b.style.display="flex";},{once:true});
+  w.addEventListener("click",function(e){var t=e.target;
+    if(t.closest&&t.closest("[data-lpx]")){close();return;}
+    if(t.closest&&t.closest("[data-lpp]")){try{window.print();}catch(x){toast("No se pudo abrir la impresión.");}}});
+}
 function lblOpen(prods){
   var old=document.getElementById("lblov");if(old)old.remove();
   if(!prods.length){toast("No hay productos para imprimir.");return;}
@@ -5130,7 +5151,10 @@ document.addEventListener("click",function(e){
     case"pscan":scanOpen();break;
     case"pgen":(function(){var f=S.modal&&S.modal.data;if(!f)return;if(String(f.code||"").trim()&&!confirm("Este producto ya tiene un código. ¿Reemplazarlo por uno nuevo?"))return;f.code=genCode();render();updProd();toast("Código generado. Guardá el producto para que quede.");})();break;
     case"plbl1":(function(){var f=S.modal&&S.modal.data;if(!f)return;lblOpen([{id:f.id||null,n:String(f.n||"Producto"),price:num(f.price),code:String(f.code||"").trim()}]);})();break;
-    case"lblopen":(function(){var ids=Object.keys(S.psel),L=ids.length?ids.map(prodById).filter(Boolean):prodFiltered();lblOpen(L.filter(function(p){return !p.gone;}));})();break;
+    case"lblopen":(function(){var ids=Object.keys(S.psel);if(!ids.length){toast("Primero tildá con la casilla los productos que querés imprimir.");return;}lblOpen(ids.map(prodById).filter(function(p){return p&&!p.gone;}));})();break;
+    case"lblclean":S.lblAsk=true;renderPList();break;
+    case"lblcleanno":S.lblAsk=false;renderPList();break;
+    case"lblcleango":(async function(){var L=genList(),n=0;try{for(var i=0;i<L.length;i++){await setItem(L[i].id,{code:undefined});n++;}}catch(e){toast("No se pudieron quitar todos. Revisá la conexión.");}S.lblAsk=false;renderPList();toast(n+(n===1?" código quitado.":" códigos quitados."));})();break;
     case"pedit":var ep=prodById(v);if(!ep)break;S.modal={type:"prod",data:{id:ep.id,custom:!!ep.custom,n:ep.n,c:ep.c,img:ep.img||null,price:ep.price==null?"":String(ep.price).replace(".",","),stock:ep.stock==null?"":String(ep.stock),min:String(ep.min),cost:isNum(ep.cost)?String(ep.cost).replace(".",","):"",promo:isNum(ep.promo)?String(ep.promo).replace(".",","):"",promoUntil:ep.promoUntil||"",incl:ep.incl||"",varsText:varsText(ep.vars),code:ep.code||""}};render();updProd();break;
     case"pask":S.delAsk="p"+v;renderPList();break;
     case"pno":S.delAsk=null;renderPList();break;
