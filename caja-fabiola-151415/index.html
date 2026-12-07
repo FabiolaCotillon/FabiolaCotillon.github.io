@@ -1363,6 +1363,7 @@ body.kpo .sheet-open .cart{padding-bottom:calc(290px + env(safe-area-inset-botto
 @media (min-width:900px){.kpad{display:none!important}}
 .lblbox input#lblcp{font:inherit;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);box-sizing:border-box}
 .lblbox .pall input{width:20px;height:20px}
+.scanov{z-index:2147483000!important}html.scanning .modal{visibility:hidden}.scanbig{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:1.05rem;font-weight:800;background:var(--accent);color:var(--accent-ink);border:0;border-radius:16px}
 </style>
 
 <div class="wrap" id="root">
@@ -2831,8 +2832,9 @@ function productModal(){
   var photo=f.img?'<div class="ph4"><img src="'+f.img+'" alt="Foto del producto"><button class="ph4x" data-act="pphrm" type="button" aria-label="Quitar foto">&times;</button></div>':'<label class="ph4 ph4e" for="pphoto" aria-label="Agregar foto"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>Foto</small></label>';
   var vr=(f.vrows.length?f.vrows:[{n:"",p:""}]).map(function(x,k){return '<div class="vrow"><input data-vr="'+k+'.n" value="'+esc(x.n)+'" placeholder="Tamaño, ej: 30 cm" autocomplete="off"><input data-vr="'+k+'.p" inputmode="decimal" value="'+esc(x.p)+'"><button class="btn ghost sm" type="button" data-act="vrdel" data-v="'+k+'" aria-label="Quitar tamaño">&times;</button></div>';}).join("");
   var scan=(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?'<button class="btn sec sm" type="button" data-act="pscan">Escanear con la cámara</button>':"")+'<button class="btn sec sm" type="button" data-act="pgen">Generar código</button>'+(String(f.code||"").trim()?'<button class="btn ghost sm" type="button" data-act="plbl1">Imprimir etiqueta</button>':"");
+  var bigscan=(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?'<button class="btn scanbig full" type="button" data-act="pscan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear código de barras</button>':'';
   var promoOn2=num(f.promo)>0;
-  return '<div class="modal" data-act="mclose"><div class="card pmod" role="dialog" aria-modal="true" aria-label="Producto" data-stop="1"><h2 style="margin-bottom:12px">'+(f.id?"Editar producto":"Agregar producto")+'</h2><div class="form rform">'+
+  return '<div class="modal" data-act="mclose"><div class="card pmod" role="dialog" aria-modal="true" aria-label="Producto" data-stop="1"><h2 style="margin-bottom:12px">'+(f.id?"Editar producto":"Agregar producto")+'</h2><div class="form rform">'+bigscan+
     '<div class="full pmhead">'+photo+'<label>Nombre<input data-bind="m.n" value="'+esc(f.n)+'" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" placeholder="Ej: Piñata de Goku bebé"></label></div><input id="pphoto" type="file" accept="image/*" hidden>'+
     '<div class="full hint pdup" id="pdup" hidden></div>'+cats+
     '<div class="full fsec"><h4>Precio</h4></div>'+
@@ -3013,7 +3015,7 @@ function scanOpen(){
   var old=document.getElementById("scanov");if(old)old.remove();
   var o=document.createElement("div");o.id="scanov";o.className="scanov";o.setAttribute("role","dialog");o.setAttribute("aria-label","Escanear código");
   o.innerHTML='<div class="scbox"><div class="sch"><b>Escanear código</b><button type="button" class="btn ghost sm" data-scx="1">Cerrar</button></div><div class="scv"><video playsinline webkit-playsinline muted autoplay></video><i class="scl"></i></div><p class="sct" id="scmsg">Apuntá al código de barras del producto.</p><div class="scr"><button type="button" class="btn ghost" id="sctorch" data-sctorch="1" hidden>Linterna</button></div></div>';
-  document.documentElement.appendChild(o);
+  document.documentElement.appendChild(o);document.documentElement.classList.add("scanning");
   var vid=o.querySelector("video"),msg=o.querySelector("#scmsg"),stream=null,stopped=false,rd=null,lastC="",lastT=0,de=document.documentElement,ov=[de.style.overflow,document.body.style.overflow],ac=null,torchOn=false;
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();if(ac.resume)ac.resume();}}catch(e){}
   function beep(ok){try{if(!ac)return;var t=ac.currentTime,os=ac.createOscillator(),g=ac.createGain();os.type="sine";os.frequency.value=ok?1040:240;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+(ok?.12:.25));os.connect(g);g.connect(ac.destination);os.start(t);os.stop(t+.28);}catch(e){}}
@@ -3028,7 +3030,7 @@ function scanOpen(){
     var p=findByCode(c);
     if(p){S.last=null;addToCart(p.id);renderList();beep(true);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}msg.textContent="Agregado: "+p.n;msg.className="sct ok";}
     else{beep(false);try{navigator.vibrate&&navigator.vibrate([40,40,40]);}catch(e){}msg.textContent="No hay un producto con el código "+c+".";msg.className="sct bad";}}
-  function close(){stopped=true;try{if(rd&&rd.reset)rd.reset();}catch(e){}try{if(stream)stream.getTracks().forEach(function(t){t.stop();});}catch(e){}document.removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);try{if(ac&&ac.close)ac.close();}catch(e){}de.style.overflow=ov[0];document.body.style.overflow=ov[1];if(o.parentNode)o.remove();}
+  function close(){stopped=true;de.classList.remove("scanning");try{if(rd&&rd.reset)rd.reset();}catch(e){}try{if(stream)stream.getTracks().forEach(function(t){t.stop();});}catch(e){}document.removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);try{if(ac&&ac.close)ac.close();}catch(e){}de.style.overflow=ov[0];document.body.style.overflow=ov[1];if(o.parentNode)o.remove();}
   function kd(e){if(e.key==="Escape")close();}
   document.addEventListener("keydown",kd);
   o.addEventListener("click",function(e){if(e.target===o||(e.target.closest&&e.target.closest("[data-scx]")))close();else if(e.target.closest&&e.target.closest("[data-sctorch]"))torchTog();});
