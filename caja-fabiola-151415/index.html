@@ -1557,6 +1557,67 @@ body.hasfab #app [data-act=onew],body.hasfab #app [data-act=anew],body.hasfab #a
 .pothsel{display:none}
 @media (min-width:900px){.pothsel{display:inline-block}.pfl .pxtra[aria-pressed="false"]{display:none}}
 @media (max-width:899px){.pcatrow{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;gap:8px;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pcatrow::-webkit-scrollbar{display:none}.pcatrow .chip{flex:none;white-space:nowrap}}
+
+/* v33: sin vibración al volver, sin sombras, colores claros con contraste, medios de pago compactos */
+html.rq *,html.rq *::before,html.rq *::after{animation:none!important;transition:none!important}
+.top .bellbtn .dot,.top .hoybtn .hl,.gbar i,.gcol i,.mbars i,.rpr .gbar i{animation:none!important}
+.chip,.tile,.tab,.hoybtn,.bellbtn,.btn,.gcat,.alrt,.rpl,.pcard,.gbc,.freebtn,.stat,.card{transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+@media (hover:hover){.tile:hover,.gcat:hover,.pcard:hover{transform:none;box-shadow:none}.btn:hover,.chip:hover{filter:none}}
+.btn,.btn.big,.btn.ok,.btn.sec,.btn.ghost,.btn.danger,.chip,.chip[aria-pressed=true],.ptool .chips .chip[aria-pressed=true],.pcatbar .chips .chip[aria-pressed=true],.rpchips .chip[aria-pressed=true],.freebtn,.hoybtn,.tile,.scanfab,.tab,.cartbar,.gcat,.tabs,.top .bellbtn,.qa .btn,.pinbtn,.fab{box-shadow:none!important}
+.cart .btn.ok{box-shadow:0 0 0 8px var(--surface)!important}
+.chip.pmc[aria-pressed=false]{background:var(--surface)!important}
+.chip.pmc>.ico,.chip.pmc>svg{display:none!important}.chip.pmc{display:inline-flex!important;flex-direction:row!important;border-radius:999px!important;min-height:38px!important;padding:6px 12px!important;font-size:.88rem!important}
+@media (max-width:899px){.chip.pmc{flex:1 1 auto!important;min-width:0}}
+.chip.pmc{white-space:nowrap;padding:8px 12px;min-height:38px;flex:1 1 auto;justify-content:center;text-align:center}
+:root[data-theme="dark"] .chip.pmc[aria-pressed=true]{color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.pmc[aria-pressed=true]{color:#111}}
+.chip.pm-ef[aria-pressed=true]{background:var(--pm-ef)}.chip.pm-tr[aria-pressed=true]{background:var(--pm-tr)}.chip.pm-mp[aria-pressed=true]{background:var(--pm-mp)}.chip.pm-db[aria-pressed=true]{background:var(--pm-db)}.chip.pm-cr[aria-pressed=true]{background:var(--pm-cr)}.chip.pm-cc[aria-pressed=true]{background:var(--pm-cc)}
+
+@media (prefers-color-scheme:light){
+:root:not([data-theme="dark"]) .btn.ok,:root:not([data-theme="dark"]) .btn.big,:root:not([data-theme="dark"]) .scanfab,:root:not([data-theme="dark"]) .cartbar{box-shadow:none!important}
+:root:not([data-theme="dark"]){--muted:#5B4B69;--line:#DAD0E4;--accent-soft:#E9DDF1;--surface2:#EEE8F4}
+:root:not([data-theme="dark"]) .btn.ok[disabled],:root:not([data-theme="dark"]) .cart .btn.ok[disabled]{background:#CFE6D9;color:#25563E;opacity:1}
+:root:not([data-theme="dark"]) .btn.ghost,:root:not([data-theme="dark"]) .chip{border-color:#CFC3DB}
+:root:not([data-theme="dark"]) .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:#8E64A5}
+:root:not([data-theme="dark"]) .tabs .tab[aria-selected=true],:root:not([data-theme="dark"]) .tabs .tab.on{background:var(--accent-soft)}
+:root:not([data-theme="dark"]) .hoy .qa .btn:not([data-act=gosale]),:root:not([data-theme="dark"]) .qa .btn.sec{background:#fff;border:1px solid #CFC3DB;color:var(--fg)}
+:root:not([data-theme="dark"]) .chip.pmc[aria-pressed=true]{color:#fff;border-color:transparent}
+:root:not([data-theme="dark"]) .chip.pm-ef[aria-pressed=true]{background:#1F8A57}
+:root:not([data-theme="dark"]) .chip.pm-tr[aria-pressed=true]{background:#2F7FC4}
+:root:not([data-theme="dark"]) .chip.pm-mp[aria-pressed=true]{background:#1580A0}
+:root:not([data-theme="dark"]) .chip.pm-db[aria-pressed=true]{background:#A9690C}
+:root:not([data-theme="dark"]) .chip.pm-cr[aria-pressed=true]{background:#C2456B}
+:root:not([data-theme="dark"]) .chip.pm-cc[aria-pressed=true]{background:#6E6179}
+:root:not([data-theme="dark"]) .chip.pm-ef[aria-pressed=true]{background:#1F8A57}:root:not([data-theme="dark"]) .chip.pm-tr[aria-pressed=true]{background:#2F7FC4}:root:not([data-theme="dark"]) .chip.pm-mp[aria-pressed=true]{background:#1580A0}:root:not([data-theme="dark"]) .chip.pm-db[aria-pressed=true]{background:#A9690C}:root:not([data-theme="dark"]) .chip.pm-cr[aria-pressed=true]{background:#C2456B}:root:not([data-theme="dark"]) .chip.pm-cc[aria-pressed=true]{background:#6E6179}
+}
+:root[data-theme="light"] .btn.ok,:root[data-theme="light"] .btn.big,:root[data-theme="light"] .scanfab,:root[data-theme="light"] .cartbar{box-shadow:none!important}
+:root[data-theme="light"]{--muted:#5B4B69;--line:#DAD0E4;--accent-soft:#E9DDF1;--surface2:#EEE8F4}
+:root[data-theme="light"] .btn.ok[disabled],:root[data-theme="light"] .cart .btn.ok[disabled]{background:#CFE6D9;color:#25563E;opacity:1}
+:root[data-theme="light"] .btn.ghost,:root[data-theme="light"] .chip{border-color:#CFC3DB}
+:root[data-theme="light"] .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:#8E64A5}
+:root[data-theme="light"] .tabs .tab[aria-selected=true],:root[data-theme="light"] .tabs .tab.on{background:var(--accent-soft)}
+:root[data-theme="light"] .hoy .qa .btn:not([data-act=gosale]),:root[data-theme="light"] .qa .btn.sec{background:#fff;border:1px solid #CFC3DB;color:var(--fg)}
+:root[data-theme="light"] .chip.pmc[aria-pressed=true]{color:#fff;border-color:transparent}
+:root[data-theme="light"] .chip.pm-ef[aria-pressed=true]{background:#1F8A57}
+:root[data-theme="light"] .chip.pm-tr[aria-pressed=true]{background:#2F7FC4}
+:root[data-theme="light"] .chip.pm-mp[aria-pressed=true]{background:#1580A0}
+:root[data-theme="light"] .chip.pm-db[aria-pressed=true]{background:#A9690C}
+:root[data-theme="light"] .chip.pm-cr[aria-pressed=true]{background:#C2456B}
+:root[data-theme="light"] .chip.pm-cc[aria-pressed=true]{background:#6E6179}
+:root[data-theme="light"] .chip.pm-ef[aria-pressed=true]{background:#1F8A57}:root[data-theme="light"] .chip.pm-tr[aria-pressed=true]{background:#2F7FC4}:root[data-theme="light"] .chip.pm-mp[aria-pressed=true]{background:#1580A0}:root[data-theme="light"] .chip.pm-db[aria-pressed=true]{background:#A9690C}:root[data-theme="light"] .chip.pm-cr[aria-pressed=true]{background:#C2456B}:root[data-theme="light"] .chip.pm-cc[aria-pressed=true]{background:#6E6179}
+/* v32: escritorio de Productos ordenado */
+@media (min-width:1000px){
+.pcatbar .pact{display:flex;grid-template-columns:none;width:auto;gap:8px;justify-content:flex-end;align-self:center}
+.pcatbar .pact .btn{min-height:40px;padding:0 16px;white-space:nowrap}
+.pcatbar .pact .wide{grid-column:auto}
+.sect:has(.pgrid) .astats{gap:10px!important;margin:0 0 12px!important}
+.sect:has(.pgrid) .astats .stat{padding:8px 14px!important;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sect:has(.pgrid) .astats .stat small{font-size:.78rem}
+.sect:has(.pgrid) .astats .stat b{font-size:1.15rem!important}
+.pfh{text-align:left!important;font-size:.78rem;margin:6px 2px 10px!important;opacity:.8}
+.pgrid .prod-row:has(.pck){padding-left:38px}
+.pgrid .pck{left:12px;top:50%;transform:translateY(-50%)}
+}
 </style>
 
 <div class="wrap" id="root">
@@ -1664,6 +1725,8 @@ function syncCatalog(){
   }).catch(function(){});}catch(e){}
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.me)syncCatalog();});
+(function(){var tm=0,de=document.documentElement;function quiet(){de.classList.add("rq");clearTimeout(tm);tm=setTimeout(function(){de.classList.remove("rq");},6000);}
+document.addEventListener("visibilitychange",function(){if(document.hidden)quiet();else quiet();});window.addEventListener("pageshow",function(e){if(e.persisted)quiet();});window.addEventListener("focus",quiet);window.addEventListener("blur",quiet);})();
 function allProducts(inc){
   var out=BASE.map(function(b){var o=S.items[b.id]||{};return{id:b.id,n:o.n||b.n,c:b.c,s:b.s,k:b.k,gone:!!o.gone,price:isNum(o.price)?o.price:(isNum(b.dp)?b.dp:null),stock:isNum(o.stock)?o.stock:null,min:isNum(o.min)?o.min:2,cost:o.cost,promo:o.promo,promoUntil:o.promoUntil,incl:o.incl,vars:o.vars,code:o.code,img:o.img||CX.img[b.id]};});
   var have={};out.forEach(function(p){have[p.id]=1;});
@@ -2888,7 +2951,7 @@ function renderCart(){
   var extra=(recents.length||nh||S.cart.length)?'<div class="cextra">'+(recents.length?'<span class="muted xs">Recientes</span>'+recents.map(function(c){return '<button class="chip sm" data-act="cpicked" data-v="'+esc(c.id)+'">'+esc(c.name)+'</button>';}).join(""):"")+'<span class="grow"></span>'+(S.cart.length?'<button class="btn ghost sm" data-act="hold" title="Guardar en espera" aria-label="Guardar en espera"><span class="tl">Guardar en espera</span></button>':"")+(nh?'<button class="btn ghost sm" data-act="held">En espera ('+nh+')</button>':"")+'</div>':"";
   var tt0=cartTotals();
   var payBody=S.split?'<div class="splitbox">'+METHODS.map(function(m){return '<div class="sprow"><span>'+m+'</span><input inputmode="decimal" data-bind="sp" data-m="'+m+'" value="'+esc((S.sp||{})[m]||"")+'" aria-label="Monto en '+m+'"><button class="btn ghost sm" data-act="spfill" data-v="'+m+'">Resto</button></div>';}).join("")+'</div>':null;
-  var pay=(cl?METHODS.concat([CC]):METHODS).map(function(m){return '<button class="chip" aria-pressed="'+(S.method===m)+'" data-act="method" data-v="'+m+'">'+pmDot(m)+m+'</button>';}).join("");
+  var pay=(cl?METHODS.concat([CC]):METHODS).map(function(m){return '<button class="chip pmc pm-'+(PMC[m]||"cc")+'" aria-pressed="'+(S.method===m)+'" data-act="method" data-v="'+m+'">'+m+'</button>';}).join("");
   var ok=canPay(t);
   el.innerHTML='<div class="chead"><h2>Pedido'+(S.cart.length?' <span class="cnt2">'+cartCount()+'</span>':'')+'</h2><span class="row">'+(cl?"":'<button class="btn sec sm cpickbtn" data-act="cpick">Cliente mayorista</button>')+(S.cart.length?'<button class="btn ghost sm" data-act="clear">Vaciar</button>':"")+close+'</span></div>'+(cl?clientRow:"")+extra+'<div class="lines ld'+(S.cart.length<=2?1:S.cart.length<=4?2:3)+'">'+lines+'</div>'+togetherHtml()+
     '<div class="totals"><div class="trow"><span class="muted">Subtotal</span><span class="num" id="subT">'+money(t.sub)+'</span></div>'+
@@ -3090,27 +3153,13 @@ function viewProductos(){
   var nl=pcs.filter(low).length,np=pcs.filter(function(p){return p.price==null;}).length,nt=pcs.filter(function(p){return p.stock!=null;}).length,npr=pcs.filter(promoOn).length,nps=pcs.filter(promoSoon).length,STL={},ns=0;if(isAdmin()){staleProds().forEach(function(p){STL[p.id]=1;ns++;});}
   var val=0;pcs.forEach(function(p){if(p.stock!=null&&p.price!=null&&p.stock>0)val+=p.stock*p.price;});
   var ng=allProducts(true).filter(function(p){return p.gone;}).length;
-  var FL=[["all","Todos",0],["noprice","Sin precio",np],["low","Poco stock",nl],["promo","En promo",npr],["tracked","Con stock controlado",nt],["promoend","Promo por vencer",nps],["stale","Sin ventas 60 días",ns],["gone","Quitados",ng]].filter(function(f){return (isAdmin()||(f[0]!=="gone"&&f[0]!=="stale"))&&(f[0]!=="stale"||f[2]||S.pflt==="stale");});
-  var MAIN={all:1,noprice:1,low:1,promo:1},fl=FL.map(function(f){return '<button class="chip'+(MAIN[f[0]]?"":" pxtra")+'" aria-pressed="'+(S.pflt===f[0])+'" data-act="pflt" data-v="'+f[0]+'">'+f[1]+(f[2]?' <span class="cnt">'+f[2]+'</span>':"")+'</button>';}).join("");
-  var oth=FL.filter(function(f){return !MAIN[f[0]]&&S.pflt!==f[0];});
-  var othSel=oth.length?'<select class="subsel pothsel" data-act="pfsel" aria-label="Más filtros"><option value="">Más filtros</option>'+oth.map(function(f){return '<option value="'+f[0]+'">'+f[1]+(f[2]?" ("+f[2]+")":"")+'</option>';}).join("")+'</select>':"";
-  var gN=isAdmin()?genList().length:0;
-  var menu=isAdmin()&&S.pmenu?'<div class="card pmenu" role="menu">'+
-    '<button class="pmi" role="menuitem" data-act="pmi" data-v="pcsopen">'+pinSvg("grid")+'<span><b>Categorías</b><small>Ordenar, renombrar y ocultar</small></span></button>'+
-    '<button class="pmi" role="menuitem" data-act="pmi" data-v="csz">'+pinSvg("sliders")+'<span><b>Tamaños por categoría</b><small>Medidas y precios por categoría</small></span></button>'+
-    '<button class="pmi" role="menuitem" data-act="pmi" data-v="psm">'+pinSvg("check")+'<span><b>Seleccionar varios</b><small>Cambiar precios o imprimir etiquetas</small></span></button>'+
-    '<button class="pmi" role="menuitem" data-act="pmi" data-v="pbopen">'+pinSvg("tag")+'<span><b>Cambiar precios de la lista</b><small>Subir o bajar por porcentaje</small></span></button>'+
-    '<button class="pmi" role="menuitem" data-act="pmi" data-v="pexp">'+pinSvg("down")+'<span><b>Descargar Excel</b><small>Toda la lista</small></span></button>'+
-    '<label class="pmi" role="menuitem" for="pimp">'+pinSvg("up")+'<span><b>Cargar desde Excel</b><small>Actualizar precios y stock</small></span></label>'+
-    (gN?'<button class="pmi" role="menuitem" data-act="pmi" data-v="lblclean">'+pinSvg("trash")+'<span><b>Quitar códigos generados</b><small>'+gN+' productos</small></span></button>':"")+'</div>':"";
-  return '<div class="sect"><div class="phead"><h2>Productos</h2>'+(isAdmin()?'<span class="phb"><button class="btn" data-act="pnew">Agregar</button><button class="btn ghost ibtn" data-act="pmtog" aria-label="Más acciones" title="Más acciones" aria-expanded="'+!!S.pmenu+'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC.more+'"/></svg></button></span>':"")+'</div>'+menu+
-    (isAdmin()?'<input type="file" id="pimp" accept=".csv,text/csv,.txt" hidden>':"")+
-    '<div class="chips pcatrow">'+cc+'</div>'+cts[1]+
-    (S.pflt==="low"&&nl?'<span class="row abtns"><button class="btn ghost" data-act="lowcopy">Copiar lista para reponer</button><button class="btn ghost" data-act="lowwa">Enviar por WhatsApp</button></span>':"")+
+  var fl=[["all","Todos",0],["noprice","Sin precio",np],["low","Poco stock",nl],["tracked","Con stock controlado",nt],["promo","En promo",npr],["promoend","Promo por vencer",nps],["stale","Sin ventas 60 días",ns],["gone","Quitados",ng]].filter(function(f){return (isAdmin()||(f[0]!=="gone"&&f[0]!=="stale"))&&(f[0]!=="stale"||f[2]||S.pflt==="stale");}).map(function(f){return '<button class="chip" aria-pressed="'+(S.pflt===f[0])+'" data-act="pflt" data-v="'+f[0]+'">'+f[1]+(f[2]?' <span class="cnt">'+f[2]+'</span>':"")+'</button>';}).join("");
+  return '<div class="sect"><div class="ptool atool pcatbar"><h2>Productos</h2><div class="chips">'+cc+'</div>'+(S.pflt==="low"&&nl?'<span class="row abtns"><button class="btn ghost" data-act="lowcopy">Copiar lista para reponer</button><button class="btn ghost" data-act="lowwa">Enviar por WhatsApp</button></span>':"")+(isAdmin()?'<span class="pact"><button class="btn wide" data-act="pnew">Agregar producto</button><button class="btn ghost" data-act="pcsopen">Categorías</button><button class="btn ghost" data-act="csz">Tamaños por categoría</button></span>':"")+'</div>'+cts[1]+
     (!isAdmin()?'<p class="hint">Solo lectura: los precios y el stock los cambia el principal.</p>':"")+
+    '<div class="grid2 hstats astats"><div class="stat"><small>Productos</small><b>'+pcs.length+'</b></div><div class="stat"><small>Sin precio</small><b style="color:'+(np?"var(--warn)":"inherit")+'">'+np+'</b></div><div class="stat"><small>Poco stock</small><b style="color:'+(nl?"var(--warn)":"inherit")+'">'+nl+'</b></div><div class="stat"><small>Valor del stock controlado</small><b class="num">'+money(val)+'</b></div></div>'+
     '<div class="tools csearch"><div class="qwrap"><input id="pq" type="search" placeholder="Buscar producto" value="'+esc(S.pq)+'" data-bind="pq" data-rr="plist2" autocomplete="off" aria-label="Buscar producto">'+(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?'<button type="button" class="qscan" data-act="pqscan" aria-label="Buscar escaneando un código de barras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></button>':"")+'</div>'+
-    '<div class="chips pfl">'+fl+othSel+'</div>'+(subs.length?'<select id="psubsel" class="subsel" data-bind="psub" data-rr="plist2" aria-label="Personaje o tema"><option value="">Todos los temas</option>'+subs.map(function(s){return '<option value="'+esc(s)+'"'+(S.psub===s?" selected":"")+'>'+esc(s)+'</option>';}).join("")+'</select>':"")+'</div>'+
-    '<p class="hint psum">'+pcs.length+(pcs.length===1?" producto":" productos")+(np?" · "+np+" sin precio":"")+(nl?" · "+nl+" con poco stock":"")+(val>0?" · stock valorizado "+money(val):"")+'</p><div id="bulkbox"></div><div id="plist2" class="pgrid"></div></div>';
+    '<div class="chips pfl">'+fl+'</div>'+(subs.length?'<select id="psubsel" class="subsel" data-bind="psub" data-rr="plist2" aria-label="Personaje o tema"><option value="">Todos los temas</option>'+subs.map(function(s){return '<option value="'+esc(s)+'"'+(S.psub===s?" selected":"")+'>'+esc(s)+'</option>';}).join("")+'</select>':"")+'</div>'+
+    '<p class="hint pfh">Si dejás el stock vacío, ese producto no se descuenta al vender.</p><div id="bulkbox"></div><div id="plist2" class="pgrid"></div></div>';
 }
 function promoOn(p){return isNum(p.promo)&&p.promo>0&&(!p.promoUntil||p.promoUntil>=todayStr());}
 function promoSoon(p){return promoOn(p)&&!!p.promoUntil&&p.promoUntil<=addDays(todayStr(),7);}
@@ -3138,17 +3187,20 @@ function renderPList(){
   var bb=document.getElementById("bulkbox");
   var nsel=Object.keys(S.psel).length,allSel=all.length&&all.every(function(p){return S.psel[p.id];});
   if(bb){var gN=isAdmin()?genList().length:0;
-   var gN2=isAdmin()?genList().length:0,showBar=isAdmin()&&(S.psm||nsel>0||S.lblAsk);
-   bb.innerHTML=!showBar?"":(S.lblAsk?'<div class="pbar pbar2"><div class="pg1"><span>¿Quitar '+gN2+' códigos de barras generados automáticamente?</span></div><div class="pg2"><button class="btn danger sm" data-act="lblcleango">Sí, quitar</button><button class="btn ghost sm" data-act="lblcleanno">No</button></div></div>':
-    '<div class="pbar pbar2"><div class="pg1"><label class="pall"><input type="checkbox" data-act="psall"'+(allSel?" checked":"")+'><span>'+(nsel?nsel+(nsel===1?" seleccionado":" seleccionados"):"Elegí los productos")+'</span></label></div><div class="pg2">'+
-    (nsel?'<button class="btn sm" data-act="pbopen">Cambiar precio o stock</button><button class="btn ghost sm" data-act="lblopen">Etiquetas</button>':"")+'<button class="btn ghost sm" data-act="psdone">Listo</button></div></div>');}
+   bb.innerHTML=isAdmin()?'<div class="pbar pbar2"><div class="pg1"><label class="pall"><input type="checkbox" data-act="psall"'+(allSel?" checked":"")+'><span>Seleccionar los '+all.length+' de la lista</span></label>'+
+    (nsel?'<b class="pcount">'+nsel+' seleccionado'+(nsel===1?"":"s")+'</b><button class="btn ghost sm" data-act="psclear">Limpiar</button>':"")+'</div>'+
+    '<div class="pgt">Acciones</div><div class="pg2">'+
+    (nsel?'<button class="btn sm" data-act="pbopen">Cambiar precio o stock</button><button class="btn ghost sm" data-act="lblopen">Imprimir etiquetas</button>':'<button class="btn sm wide" data-act="pbopen">Cambiar precios de la lista</button>')+'</div>'+
+    '<div class="pgt">Archivo</div><div class="pg2"><button class="btn ghost sm" data-act="pexp">Descargar Excel</button><label class="btn ghost sm" for="pimp">Cargar desde Excel</label><input type="file" id="pimp" accept=".csv,text/csv,.txt" hidden>'+
+    (gN?'<button class="btn ghost sm wide" data-act="pmore" aria-expanded="'+(S.pmore?"true":"false")+'">'+(S.pmore?"Menos opciones":"Más opciones")+'</button>':"")+'</div>'+
+    (gN&&S.pmore?'<div class="pg2 pmore">'+(S.lblAsk?'<span class="hint wide">¿Quitar '+gN+' códigos generados automáticamente?</span><button class="btn danger sm" data-act="lblcleango">Sí, quitar</button><button class="btn ghost sm" data-act="lblcleanno">No</button>':'<button class="btn ghost sm wide" data-act="lblclean">Quitar códigos generados ('+gN+')</button>')+'</div>':"")+'</div>':"";}
   if(!all.length){el.innerHTML='<p class="empty">No hay productos con ese filtro.</p>';return;}
   var ro=!isAdmin();
   el.innerHTML=shown.map(function(p){
-    return '<div class="prod-row'+(S.psel[p.id]?" psel":"")+'">'+(ro||p.gone||!(S.psm||nsel)?"":'<input type="checkbox" class="pck" data-act="psel" data-v="'+esc(p.id)+'" aria-label="Elegir"'+(S.psel[p.id]?" checked":"")+'>')+thumb(p)+'<div style="min-width:0"><b class="pname">'+esc(p.n)+'</b><span class="psub">'+esc(p.s||CATN[p.c]||"")+(p.custom?' · propio':"")+'</span>'+(promoOn(p)?'<span class="pill ok">Promo '+money(p.promo)+(p.promoUntil?' hasta '+esc(rLong(p.promoUntil)):"")+'</span>':"")+(low(p)?'<span class="pill bad">Poco stock</span>':"")+'</div>'+
+    return '<div class="prod-row'+(S.psel[p.id]?" psel":"")+'">'+(ro||p.gone?"":'<input type="checkbox" class="pck" data-act="psel" data-v="'+esc(p.id)+'" aria-label="Elegir"'+(S.psel[p.id]?" checked":"")+'>')+thumb(p)+'<div style="min-width:0"><b class="pname">'+esc(p.n)+'</b><span class="psub">'+esc(p.s||CATN[p.c]||"")+(p.custom?' · propio':"")+'</span>'+(promoOn(p)?'<span class="pill ok">Promo '+money(p.promo)+(p.promoUntil?' hasta '+esc(rLong(p.promoUntil)):"")+'</span>':"")+(low(p)?'<span class="pill bad">Poco stock</span>':"")+'</div>'+
       (ro?'<span class="f ro"><small>Precio</small><b>'+(p.price==null?"Sin precio":money(p.price))+'</b></span>':'<label class="f">Precio<input inputmode="decimal" value="'+(p.price==null?"":esc(String(p.price).replace(".",",")))+'" placeholder="Sin precio" data-chg="price" data-id="'+esc(p.id)+'"></label>')+
       (ro?'<span class="f2 ro"><small>Stock</small><b>'+(p.stock==null?"Sin control":p.stock)+'</b></span>':'<label class="f2">Stock<input inputmode="numeric" value="'+(p.stock==null?"":p.stock)+'" placeholder="Sin control" data-chg="stock" data-id="'+esc(p.id)+'"></label>')+
-      (ro?"":'<div class="pa">'+(p.gone?'<button class="btn sec sm" data-act="prestore" data-v="'+esc(p.id)+'">Restaurar</button>':(S.delAsk==="p"+p.id?'<span class="hint">¿Quitar?</span><button class="btn danger sm" data-act="pdel" data-v="'+esc(p.id)+'">Sí, quitar</button><button class="btn ghost sm" data-act="pno">No</button>':'<button class="btn sec sm" data-act="pedit" data-v="'+esc(p.id)+'">Editar</button><button class="btn ghost sm ibtn" data-act="pask" data-v="'+esc(p.id)+'" aria-label="Quitar producto" title="Quitar producto"></button>'))+'</div>')+'</div>';}).join("")+
+      (ro?"":'<div class="pa">'+(p.gone?'<button class="btn sec sm" data-act="prestore" data-v="'+esc(p.id)+'">Restaurar</button>':(S.delAsk==="p"+p.id?'<span class="hint">¿Quitar?</span><button class="btn danger sm" data-act="pdel" data-v="'+esc(p.id)+'">Sí, quitar</button><button class="btn ghost sm" data-act="pno">No</button>':'<button class="btn sec sm" data-act="pedit" data-v="'+esc(p.id)+'">Editar</button><button class="btn ghost sm" data-act="pask" data-v="'+esc(p.id)+'">Quitar</button>'))+'</div>')+'</div>';}).join("")+
     (all.length>shown.length?'<p style="text-align:center;margin-top:10px"><button class="btn ghost" data-act="pmore">Mostrar más ('+(all.length-shown.length)+')</button></p>':"");
 }
 function productModal(){
