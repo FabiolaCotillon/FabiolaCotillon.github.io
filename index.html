@@ -1451,6 +1451,11 @@ html.incat .ofhome-wrap,body.incat .ofhome-wrap{display:none!important}
 .cm-pill,html .cm-in.drag .cm-pill{display:none!important}
 @media (prefers-reduced-motion:reduce){#csheet,#csheet .cs-in,#csheet .csi,#csheet .cs-more,#csheet .csf,#csheet .cs-info{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.cm-subs,.cm-subview{animation:none}}
+/* rendimiento: pausar adornos con el visor abierto o mientras se desliza; menos trabajo fuera de pantalla */
+html.lbo .snow,html.lbo #confetti,html.lbo .xl{display:none!important}
+html.scrolling .snow i,html.scrolling .snow i b,html.scrolling .xl:before,html.scrolling .xl:after,html.scrolling .pinata{animation-play-state:paused!important}
+#list .card{content-visibility:auto;contain-intrinsic-size:auto 340px}
+.lb img#lbimg{content-visibility:visible}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 </head>
@@ -1807,6 +1812,8 @@ var PRODUCTS=[
   {c:"pinatas",s:"otros",sq:1,n:"Piñata de El Principito",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/cf608c9de7.jpg",big:"img/hd/cf608c9de7.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de Pua y Hei Hei (Moana)",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/d68b684edd.jpg",big:"img/hd/d68b684edd.jpg"},
   {c:"pinatas",s:"toystory",n:"Piñata de Buzz Lightyear (Toy Story)",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/7eefc7c2d9.jpg",big:"img/hd/7eefc7c2d9.jpg"},
+  {c:"pinatas",s:"toystory",sq:1,n:"Piñata de nave de Buzz Lightyear (Toy Story)",d:"Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-09",img:"img/dd0d6c309c.jpg",big:"img/hd/dd0d6c309c.jpg"},
+  {c:"pinatas",s:"toystory",sq:1,n:"Piñata de alien (Toy Story)",d:"Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-09",img:"img/dba0396416.jpg",big:"img/hd/dba0396416.jpg"},
   {c:"pinatas",s:"mario",n:"Piñata de Mario Bros cuerpo entero",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/7156a296db.jpg",big:"img/hd/7156a296db.jpg"},
   {c:"pinatas",s:"mario",n:"Piñata de Mario Bros (cabeza)",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/1b8584dac9.jpg",big:"img/hd/1b8584dac9.jpg"},
   {c:"pinatas",s:"animalitos",n:"Piñata de jirafita bebé",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/2ce56a887e.jpg",big:"img/hd/2ce56a887e.jpg"},
@@ -1843,6 +1850,7 @@ var PRODUCTS=[
   {c:"pinatas",s:"otros",n:"Piñata de El Chavo del 8",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/bb00c860b1.jpg",big:"img/hd/bb00c860b1.jpg"},
   {c:"pinatas",s:"animalitos",n:"Piñata de carpincho con té de burbujas",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/44791fb3b6.jpg",big:"img/hd/44791fb3b6.jpg"},
   {c:"pinatas",s:"animalitos",n:"Piñata de osito con camiseta blanca y roja",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/e8c71ad38c.jpg",big:"img/hd/e8c71ad38c.jpg"},
+  {c:"pinatas",s:"animalitos",sq:1,n:"Piñata de tortuga marina con flor",d:"Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-09",img:"img/7c4326e0a9.jpg",big:"img/hd/7c4326e0a9.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de Osita Cariñosita (Ositos Cariñositos)",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/59af8b6034.jpg",big:"img/hd/59af8b6034.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de Caperucita Roja",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/42fbd9f515.jpg",big:"img/hd/42fbd9f515.jpg"},
   {c:"pinatas",s:"princesas",n:"Piñata de Jazmín (Aladdín)",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/f10acfa5f1.jpg",big:"img/hd/f10acfa5f1.jpg"},
@@ -1855,6 +1863,8 @@ var PRODUCTS=[
   {c:"pinatas",s:"otros",n:"Piñata de Masha",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/df169eb96b.jpg",big:"img/hd/df169eb96b.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata de Pocoyó",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/c7ecb84ed1.jpg",big:"img/hd/c7ecb84ed1.jpg"},
   {c:"pinatas",s:"otros",n:"Piñata número 2 de nena rubia con zorrito rosa",d:"Con la edad del cumpleañero y su personaje favorito. Consultá tamaño y tiempo de entrega.",p:null,img:"img/2d5aef4a4f.jpg",big:"img/hd/2d5aef4a4f.jpg"},
+  {c:"pinatas",s:"otros",n:"Piñata de bebé vaquero",d:"Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-09",img:"img/1aa9d7eb2b.jpg",big:"img/hd/1aa9d7eb2b.jpg"},
+  {c:"pinatas",s:"otros",n:"Piñata de Minion",d:"Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-09",img:"img/e4b71c31fe.jpg",big:"img/hd/e4b71c31fe.jpg"},
   {c:"pinatas",s:"pokemon",sq:1,n:"Piñata de Pikachu (Pokémon)",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/c020d4d771.jpg"},
   {c:"pinatas",s:"espacio",n:"Piñata de cohete azul",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/aa8e7117b2.jpg"},
   {c:"pinatas",s:"vaquita",sq:1,n:"Piñata de vaca con lentes",d:"Consultá tamaño y tiempo de entrega.",p:null,img:"img/b04328cd95.jpg",big:"img/hd/b04328cd95.jpg"},
@@ -2135,7 +2145,7 @@ function pinKick(ev){
 function pinTick(t){
   requestAnimationFrame(pinTick);
   var dt=Math.min(.04,(t-pLast)/1000||0);pLast=t;
-  if(calm){return;}
+  if(calm||lbOpen||document.hidden){return;}
   pRest+=(pRestT-pRest)*Math.min(1,dt*6);
   var x=pTh-pRest,E=.5*pW*pW+.5*PK*x*x,Et=.5*PK*PA*PA;
   var damp=.85,drive=E<Et?1.1:0;
@@ -2181,7 +2191,7 @@ function cDraw(){
 function cTick(t){
   requestAnimationFrame(cTick);
   var dt=Math.min(.05,(t-cLast)/1000||0);cLast=t;
-  if(!cOn||document.hidden||!CP.length||window.fabScrolling)return;
+  if(!cOn||document.hidden||lbOpen||!CP.length||window.fabScrolling)return;
   if(calm){if(cEnd){cAlpha=Math.max(0,cAlpha-dt/0.8);cDraw();if(cAlpha<=0){cOn=false;cEnd=0;cx.clearRect(0,0,CW,CH);for(var z=0;z<60;z++)pileAdd(Math.random()*CW);}}return;}
   if(cEnd)cEnd+=dt;
   var alive=0;
@@ -2711,7 +2721,7 @@ document.addEventListener("touchmove",function(e){
     var e=bar.querySelector('.tn-btn[aria-expanded="true"]');if(e)return e;
     var cs=document.getElementById("csheet");if(cs&&!cs.hidden)return tnCart;
     var h=document.getElementById("tnHome");return h&&h.classList.contains("on")?h:null;}
-  function upd(){var t=target();if(!t){ind.style.opacity="0";return;}
+  function upd(){if(document.hidden||lbOpen)return;var t=target();if(!t){ind.style.opacity="0";return;}
     var br=bar.getBoundingClientRect(),r=t.getBoundingClientRect();if(!r.width)return;
     if(first)ind.style.transition="none";
     ind.style.width=r.width+"px";ind.style.transform="translateX("+(r.left-br.left)+"px)";ind.style.opacity="1";
@@ -2719,7 +2729,7 @@ document.addEventListener("touchmove",function(e){
   function sched(){cancelAnimationFrame(raf);raf=requestAnimationFrame(upd);}
   try{new MutationObserver(sched).observe(bar,{attributes:true,subtree:true,attributeFilter:["class","aria-expanded"]});}catch(e){}
   window.addEventListener("resize",function(){first=true;sched();});window.addEventListener("load",function(){first=true;sched();});
-  setTimeout(function(){first=true;upd();},400);setInterval(upd,300);sched();
+  setTimeout(function(){first=true;upd();},400);setInterval(upd,1200);sched();
   bar.addEventListener("click",function(e){var x=e.target.closest(".tn-btn");if(x&&x!==tnCart&&typeof csOpen!=="undefined"&&csOpen)csClose();},true);
   /* desde Contacto se llega a Nosotros */
   var ctA=document.getElementById("ctAbout");if(ctA)ctA.addEventListener("click",function(e){e.stopPropagation();cmHap();contactOpen(false);aboutOpen(true);});
@@ -3080,7 +3090,7 @@ document.getElementById("lbshare").addEventListener("click",function(){
     if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:lbName,text:txt}).catch(function(){});}else plain();
   }).catch(plain);
 });
-function lbHide(){lbEl.hidden=true;lbOpen=false;document.body.style.overflow="";try{if(lbPrev&&document.contains(lbPrev))lbPrev.focus({preventScroll:true});}catch(e){}lbPrev=null;}
+function lbHide(){lbEl.hidden=true;lbOpen=false;document.documentElement.classList.remove("lbo");document.body.style.overflow="";try{if(lbPrev&&document.contains(lbPrev))lbPrev.focus({preventScroll:true});}catch(e){}lbPrev=null;}
 lbEl.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var f=[].filter.call(lbEl.querySelectorAll("button,a[href]"),function(x){return x.offsetParent!==null;});if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
 var lbPrev=null,lbGroup=[],lbIdx=0;
 (function(){var li=document.getElementById("lbimg");if(li)li.addEventListener("error",function(){var u=li.getAttribute("src")||"";if(u.indexOf("img/hd/")>-1)li.src=u.replace("img/hd/","img/");});})();
@@ -3093,7 +3103,7 @@ function lbShow(src,name,href,group,idx){
   lbMore(src);
   fabTrack("foto/"+name,"Foto: "+name);
   if(!lbOpen)lbPrev=document.activeElement;
-  if(window.lbDragReset)window.lbDragReset();lbEl.hidden=false;lbOpen=true;document.body.style.overflow="hidden";
+  if(window.lbDragReset)window.lbDragReset();lbEl.hidden=false;lbOpen=true;document.documentElement.classList.add("lbo");document.body.style.overflow="hidden";
   try{document.getElementById("lbx").focus({preventScroll:true});}catch(e){}
   try{history.pushState({v:1,i:hIdx,a:active,s:sub,t:term,lb:1},"");}catch(e){}
 }
@@ -3114,7 +3124,12 @@ function lbMore(src){
 document.getElementById("lbthumbs").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;var p=this._rel[+b.getAttribute("data-i")];if(!p)return;
   var im=document.getElementById("lbimg");im.src=bigFor(p.img);im.alt=p.n;
-  document.getElementById("lbcap").textContent=p.n;document.getElementById("lbwa").href=wa(pmsg(p));lbName=p.n;lbBtn(p.img,wa(pmsg(p)));lbMore(p.img);fabTrack("foto/"+p.n,"Foto: "+p.n);lbGroup=[];lbNavUi();
+  document.getElementById("lbcap").textContent=p.n;document.getElementById("lbwa").href=wa(pmsg(p));lbName=p.n;lbBtn(p.img,wa(pmsg(p)));lbMore(p.img);fabTrack("foto/"+p.n,"Foto: "+p.n);
+  var fnm=function(u){return String(u||"").split("?")[0].split("/").pop();},ix=-1;
+  for(var j=0;j<lbGroup.length;j++){if(fnm(lbGroup[j].src)===fnm(p.img)){ix=j;break;}}
+  if(ix>-1&&lbGroup.length>1){lbIdx=ix;}
+  else{var rl=(this._rel||[]).filter(function(q){return q!==p;});lbGroup=[{src:p.img,name:p.n,href:wa(pmsg(p))}].concat(rl.map(function(q){return {src:q.img,name:q.n,href:wa(pmsg(q))};}));lbIdx=0;}
+  lbNavUi();
 });
 function lbNavUi(){
   try{if(lbGroup.length>1){[lbIdx+1,lbIdx-1].forEach(function(j){var q=lbGroup[(j+lbGroup.length)%lbGroup.length];if(q&&q.src){var im=new Image();im.decoding="async";im.src=bigFor(q.src);}});}}catch(e){}
@@ -3179,7 +3194,7 @@ document.addEventListener("keydown",function(e){if(!lbOpen)return;if(e.key==="Ar
         setTimeout(function(){lbClose();setTimeout(function(){reset(false);},80);},260);
       }else reset(true,320);
       return;}
-    if(!(window.lbZoomed&&window.lbZoomed())&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3&&dt<900)lbStep(dx<0?1:-1);},{passive:true});
+    if(!(window.lbZoomed&&window.lbZoomed())&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2&&dt<1800)lbStep(dx<0?1:-1);},{passive:true});
   lbEl.addEventListener("touchcancel",function(){on=false;if(drag){drag=false;if(raf){cancelAnimationFrame(raf);raf=0;}reset(true,320);}},{passive:true});
 })();
 function lbClose(){
@@ -3398,7 +3413,7 @@ oList.addEventListener("click",function(e){
   });
   [".aboutpanel .px-bar",".contactpanel .px-bar"].forEach(function(sel,i){var b=document.querySelector(sel);if(b&&b.parentNode)b.parentNode.insertBefore(G(40+i*90),b.nextSibling);});
   var sn=document.createElement("div");sn.className="snow";sn.setAttribute("aria-hidden","true");
-  var N=window.innerWidth<600?16:34,T=["a","a","a","c","c","e","e","d"];
+  var N=window.innerWidth<600?9:20,T=["a","a","a","c","c","e","e","d"];
   for(var i=0;i<N;i++){
     var f=document.createElement("i"),t=T[Math.floor(Math.random()*T.length)],z=t==="d"?4+Math.random()*6:9+Math.random()*15,far=z<8||z>19;
     f.className=t+(far?" f":"");
