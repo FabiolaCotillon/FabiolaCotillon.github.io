@@ -1351,7 +1351,7 @@ html .news .nbadge{padding:5px 11px!important}
 .lb .lb-bar #lbwa{flex:1.5 1 0}
 .lb .lb-bar .lb-share{flex:1 1 0}
 /* pedido a medida, buscador de categoría y aviso de instalación */
-html.ofopen{overflow:hidden}
+html.ofopen,html.csopen{overflow:hidden}
 #ofm{position:fixed;inset:0;z-index:200;background:rgba(46,27,69,.72);display:flex;align-items:flex-end;justify-content:center}
 #ofm[hidden]{display:none}
 #ofm .of-sheet{width:100%;max-width:560px;max-height:94dvh;display:flex;flex-direction:column;background:#fff;color:#46345B;border-radius:28px 28px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.3);animation:ofin .28s cubic-bezier(.22,.8,.3,1) both}
@@ -2075,6 +2075,10 @@ html[data-theme="dark"] .garland:before,html[data-theme="dark"] .garland:after{b
 .pinata::before{width:4px!important;margin-left:-2px!important;border-radius:3px;background:repeating-linear-gradient(135deg,#8A66AD 0 2px,#E4D4F2 2px 4px)!important;box-shadow:0 0 0 1px rgba(125,90,158,.28),0 2px 4px rgba(98,64,128,.22)}
 html[data-theme="dark"] .pinata::before{background:repeating-linear-gradient(135deg,#C9A9E3 0 2px,#6F4E8F 2px 4px)!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.4)}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .pinata::before{background:repeating-linear-gradient(135deg,#C9A9E3 0 2px,#6F4E8F 2px 4px)!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.4)}}
+/* escritorio: la barra de arriba no tapa el carrito ni los formularios */
+@media (min-width:1024px){
+html body:has(#csheet:not([hidden])) .topnav,html body:has(#ofm:not([hidden])) .topnav{z-index:30!important}
+}
 html.incat .ofstick,body.incat .ofstick{display:none!important}
 html.nbhide .ofstick{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .ofstick{transition:transform .22s ease,opacity .22s ease,bottom .22s ease,visibility 0s linear .22s}.ofstick.on{transition:transform .22s ease,opacity .22s ease,bottom .22s ease}
@@ -2637,6 +2641,9 @@ var PRODUCTS=[
   {c:"carteles",g:"el",sq:1,n:"Cartel Nuestra Boda con corazón",m:"cartel Nuestra Boda con corazón",d:"Cartel luminoso en blanco y dorado. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/769acc2f81.jpg",big:"img/hd/769acc2f81.jpg"},
   {c:"carteles",g:"el",sq:1,n:"Cartel Mi Bautismo",m:"cartel Mi Bautismo",d:"Cartel luminoso con angelito. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/a5c8fc5e97.jpg",big:"img/hd/a5c8fc5e97.jpg"},
   {c:"carteles",g:"el",sq:1,n:"Cartel Godoy Cruz Mendoza",m:"cartel Godoy Cruz Mendoza",d:"Escudo del Tomba en cartel con aro plateado. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-05",img:"img/1d2b467de7.jpg",big:"img/hd/1d2b467de7.jpg"},
+  {c:"carteles",g:"el",sq:1,n:"Cartel Mis 18 Años",m:"cartel Mis 18 Años",d:"Cartel de telgopor con brillo dorado. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-10",img:"img/cb9eb24757.jpg",big:"img/hd/cb9eb24757.jpg"},
+  {c:"carteles",g:"el",sq:1,n:"Cartel Mi Graduación",m:"cartel Mi Graduación",d:"Cartel de telgopor con brillo dorado. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-10",img:"img/67b298809b.jpg",big:"img/hd/67b298809b.jpg"},
+  {c:"carteles",g:"el",sq:1,n:"Cartel Nuestro Compromiso",m:"cartel Nuestro Compromiso",d:"Cartel de telgopor con brillo dorado. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-10",img:"img/9ea69afb49.jpg",big:"img/hd/9ea69afb49.jpg"},
   {c:"logos",g:"el",sq:1,n:"Logo infinito con mariposas",m:"logo infinito con mariposas",d:"Infinito naranja con mariposas turquesa. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-02",img:"img/c71e463e86.jpg",big:"img/hd/c71e463e86.jpg"},
   {c:"logos",g:"el",sq:1,n:"Logo Pau Beauty",m:"logo Pau Beauty con corona",d:"Logo negro con corona dorada y letras blancas. Consultá tamaño y tiempo de entrega.",p:null,ad:"2026-12-05",img:"img/9711e3a601.jpg",big:"img/hd/9711e3a601.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Adriano",m:"nombre Adriano",d:"Nombre en rojo con luces. Consultá tamaño y tiempo de entrega.",p:null,img:"img/116364db24.jpg",big:"img/hd/116364db24.jpg"},
@@ -2650,13 +2657,13 @@ var PRODUCTS=[
   {c:"nombres",g:"el",sq:1,n:"Nombre Eluney",m:"nombre Eluney",d:"Nombre en azul con luces. Consultá tamaño y tiempo de entrega.",p:null,img:"img/13bbeaf4a1.jpg",big:"img/hd/13bbeaf4a1.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Nazhy",m:"nombre Nazhy",d:"Nombre en degradé violeta y negro. Consultá tamaño y tiempo de entrega.",p:null,img:"img/a9ef73ad5b.jpg",big:"img/hd/a9ef73ad5b.jpg"},
   {c:"nombres",g:"el",sq:1,n:"Nombre Tanna",m:"nombre Tanna",d:"Nombre en degradé amarillo y verde. Consultá tamaño y tiempo de entrega.",p:null,img:"img/9e539ce9a7.jpg",big:"img/hd/9e539ce9a7.jpg"},
-  {c:"centros",g:"el",n:"Centro de mesa de egresados rosa y negro",m:"centro de mesa de egresados rosa y negro",d:"Burbuja transparente con globos y cajita de madera personalizada con nombre y año. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/38e1125bcf.jpg",big:"img/hd/38e1125bcf.jpg"},
-  {c:"centros",g:"el",n:"Centro de mesa de egresados celeste y negro",m:"centro de mesa de egresados celeste y negro",d:"Burbuja transparente con globos y cajita de madera personalizada con nombre y año. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/6ed6191a32.jpg",big:"img/hd/6ed6191a32.jpg"},
+  {c:"centros",g:"el",n:"Centro de mesa de egresados rosa y negro",m:"centro de mesa de egresados rosa y negro",d:"Burbuja transparente con globos y cajita personalizada con nombre y año. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/38e1125bcf.jpg",big:"img/hd/38e1125bcf.jpg"},
+  {c:"centros",g:"el",n:"Centro de mesa de egresados celeste y negro",m:"centro de mesa de egresados celeste y negro",d:"Burbuja transparente con globos y cajita personalizada con nombre y año. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/6ed6191a32.jpg",big:"img/hd/6ed6191a32.jpg"},
   {c:"centros",g:"el",n:"Centro de mesa de egresados de River",m:"centro de mesa de egresados de River",d:"Burbuja con globos, tiras rojas y cajita con el escudo y el nombre. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/f9cfbf4a09.jpg",big:"img/hd/f9cfbf4a09.jpg"},
   {c:"centros",g:"el",n:"Dúo de centros de mesa de egresados",m:"dúo de centros de mesa de egresados",d:"Dos centros de mesa a juego, uno rosa y otro celeste, personalizados. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/868159f745.jpg"},
   {c:"centros",g:"el",n:"Centro de mesa primera comunión",m:"centro de mesa de primera comunión",d:"Burbuja con nombre y frase en dorado sobre base decorada con cruz. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/4c0e72477c.jpg"},
   {c:"centros",g:"el",n:"Centro de mesa Minecraft",m:"centro de mesa de Minecraft",d:"Cubos con Creeper, figuras de Steve, Alex y cerdito, y bloque de TNT. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/0c0f6a5d3d.jpg",big:"img/hd/0c0f6a5d3d.jpg"},
-  {c:"centros",g:"el",n:"Centro de mesa Abejita",m:"centro de mesa de Abejita",d:"Cubos rosas con panal, abejita con flores y número con nombre. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/4e77d36645.jpg",big:"img/hd/4e77d36645.jpg"},
+  {c:"centros",g:"el",n:"Centro de mesa Abejita",m:"centro de mesa de Abejita",d:"Cajitas de telgopor rosas con panal, abejita con flores y número con nombre. Consultá colores, personalización y tiempo de entrega.",p:null,img:"img/4e77d36645.jpg",big:"img/hd/4e77d36645.jpg"},
   {c:"selfies",g:"el",n:"Marco selfie Mis 15 azul y blanco",m:"marco de selfie Mis 15 azul y blanco con estrellas",d:"Consultá medidas, colores, personalización y tiempo de entrega.",p:null,sq:1,ad:"2026-12-02",img:"img/44c7a74b26.jpg",big:"img/hd/44c7a74b26.jpg"},
   {c:"selfies",g:"el",n:"Marco selfie redondo con flores",m:"marco redondo de selfie con flores y textos personalizados",d:"Consultá medidas, colores, personalización y tiempo de entrega.",p:null,sq:1,img:"img/bfa197a1b0.jpg",big:"img/hd/bfa197a1b0.jpg"},
   {c:"selfies",g:"el",n:"Marco selfie Feliz Cumple rosa",m:"marco de selfie Feliz Cumple rosa con stickers",d:"Consultá medidas, colores, personalización y tiempo de entrega.",p:null,sq:1,img:"img/1f46e7bcd1.jpg",big:"img/hd/1f46e7bcd1.jpg"},
@@ -2675,6 +2682,7 @@ var PRODUCTS=[
   {c:"relieve",g:"el",n:"Dibujo relieve de Mario y Yoshi",m:"dibujo relieve de Mario y Yoshi",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,img:"img/2af78f6c7a.jpg",big:"img/hd/2af78f6c7a.jpg"},
   {c:"relieve",g:"el",n:"Dibujo relieve de Maui",m:"dibujo relieve de Maui",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,img:"img/f117318317.jpg",big:"img/hd/f117318317.jpg"},
   {c:"relieve",g:"el",sq:1,n:"Dibujo relieve de Jefe en pañales y su hermana",m:"dibujo relieve de Jefe en pañales y su hermana",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,ad:"2026-12-05",img:"img/e81d86dbcb.jpg",big:"img/hd/e81d86dbcb.jpg"},
+  {c:"relieve",g:"el",n:"Dibujo relieve de Ariel (sirenita)",m:"dibujo relieve de Ariel (sirenita)",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,ad:"2026-12-10",img:"img/d7d1bc9456.jpg",big:"img/hd/d7d1bc9456.jpg"},
   {c:"senaladores",g:"el",n:"Señalador de bienvenida",m:"señalador de bienvenida",d:"Consultá tamaño, colores y tiempo de entrega.",p:null,img:"img/e1e2ec1886.jpg",big:"img/hd/e1e2ec1886.jpg"},
 ];
 var CHAR_NAMES={tortugasninja:"Tortugas Ninja",vaquita:"Vaca Lola",minnie:"Minnie",stitch:"Stitch",mario:"Mario Bros",frozen:"Frozen",sanrio:"Sanrio",superheroes:"Superhéroes",vehiculos:"Vehículos",animalitos:"Animalitos",pawpatrol:"Paw Patrol",toystory:"Toy Story",campanita:"Campanita",espacio:"Espacio",futbol:"Fútbol",princesas:"Princesas",mariposas:"Mariposas",kpopdh:"KPop Demon Hunters",cars:"Cars",arcoiris:"Arcoíris",nick:"Nick (Zootopia)",caballito:"Caballito",granja:"La Granja",pollita:"Pollita rosa",rodete:"Chica con rodete",sonic:"Sonic",mickey:"Mickey",bluey:"Bluey",goku:"Goku",kuromi:"Kuromi",minecraft:"Minecraft",deadpool:"Deadpool",gabby:"Gabby’s Dollhouse",plimplim:"Plim Plim",unicornios:"Unicornios",dinosaurios:"Dinosaurios",bobesponja:"Bob Esponja",bossbaby:"Jefe en pañales",pooh:"Winnie Pooh",up:"Up",sailormoon:"Sailor Moon",frutillita:"Frutillita"};
@@ -2705,6 +2713,14 @@ function tc(i){return "var(--"+PAL[i%PAL.length]+")";}
 function waSal(){var h=new Date().getHours();return h>=5&&h<12?"buen día":(h>=12&&h<20?"buenas tardes":"buenas noches");}
 function waFix(t){t=String(t||"");if(t.indexOf("¡Hola Fabiola!")===0)t="¡Hola Fabiola, "+waSal()+"!"+t.slice(14);if(!/gracias/i.test(t))t=t.replace(/\s+$/,"")+"\n\n¡Gracias!";return t;}
 function wa(t){return "https://wa.me/"+PHONE+"?text="+encodeURIComponent(waFix(t));}
+/* abre WhatsApp directo en celulares (sin hoja de navegador en blanco); en compu, pestaña nueva */
+function waOpen(t){var url=wa(t),mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent||"")||(/Macintosh/i.test(navigator.userAgent||"")&&navigator.maxTouchPoints>1);
+  if(!mob){window.open(url,"_blank","noopener");return;}
+  var tm=setTimeout(function(){window.open(url,"_blank","noopener");},1800);
+  function stop(){clearTimeout(tm);document.removeEventListener("visibilitychange",vc);}
+  function vc(){if(document.hidden)stop();}
+  document.addEventListener("visibilitychange",vc);window.addEventListener("pagehide",stop,{once:true});
+  try{location.href="whatsapp://send?phone="+PHONE+"&text="+encodeURIComponent(waFix(t));}catch(e){stop();window.open(url,"_blank","noopener");}}
 var soc=document.querySelectorAll(".ft-soc a");soc[0].href=IG;soc[1].href=FB;
 var fabEl=document.getElementById("fab");fabEl.href=wa("¡Hola Fabiola! Vi el catálogo y quiero hacer una consulta.");
 var fabHold=null;
@@ -3012,8 +3028,8 @@ function repBar(){var o=document.getElementById("rep");if(o)o.remove();return;va
 document.addEventListener("click",function(e){if(!e.target.closest("#rep"))return;CART={};Object.keys(LAST).forEach(function(k){if(PBY[k])CART[k]=LAST[k];});cartSave();repBar();csOpenF();});
 function csOpenF(){if(!document.getElementById("csheet"))csBuild();csOpen=true;var d=document.getElementById("csheet");clearTimeout(d._t);d.classList.remove("out");d.hidden=false;var _o=document.getElementById("csok");if(_o)_o.hidden=true;try{if(navigator.canShare&&navigator.canShare({files:[new File([""],"a.jpg",{type:"image/jpeg"})]})){document.getElementById("csph").hidden=false;document.getElementById("csphh").hidden=false;}}catch(e){}csLock();csRender();try{document.getElementById("csx").focus({preventScroll:true});}catch(e){}}
 var csY=0,csLk=false;
-function csLock(){if(csLk)return;csLk=true;csY=window.pageYOffset||0;var b=document.body;b.style.position="fixed";b.style.top=(-csY)+"px";b.style.left="0";b.style.right="0";b.style.width="100%";}
-function csUnlock(){if(!csLk)return;csLk=false;var b=document.body;b.style.position="";b.style.top="";b.style.left="";b.style.right="";b.style.width="";var h=document.documentElement,o=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,csY);h.style.scrollBehavior=o;}
+function csLock(){if(csLk)return;csLk=true;document.documentElement.classList.add("csopen");}
+function csUnlock(){if(!csLk)return;csLk=false;document.documentElement.classList.remove("csopen");}
 function csClose(){csOpen=false;var d=document.getElementById("csheet");if(d&&!d.hidden){d.classList.add("out");clearTimeout(d._t);d._t=setTimeout(function(){d.hidden=true;d.classList.remove("out");},270);}csUnlock();}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&csOpen)csClose();});
 (function(){var b=document.createElement("button");b.type="button";b.id="cpill";b.className="cpill";b.hidden=true;b.setAttribute("aria-label","Ver mi carrito");b.innerHTML=BAGI+'<span>Mi carrito</span><b class="cpn">0</b>';b.addEventListener("click",csOpenF);document.body.appendChild(b);cartSync();
@@ -3290,8 +3306,8 @@ function ofSend(){
   function fin(){try{localStorage.removeItem(ofKey(m));}catch(x){}ofThanks(m);}
   var nmv=m.querySelector("#ofname");if(nmv&&nmv.value.trim())lss("fcName",nmv.value.trim());
   function go(){var can=false;try{can=!!(pfile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[pfile]}));}catch(x){}
-    if(can){navigator.share({files:[pfile],text:txt}).then(fin).catch(function(e){if(e&&e.name==="AbortError")return;window.open(wa(txt),"_blank","noopener");fin();});return;}
-    window.open(wa(txt),"_blank","noopener");fin();}
+    if(can){navigator.share({files:[pfile],text:txt}).then(fin).catch(function(e){if(e&&e.name==="AbortError")return;waOpen(txt);fin();});return;}
+    waOpen(txt);fin();}
   ofConfirm(m,nm,(nameTxt?["Mi nombre es: "+nameTxt]:[]).concat(lines,photoPrev?["Foto referencial: "+photoPrev]:[]),go);
 }
 function ofConfirm(m,title,lines,go){var sh=m.querySelector(".of-sheet"),old=sh.querySelector(".of-pk");if(old)old.remove();
@@ -3352,7 +3368,7 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)retur
   var b=t.closest("[data-qo]");if(b&&!t.closest("#ofm")){e.preventDefault();e.stopPropagation();qoOpen(b.getAttribute("data-qo"));return;}
   var sd=t.closest(".qo-send");if(sd){e.preventDefault();e.stopPropagation();var m=document.getElementById("ofm"),p=PBY[sd.getAttribute("data-qid")];if(!p)return;
     var ch=m.querySelector('.of-chip[aria-pressed="true"]'),nm=m.querySelector("#qon").value.trim();if(nm)lss("fcName",nm);
-    window.open(wa(qoMsg(p,ch&&ch.getAttribute("data-v"),m.querySelector("#qod").value.trim(),nm)),"_blank","noopener");ofThanks(m);}
+    waOpen(qoMsg(p,ch&&ch.getAttribute("data-v"),m.querySelector("#qod").value.trim(),nm));ofThanks(m);}
 },true);
 /* ventana: paso actual, botón con aviso, fecha rápida y pantalla de gracias */
 function ofProg(m){var bd=m.querySelector(".of-body"),ss=m.querySelectorAll(".of-sec"),sb=m.querySelectorAll("[data-ps]"),t=m.querySelector(".of-pt");if(!bd||!ss.length||!t)return;
