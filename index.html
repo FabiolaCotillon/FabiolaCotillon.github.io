@@ -2000,6 +2000,44 @@ html[data-theme="dark"] .contactpanel .ct-hero{border:1px solid rgba(227,181,208
 html[data-theme="dark"] .catmenu .cm-card{box-shadow:0 0 0 1.5px rgba(227,181,208,.4),0 10px 24px rgba(0,0,0,.4);border-radius:22px}
 html[data-theme="dark"] .custom .cu-card{border:1px solid rgba(227,181,208,.4)}
 @media (min-width:1024px){@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .topnav #tnCart{background:#523360;box-shadow:inset 0 0 0 1.5px rgba(227,181,208,.35)}}html[data-theme="dark"] .topnav #tnCart{background:#523360;box-shadow:inset 0 0 0 1.5px rgba(227,181,208,.35)}}
+/* ===== ESCRITORIO: decoración, paneles, Novedades, footer (>=1024px) ===== */
+@media (min-width:1024px){
+/* los paneles ya no se salen de la pantalla: se puede bajar hasta el final */
+html .catmenu:not([hidden]),html .aboutpanel:not([hidden]),html .contactpanel:not([hidden]){height:calc(100dvh - 78px)!important;max-height:calc(100dvh - 78px)!important;padding-bottom:36px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+html .catmenu .cm-in.cm-main{padding-bottom:12px}
+/* Novedades: se puede correr (flechas, arrastre, trackpad) */
+html .news .nlist{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab}
+html .news .nlist.grab{cursor:grabbing;scroll-snap-type:none;user-select:none}
+html .news .nlist::-webkit-scrollbar{display:none}
+html .news .offers-in{position:relative}
+html .news .nvarr{top:46%}
+html .news .ncard{user-select:none;-webkit-user-drag:none}
+html .news .ncard img{-webkit-user-drag:none;pointer-events:none}
+/* decoración: debajo de la barra, no tapada por ella */
+html.xmas .xl{top:84px}
+html.xmas .hero>.fg{margin-top:112px}
+html.xmas .hero .xmsg{margin-top:2px}
+/* luces laterales para pantallas anchas */
+html.xmas body:before,html.xmas body:after{content:"";position:fixed;top:92px;bottom:0;width:26px;z-index:1;pointer-events:none;background:linear-gradient(rgba(154,128,184,.5),rgba(154,128,184,.5)) 50% 0/1.5px 100% no-repeat,radial-gradient(circle at 50% 14px,#C9A5D8 0 6px,transparent 7px) 0 0/26px 96px repeat-y,radial-gradient(circle at 50% 46px,#F1E1A2 0 6px,transparent 7px) 0 0/26px 96px repeat-y,radial-gradient(circle at 50% 78px,#EBB8CF 0 6px,transparent 7px) 0 0/26px 96px repeat-y;opacity:.85;animation:xside 3.2s ease-in-out infinite}
+html.xmas body:before{left:max(14px,calc((100vw - 1180px)/2 - 54px)) }
+html.xmas body:after{right:max(14px,calc((100vw - 1180px)/2 - 54px));animation-delay:1.6s}
+@keyframes xside{0%,100%{opacity:.95}50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){html.xmas body:before,html.xmas body:after{animation:none}}
+/* footer en columnas */
+html footer{display:grid!important;grid-template-columns:300px minmax(0,1fr) 190px;column-gap:56px;row-gap:10px;align-items:start!important;justify-content:stretch!important;padding:64px 40px 92px!important;max-width:1240px}
+html footer .wm{grid-column:1;grid-row:1;width:190px;margin:0}
+html footer .ft-tag{grid-column:1;grid-row:2;margin:0;max-width:280px}
+html footer .ft2{display:contents}
+html footer .ft2-hr{display:none}
+html footer .ft2-loc{grid-column:2;grid-row:1;align-self:start;margin-top:8px;font-size:1.05rem}
+html footer .ft2>.ft2-mu:nth-of-type(1){grid-column:2;grid-row:2;max-width:640px}
+html footer .ft-balls{grid-column:1;grid-row:3;margin:10px 0 0}
+html footer .ft2>.ft2-mu:last-of-type{grid-column:1/-1;grid-row:4;max-width:none;margin-top:10px;padding-top:14px;border-top:1px solid rgba(125,90,158,.25);text-align:left}
+html footer .ft2-links{grid-column:3;grid-row:1/span 2;display:flex!important;flex-direction:column;align-items:flex-start;gap:12px;justify-self:start;align-self:start;margin-top:8px}
+html footer .ft2-links i{display:none}
+}
+@media (min-width:1024px) and (prefers-color-scheme:dark){html:not([data-theme="light"]) footer .ft2>.ft2-mu:last-of-type{border-top-color:rgba(227,181,208,.3)}}
+@media (min-width:1024px){html[data-theme="dark"] footer .ft2>.ft2-mu:last-of-type{border-top-color:rgba(227,181,208,.3)}}
 html.incat .ofstick,body.incat .ofstick{display:none!important}
 html.nbhide .ofstick{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .ofstick{transition:transform .22s ease,opacity .22s ease,bottom .22s ease,visibility 0s linear .22s}.ofstick.on{transition:transform .22s ease,opacity .22s ease,bottom .22s ease}
@@ -2815,7 +2853,7 @@ function logoMsg(){return "¡Hola Fabiola! Vi los logos en el catálogo y quiero
 function plainCard(p,href){return '<article class="card ph" data-wa="'+href+'"><div class="tile'+(p.sq?' sq':'')+'"><img decoding="async" loading="lazy" src="'+p.img+'" alt="'+esc(p.n)+'"></div></article>';}
 function pedirBtn(href){return '<a class="qo-b qo-p qo-wide" target="_blank" rel="noopener" href="'+href+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm5.2 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>Pedir</span></a>';}
 function pmsg(p){
-  var ph=p.img?"\n\nFoto: "+SITE+(p.big||p.img):"";
+  var ph=p.img?"\n\nTe estoy adjuntando la foto referencial: "+SITE+(p.big||p.img):"";
   if(p.p!==null)return "¡Hola Fabiola! Quiero pedir: "+p.n+" ("+money(p.p)+"). ¿Tienen disponible?"+ph;
   var who="¡Hola Fabiola! Quiero pedir "+(p.g||"la")+" "+(p.m||p.n.toLowerCase())+".";
   return (p.c==="pinatas"?who+" ¿Qué tamaños tienen (desde 50 cm), qué precio y para cuándo la tendrían?":who+" ¿Qué precio tiene y para cuándo "+(p.g?"lo":"la")+" tendrían?")+ph;
@@ -2877,7 +2915,7 @@ var csOpen=false,csName=lsg("fcName",""),csDate="";
 var NOTES=lsg("fcNotes",{}),LAST=lsg("fcLast",{}),osT=null;
 function csBase(){return location.origin+location.pathname.replace(/index\.html$/,"");}
 function osCart(n){clearTimeout(osT);osT=setTimeout(function(){try{window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(function(O){try{O.User.addTag("carrito_items",String(n));O.User.addTag("carrito_ts",String(Math.floor(Date.now()/1000)));}catch(e){}});}catch(e){}},2500);}
-function csMsg(noLinks){var base=csBase(),L=["¡Hola Fabiola!"+(csName?" Soy "+csName+".":""),"Quiero hacer este pedido:",""],n=0,tot=0;
+function csMsg(noLinks){var base=csBase(),L=["¡Hola Fabiola!"+(csName?"\nMi nombre es: "+csName:""),"","Quiero hacer este pedido:",""],n=0,tot=0;
   Object.keys(CART).forEach(function(k){var p=PBY[k];if(!p)return;n++;tot+=CART[k];
     L.push(n+". *"+CART[k]+" x "+p.n+"*"+(stockOf(p)==="ret"?" (en stock)":""));
     if(NOTES[k])L.push("Detalle: "+NOTES[k]);
@@ -3040,7 +3078,7 @@ var OFS={
  pinatas:{t:"Piñata a medida",f:[PH,
   {k:"Personaje o tema",t:"text",req:1,ph:"Ej: Spider-Man, unicornio"},
   {k:"Tamaño",t:"opts",o:["50 cm","60 cm","70 cm","80 cm","1 m o más","Que me asesoren"]},
-  {k:"Número",t:"opts",o:["Con número","Sin número","Solo personaje","Más de dos personajes"],r:{"Con número":"Escribí el número (ej: 6)"}},
+  {k:"Diseño",t:"opts",o:["Con número","Sin número","Solo personaje","Más de dos personajes"],r:{"Con número":"Escribí el número (ej: 6)"}},
   {k:"Brillos",t:"opts",o:["Con brillos","Sin brillos"]}]},
  nombres:{t:"Nombre decorado",f:[PH,
   {k:"Nombre o texto",t:"text",req:1,ph:"Ej: Sofía"},
@@ -3195,25 +3233,26 @@ function ofOpen(cid,sname,sub,fromAll){
 }
 function ofClose(){var m=document.getElementById("ofm");if(!m||m.hidden)return;m.hidden=true;document.documentElement.classList.remove("ofopen");try{if(m._ret&&m._ret.focus)m._ret.focus();}catch(e){}if(m._pushed){m._pushed=false;try{history.back();}catch(e){window.ofGuard=false;}}else{window.ofGuard=false;}}
 function ofSend(){
-  var m=document.getElementById("ofm"),D=ofSchema(m._cid),lines=[],err=m.querySelector(".of-err");
+  var m=document.getElementById("ofm"),D=ofSchema(m._cid),lines=[],nameTxt="",photoTxt="",photoPrev="",err=m.querySelector(".of-err");
   var pfile=null,bad=m.querySelector("[data-req]");
   if(bad&&!bad.value.trim()){err.textContent="Completá el campo marcado con *.";err.hidden=false;bad.focus();return;}
   err.hidden=true;
   [].forEach.call(m.querySelectorAll(".of-f"),function(el){
     var k=el.getAttribute("data-k"),chips=[].map.call(el.querySelectorAll('.of-chip[aria-pressed="true"]'),function(c){return c.getAttribute("data-v");}),w=el.querySelector(".of-w"),inp=el.querySelector("input[type=text]:not(.of-w),input[type=date],textarea"),ph=el.classList.contains("of-photo");
+    if(k==="Tu nombre"){var nv=(inp&&inp.value||"").trim();if(nv)nameTxt=nv;return;}
     if(k==="Fecha de entrega"){var fv=ofFecha(el);if(fv)lines.push(k+": "+fv);return;}
-    if(ph){var pcv=el.getAttribute("data-pc"),pr=pcv&&PRODUCTS.filter(function(q){return q.img===pcv;})[0];if(pr)lines.push(k+": "+pr.n+" (foto del catálogo) "+SITE+(pr.big||pr.img));else if(el._file){lines.push(k+": te la mando por este chat");pfile=el._file;}}
-    else if(w||chips.length){var v=(w&&w.value.trim())||chips.join(", ");var rr=el.querySelector(".of-r");if(v&&rr&&!rr.hidden&&rr.value.trim())v+=" ("+rr.value.trim()+")";if(v)lines.push(k+": "+v);}
-    else if(inp&&inp.value.trim()){var v2=inp.value.trim();if(inp.type==="date"){var q=v2.split("-");v2=q[2]+"/"+q[1]+"/"+q[0];}lines.push(k+": "+v2);}
+    if(ph){var pcv=el.getAttribute("data-pc"),pr=pcv&&PRODUCTS.filter(function(q){return q.img===pcv;})[0];if(pr){photoTxt="Te estoy adjuntando la foto referencial: "+SITE+(pr.big||pr.img);photoPrev=pr.n+" (foto del catálogo)";}else if(el._file){photoTxt="Te estoy adjuntando la foto referencial.";photoPrev="te la mando por este chat";pfile=el._file;}}
+    else if(w||chips.length){var v=(w&&w.value.trim())||chips.join(", ");var rr=el.querySelector(".of-r");if(v&&rr&&!rr.hidden&&rr.value.trim())v+=" ("+rr.value.trim()+")";if(v)lines.push((k==="Tu nombre"?"Mi nombre es":k)+": "+v);}
+    else if(inp&&inp.value.trim()){var v2=inp.value.trim();if(inp.type==="date"){var q=v2.split("-");v2=q[2]+"/"+q[1]+"/"+q[0];}lines.push((k==="Tu nombre"?"Mi nombre es":k)+": "+v2);}
   });
   var nm=m._sub?(D.t+" - "+m._sname):D.t;
-  var txt="¡Hola Fabiola! Quiero hacer un pedido a medida: "+nm+".\n\n"+lines.map(function(l){return "- "+l;}).join("\n")+"\n\n¿Qué precio tiene y para cuándo estaría listo? ¡Gracias!";
+  var txt="¡Hola Fabiola!"+(nameTxt?"\nMi nombre es: "+nameTxt:"")+"\n\nQuiero hacer un pedido a medida: "+nm+".\n\n"+lines.map(function(l){return "- "+l;}).join("\n")+"\n\n¿Qué precio tiene y para cuándo estaría listo?"+(photoTxt?"\n\n"+photoTxt:"")+"\n\n¡Gracias!";
   function fin(){try{localStorage.removeItem(ofKey(m));}catch(x){}ofThanks(m);}
   var nmv=m.querySelector("#ofname");if(nmv&&nmv.value.trim())lss("fcName",nmv.value.trim());
   function go(){var can=false;try{can=!!(pfile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[pfile]}));}catch(x){}
     if(can){navigator.share({files:[pfile],text:txt}).then(fin).catch(function(e){if(e&&e.name==="AbortError")return;window.open(wa(txt),"_blank","noopener");fin();});return;}
     window.open(wa(txt),"_blank","noopener");fin();}
-  ofConfirm(m,nm,lines,go);
+  ofConfirm(m,nm,(nameTxt?["Mi nombre es: "+nameTxt]:[]).concat(lines,photoPrev?["Foto referencial: "+photoPrev]:[]),go);
 }
 function ofConfirm(m,title,lines,go){var sh=m.querySelector(".of-sheet"),old=sh.querySelector(".of-pk");if(old)old.remove();
   var pk=document.createElement("div");pk.className="of-pk of-sum";
@@ -3261,10 +3300,9 @@ document.addEventListener("change",function(e){var i=e.target;if(!i.matches||!i.
     el.querySelector(".of-h").textContent=can?"Al enviar, elegí WhatsApp y el chat de Fabiola para mandar la foto con el pedido.":"Cuando se abra WhatsApp, mandá la foto por el chat.";});});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var pk=document.querySelector("#ofm .of-pk");if(pk){e.stopPropagation();e.preventDefault();pk.remove();}},true);
 /* pedido rápido: un solo producto, con tamaño, directo a WhatsApp */
-function qoMsg(p,size,det,nm){var L=["¡Hola Fabiola! Quiero pedir: "+p.n+(p.p!==null?" ("+money(p.p)+")":"")+"."];
-  if(size)L.push("- Tamaño: "+size);if(det)L.push("- Detalle: "+det);if(nm)L.push("- Mi nombre: "+nm);
-  if(p.img)L.push("- Foto: "+SITE+(p.big||p.img));
-  return L.join("\n")+"\n\n¿Está disponible? ¿Qué precio tiene y para cuándo estaría lista? ¡Gracias!";}
+function qoMsg(p,size,det,nm){var L=["¡Hola Fabiola!"+(nm?"\nMi nombre es: "+nm:"")+"\n\nQuiero pedir: "+p.n+(p.p!==null?" ("+money(p.p)+")":"")+"."];
+  if(size)L.push("- Tamaño: "+size);if(det)L.push("- Detalle: "+det);
+  return L.join("\n")+"\n\n¿Está disponible? ¿Qué precio tiene y para cuándo estaría lista?"+(p.img?"\n\nTe estoy adjuntando la foto referencial: "+SITE+(p.big||p.img):"")+"\n\n¡Gracias!";}
 function qoOpen(id){var p=PBY[id];if(!p)return;var m=ofMod(),sizes=p.c==="pinatas"?["50 cm","60 cm","70 cm","80 cm","1 m o más","Que me asesoren"]:null,P=(p.c==="pinatas"&&!soloPers(p))?{}:(PRECIOS[p.c]||{});
   var chips=sizes?'<div class="of-f" data-k="Tamaño"><span class="of-l">Tamaño</span><div class="of-chips" role="group" aria-label="Tamaño">'+sizes.map(function(o){var pr=typeof P[o]==="number"?' <small>'+money(P[o])+'</small>':'';return '<button type="button" class="of-chip" aria-pressed="false" data-v="'+ofEsc(o)+'">'+ofEsc(o)+pr+'</button>';}).join("")+'</div></div>':'';
   ofShell(m,'<div class="of-head"><div><h2 id="oft" class="disp">Pedir ahora</h2><p>Lo mandamos directo a WhatsApp con la foto.</p></div>'+OFX+'</div><div class="of-body"><div class="qo-prod"><img src="'+ofEsc(p.img||"")+'" alt="" width="64" height="80"><b>'+ofEsc(p.n)+'</b></div>'+chips+
@@ -4229,6 +4267,25 @@ s.addEventListener("click",end);})();
   q.addEventListener("input",function(){var was=h.value.trim()!=="";h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));if(!was&&q.value.trim()!=="")setTimeout(function(){try{scrollList();}catch(e){}},60);});
   f.addEventListener("submit",function(e){e.preventDefault();h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));try{doSearch();}catch(x){}q.blur();});
   h.addEventListener("input",function(){if(document.activeElement!==q)q.value=h.value;});
+})();
+/* Novedades en escritorio: flechas + arrastre con mouse */
+(function(){
+  var nl=document.getElementById("nlist");if(!nl||!nl.parentNode)return;
+  var mq=window.matchMedia&&window.matchMedia("(hover:hover) and (pointer:fine)");if(!mq||!mq.matches)return;
+  var host=nl.parentNode;var ic=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';};
+  var pv=document.createElement("button"),nx=document.createElement("button");
+  pv.type=nx.type="button";pv.className="oarr oprev nvarr";nx.className="oarr onext nvarr";pv.setAttribute("aria-label","Ver anteriores");nx.setAttribute("aria-label","Ver siguientes");
+  pv.innerHTML=ic("M15 5l-7 7 7 7");nx.innerHTML=ic("M9 5l7 7-7 7");host.appendChild(pv);host.appendChild(nx);
+  function step(){var c=nl.querySelector(".ncard");return c?c.getBoundingClientRect().width+22:300;}
+  function upd(){pv.disabled=nl.scrollLeft<=4;nx.disabled=nl.scrollLeft+nl.clientWidth>=nl.scrollWidth-4;}
+  pv.addEventListener("click",function(){nl.scrollBy({left:-step()*1,behavior:"smooth"});});
+  nx.addEventListener("click",function(){nl.scrollBy({left:step()*1,behavior:"smooth"});});
+  nl.addEventListener("scroll",upd,{passive:true});window.addEventListener("resize",upd);setTimeout(upd,300);upd();
+  var down=false,sx=0,sl=0,moved=false;
+  nl.addEventListener("mousedown",function(e){if(e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=nl.scrollLeft;});
+  window.addEventListener("mousemove",function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;nl.classList.add("grab");}if(moved)nl.scrollLeft=sl-dx;});
+  window.addEventListener("mouseup",function(){down=false;setTimeout(function(){nl.classList.remove("grab");},0);});
+  nl.addEventListener("click",function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
 })();
 /* lupa flotante: aparece al bajar y abre un buscador que funciona al instante */
 (function(){
