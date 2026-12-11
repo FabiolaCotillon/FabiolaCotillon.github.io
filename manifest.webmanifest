@@ -32,5 +32,46 @@
     "fullscreen",
     "standalone"
   ],
-  "id": "./"
+  "id": "./",
+  "shortcuts": [
+    {
+      "name": "Piñatas",
+      "short_name": "Piñatas",
+      "description": "Ver las piñatas",
+      "url": "./?cat=pinatas&utm_source=shortcut",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Novedades",
+      "short_name": "Novedades",
+      "description": "Lo último que llegó",
+      "url": "./?ir=novedades&utm_source=shortcut",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Pedido a medida",
+      "short_name": "A medida",
+      "description": "Pedí tu diseño personalizado",
+      "url": "./?pedido=medida&utm_source=shortcut",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
