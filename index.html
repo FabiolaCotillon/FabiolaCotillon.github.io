@@ -2227,6 +2227,34 @@ html.incat .ofstick,body.incat .ofstick{display:none!important}
 html.nbhide .ofstick{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .ofstick{transition:transform .22s ease,opacity .22s ease,bottom .22s ease,visibility 0s linear .22s}.ofstick.on{transition:transform .22s ease,opacity .22s ease,bottom .22s ease}
 @media (prefers-reduced-motion:reduce){.ofstick{transition:none}}
+/* ===== ESCRITORIO: pie y aviso centrados + nieve fluida (>=1024px). El teléfono no se toca ===== */
+@media (min-width:1024px){
+html .tail .notif{flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:26px 36px}
+html .tail .notif:before{text-align:center}
+html .tail .notif .notif-msg{text-align:center;flex:0 0 auto}
+html footer{display:flex!important;flex-direction:column;align-items:center!important;justify-content:flex-start!important;text-align:center;gap:14px;padding:56px 40px 92px!important}
+html footer .wm{margin:0 auto 2px!important}
+html footer .ft-tag{margin:0 auto 6px!important;max-width:420px;text-align:center}
+html footer .ft2{display:contents}
+html footer .ft2-hr{display:block;width:180px;margin:6px auto 2px;border-top:1px solid rgba(125,90,158,.3)}
+html footer .ft2-loc{margin:0;text-align:center;align-self:center;justify-self:auto}
+html footer .ft2>.ft2-mu:nth-of-type(1){align-self:center}
+html footer .ft2>.ft2-mu:last-of-type{align-self:stretch}
+html footer .ft2>.ft2-mu:nth-of-type(1){position:static;top:auto;margin:0 auto;max-width:760px;text-align:center}
+html footer .ft-balls{margin:6px auto 0;justify-content:center}
+html footer .ft2>.ft2-mu:last-of-type{width:100%;max-width:none;margin:14px 0 0;padding-top:14px;text-align:center}
+html footer .ft2-links{flex-direction:row!important;align-items:center;justify-content:center;gap:0;margin:0;align-self:auto;justify-self:auto}
+html footer .ft2-links i{display:inline-block}
+/* nieve: una sola animación por copo, sin pausas al deslizar */
+html.xmas .snow i{animation-name:sfall2;animation-timing-function:linear;backface-visibility:hidden}
+html.xmas .snow i:nth-child(even){animation-name:sfall3}
+html.xmas .snow i b{animation:none!important}
+html.xmas.scrolling .snow i{animation-play-state:running!important}
+@keyframes sfall2{0%{transform:translate3d(0,-40px,0) rotate(-20deg)}12.5%{transform:translate3d(16px,12vh,0) rotate(-2deg)}25%{transform:translate3d(-4px,24vh,0) rotate(14deg)}37.5%{transform:translate3d(-20px,37vh,0) rotate(24deg)}50%{transform:translate3d(-6px,49vh,0) rotate(30deg)}62.5%{transform:translate3d(14px,62vh,0) rotate(34deg)}75%{transform:translate3d(18px,74vh,0) rotate(38deg)}87.5%{transform:translate3d(2px,87vh,0) rotate(40deg)}100%{transform:translate3d(-14px,calc(100vh + 50px),0) rotate(42deg)}}
+@keyframes sfall3{0%{transform:translate3d(0,-40px,0) rotate(20deg)}12.5%{transform:translate3d(-16px,12vh,0) rotate(6deg)}25%{transform:translate3d(4px,24vh,0) rotate(-10deg)}37.5%{transform:translate3d(20px,37vh,0) rotate(-20deg)}50%{transform:translate3d(6px,49vh,0) rotate(-26deg)}62.5%{transform:translate3d(-14px,62vh,0) rotate(-30deg)}75%{transform:translate3d(-18px,74vh,0) rotate(-34deg)}87.5%{transform:translate3d(-2px,87vh,0) rotate(-36deg)}100%{transform:translate3d(14px,calc(100vh + 50px),0) rotate(-38deg)}}
+}
+@media (min-width:1024px) and (prefers-color-scheme:dark){html:not([data-theme="light"]) footer .ft2-hr{border-top-color:rgba(255,255,255,.22)}}
+@media (min-width:1024px){html[data-theme="dark"] footer .ft2-hr{border-top-color:rgba(255,255,255,.22)}}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 </head>
