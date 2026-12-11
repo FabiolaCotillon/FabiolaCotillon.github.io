@@ -2377,6 +2377,16 @@ html:not(.tnsc):not(.incat) .topnav .tn-in{margin-top:100px!important}
 html.xmas .hero .xmsg{margin-top:190px}}
 /* v237: sin guirnalda de luces en ningún modo */
 html.xmas .xl,html.xmas .toldo .xl{display:none!important}
+/* v238 escritorio: fila de categorías con foto bajo el buscador y contenedores más anchos */
+@media (min-width:1024px){
+/* más ancho: 4 tarjetas por fila en carruseles y 4 columnas en categorías; 5 en listados */
+.wrap{max-width:1400px!important}
+.offers-in,.news .offers-in,.catpanel{max-width:1320px!important}
+.olist.marq .ocard{flex:0 0 290px}
+html .news .ncard{flex:0 0 calc((100% - 66px)/4)!important}
+.cats,.cats.cats-hero{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))!important}
+}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 </head>
