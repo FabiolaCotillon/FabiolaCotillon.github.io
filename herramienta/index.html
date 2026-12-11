@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Herramienta de carga · Fabiola Cotillón</title>
+<style>
+:root{--bg:#F5EDF9;--ink:#46345B;--mut:#5A4868;--pri:#7D5A9E;--soft:#E9DCF0;--line:#E3D3EC;--dash:#B68FC4;--ok:#D3D9C6;--okt:#3E4B33;--warn:#FDEFB9;--warnt:#6B5410;--bad:#F7D9DE;--badt:#8A2F42}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.35}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:30px}
+h1,h2{font-family:Poppins,"Fredoka",system-ui,sans-serif;margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:20px 18px 10px}
+.top h1{font-size:19px}
+.bk{width:40px;height:40px;border-radius:50%;background:#fff;border:0;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.pad{padding:0 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card{background:#fff;border-radius:22px;padding:14px}
+.btn{border:0;border-radius:999px;padding:15px 20px;font-weight:700;font-size:16px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;background:var(--pri);color:#fff;width:100%}
+.btn.out{background:#fff;color:var(--ink);border:2px solid var(--dash)}
+.btn.bad{background:#fff;color:#B04A5E;border:2px solid #E7B8C0}
+.btn[disabled]{background:#CDB6DC;color:#fff;cursor:not-allowed}
+.sm{border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13.5px;font-family:inherit;background:var(--pri);color:#fff;cursor:pointer}
+.sm.out{background:transparent;color:var(--mut)}
+.mc{display:flex;gap:14px;align-items:center;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border-radius:22px;padding:12px 14px}
+.mc .ic{width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}
+.mc b{display:block;font-size:15.5px}.mc small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.mc.off{opacity:.5;cursor:default}
+label.f{display:block}
+.f>span,.lbl{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+input[type=text],input[type=password],select,input[type=search]{width:100%;background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px 14px;font-weight:600;font-size:16px;font-family:inherit;color:var(--ink)}
+input:disabled{background:#F0E7F4;color:#A592B0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:22px}
+.sw>span{font-size:13px;font-weight:700;color:var(--mut)}
+.tg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;background:none;border:0;font-family:inherit}
+.knob{position:relative;width:40px;height:24px;border-radius:24px;background:#CDB6DC;display:inline-block;flex:none;transition:.15s}
+.knob::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.on .knob{background:var(--pri)}.on .knob::after{left:18px}
+.row{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;border:0;width:100%;font:inherit;color:inherit;text-align:left;gap:10px}
+.row b{display:block;font-size:15px}.row small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;border-radius:999px;padding:11px 6px;font-weight:700;font-size:14px;font-family:inherit;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--pri);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{border:0;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff}
+.dots{display:flex;gap:8px;justify-content:center}.dots i{width:8px;height:8px;border-radius:8px;background:#CDB6DC}.dots i.on{width:26px;background:var(--pri)}
+.drop{border:3px dashed var(--dash);border-radius:26px;background:#fff;padding:30px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--pri);cursor:pointer;text-align:center}
+.drop b{color:var(--ink);font-size:17px}.drop small{color:var(--mut)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.th{position:relative;aspect-ratio:4/5;border-radius:18px;background:var(--soft) center/cover no-repeat;overflow:hidden}
+.th button{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(70,52,91,.8);color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--ok);color:var(--okt);margin-right:4px}
+.pill.out{background:var(--warn);color:var(--warnt)}.pill.off{background:var(--line);color:var(--mut)}.pill.nov{background:#F3D6E4;color:#7A3A55}
+.pr{display:flex;gap:12px;align-items:center}
+.pr .im{width:56px;height:56px;border-radius:14px;background:var(--soft) center/cover;flex:none}
+.pr.dim{opacity:.62}
+.pv{display:flex;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:10px}
+.pv .im{width:84px;aspect-ratio:4/5;border-radius:16px;background:var(--soft) center/cover no-repeat;flex:none}
+.pv .im.sq{background-size:contain;background-color:#EADFF0}
+.note{font-size:12.5px;color:var(--mut);padding:0 4px;line-height:1.4}
+.ban{border-radius:22px;padding:13px 14px;display:flex;gap:12px;align-items:center;background:var(--warn)}
+.warn{background:#fff;border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.warn .wi{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.warn.must .wi{background:var(--bad);color:var(--badt)}.warn.tip .wi{background:var(--warn);color:var(--warnt)}.warn.okk .wi{background:var(--ok);color:var(--okt)}
+.warn b{display:block;font-size:14.5px}.warn small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.msg{background:var(--bad);color:var(--badt);border-radius:16px;padding:11px 14px;font-weight:600;font-size:14px}
+.big{align-self:center;width:72px;height:72px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center}
+.step{display:flex;gap:12px;align-items:flex-start}.step i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.step b{display:block;font-size:15px}.step small{color:var(--mut);font-size:13px}
+.fl{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #CDB6DC;font-size:14px}.fl b{flex:1}.fl span{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.cn{margin-top:4px}
+a.lnk{color:var(--pri);font-weight:700;cursor:pointer;background:none;border:0;font:inherit;font-weight:700;padding:0}
+.busy{position:fixed;inset:0;background:rgba(245,237,249,.85);display:flex;align-items:center;justify-content:center;font-weight:700;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="fimg" accept="image/*" multiple hidden>
+<input type="file" id="fone" accept="image/*" hidden>
+<input type="file" id="fsite" accept=".html,.js" multiple hidden>
+<script>
+"use strict";
+/* ===== utilidades ===== */
+const $=s=>document.querySelector(s),app=$("#app");
+const ICO={
+ back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/>',
+ undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',up:'<path d="M12 16V5M7 10l5-5 5 5"/><path d="M4 19h16"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 14h18M12 9c-3 0-5-1-5-3s3-3 5 0c2-3 5-2 5 0s-2 3-5 3z"/>',bell:'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/>',alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',chev:'<path d="M9 5l7 7-7 7"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
+const ic=(n,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const lowFirst=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
+const money=n=>"$ "+Number(n).toLocaleString("es-AR");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function busy(t){let b=$(".busy");if(!t){if(b)b.remove();return}if(!b){b=document.createElement("div");b.className="busy";document.body.appendChild(b)}b.textContent=t}
+
+/* ===== IndexedDB (respaldos, borrador, carpeta recordada) ===== */
+let _db;
+function idb(){return _db||(_db=new Promise((ok,no)=>{const r=indexedDB.open("fabtool",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("kv");d.createObjectStore("backups",{keyPath:"id",autoIncrement:true})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function kvGet(k){const d=await idb();return new Promise(ok=>{const r=d.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(undefined)})}
+async function kvSet(k,v){const d=await idb();return new Promise(ok=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()})}
+async function kvDel(k){const d=await idb();return new Promise(ok=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=()=>ok()})}
+async function bkAll(){const d=await idb();return new Promise(ok=>{const r=d.transaction("backups").objectStore("backups").getAll();r.onsuccess=()=>ok(r.result.sort((a,b)=>b.id-a.id))})}
+async function bkAdd(o){const d=await idb();await new Promise(ok=>{const t=d.transaction("backups","readwrite");t.objectStore("backups").add(o);t.oncomplete=()=>ok()});const all=await bkAll();for(const x of all.slice(10)){await new Promise(ok=>{const t=d.transaction("backups","readwrite");t.objectStore("backups").delete(x.id);t.oncomplete=()=>ok()})}}
+
+/* ===== acceso a archivos ===== */
+const FS={mode:null,dir:null,out:new Map(),pend:new Map(),gh:null,base:null,
+ async read(path){
+  if(this.mode==="gh")return await ghApi("/contents/"+path.split("/").map(encodeURIComponent).join("/")+"?ref="+this.base,{raw:true});
+  if(this.mode==="zip"){const v=this.src[path];if(v==null)throw new Error("Falta "+path);return v}
+  let d=this.dir;const parts=path.split("/");const f=parts.pop();for(const p of parts)d=await d.getDirectoryHandle(p);
+  return await (await (await d.getFileHandle(f)).getFile()).text()},
+ _u:{},
+ async blobUrl(path){
+  if(this.mode!=="dir"||!path)return null;if(this._u[path])return this._u[path];
+  try{let d=this.dir;const parts=path.split("/");const f=parts.pop();for(const p of parts)d=await d.getDirectoryHandle(p);
+   const file=await (await d.getFileHandle(f)).getFile();return this._u[path]=URL.createObjectURL(file)}catch(e){return null}},
+ imgUrl(path){const G=this.gh;if(this.mode!=="gh"||!path)return null;return "https://raw.githubusercontent.com/"+G.owner+"/"+G.repo+"/"+G.branch+"/"+path.split("/").map(encodeURIComponent).join("/")},
+ async flush(msg){
+  if(this.mode!=="gh"||!this.pend.size)return;
+  const G=this.gh,ref=await ghApi("/git/ref/heads/"+G.branch);
+  if(ref.object.sha!==this.base)throw new Error("Hubo cambios nuevos en GitHub (¿cargaste algo desde la compu?). Recargá la herramienta para traerlos y volvé a hacer este cambio.");
+  const cm=await ghApi("/git/commits/"+ref.object.sha),entries=[];
+  for(const [path,data] of this.pend){const b=await ghApi("/git/blobs",{method:"POST",body:{content:await toB64(data),encoding:"base64"}});entries.push({path,mode:"100644",type:"blob",sha:b.sha})}
+  const tr=await ghApi("/git/trees",{method:"POST",body:{base_tree:cm.tree.sha,tree:entries}});
+  const nc=await ghApi("/git/commits",{method:"POST",body:{message:msg,tree:tr.sha,parents:[ref.object.sha]}});
+  await ghApi("/git/refs/heads/"+G.branch,{method:"PATCH",body:{sha:nc.sha}});
+  this.base=nc.sha;this.pend.clear()},
+ async write(path,data){
+  if(this.mode==="gh"){this.pend.set(path,data);return}
+  if(this.mode==="zip"){this.out.set(path,data);return}
+  let d=this.dir;const parts=path.split("/");const f=parts.pop();for(const p of parts)d=await d.getDirectoryHandle(p,{create:true});
+  const h=await d.getFileHandle(f,{create:true});const w=await h.createWritable();await w.write(data);await w.close()}};
+
+/* ===== zip simple (sin compresión) para el modo sin carpeta ===== */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function makeZip(map){
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ const d=new Date(),dt=((d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate()),tm=(d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1);
+ for(const [path,data] of map){
+  const u=typeof data==="string"?enc.encode(data):new Uint8Array(await data.arrayBuffer()),nm=enc.encode(path),c=crc32(u);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+  parts.push(h.buffer,nm,u);
+  const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(10,0,true);e.setUint16(12,tm,true);e.setUint16(14,dt,true);e.setUint32(16,c,true);e.setUint32(20,u.length,true);e.setUint32(24,u.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+  cen.push(e.buffer,nm);off+=30+nm.length+u.length}
+ let cs=0;for(const x of cen)cs+=x.byteLength||x.length;
+ const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,map.size,true);z.setUint16(10,map.size,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cen,z.buffer],{type:"application/zip"})}
+
+/* ===== GitHub (modo teléfono) ===== */
+async function ghApi(path,opt={}){
+ const G=FS.gh;const url=path.startsWith("http")?path:"https://api.github.com/repos/"+G.owner+"/"+G.repo+path;
+ const h={Authorization:"Bearer "+G.token,Accept:opt.raw?"application/vnd.github.raw+json":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+ let body;if(opt.body){body=JSON.stringify(opt.body);h["Content-Type"]="application/json"}
+ let r;try{r=await fetch(url,{method:opt.method||"GET",headers:h,body,cache:"no-store"})}catch(e){throw new Error("No hay conexión con GitHub. Revisá tu internet.")}
+ if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}
+  if(r.status===401)throw new Error("El token no sirve o venció. Creá uno nuevo.");
+  if(r.status===403)throw new Error("GitHub no dejó hacer esto (permiso o límite de uso). "+m);
+  if(r.status===404)throw new Error("No encuentro ese repositorio, o el token no tiene acceso a él. Revisá usuario y nombre.");
+  if(r.status===409||r.status===422)throw new Error("GitHub rechazó el cambio ("+m+"). Recargá la herramienta e intentá de nuevo.");
+  throw new Error("Error de GitHub ("+r.status+"). "+m)}
+ return opt.raw?await r.text():await r.json()}
+function b64FromBytes(u8){let s="";const C=0x8000;for(let i=0;i<u8.length;i+=C)s+=String.fromCharCode.apply(null,u8.subarray(i,i+C));return btoa(s)}
+async function toB64(data){const u8=typeof data==="string"?new TextEncoder().encode(data):new Uint8Array(await data.arrayBuffer());return b64FromBytes(u8)}
+
+/* ===== datos del sitio ===== */
+const S={idx:"",sw:"",P:[],O:[],C:[],pr:null,or:null};
+const KEYS=["c","s","g","n","sq","m","d","p","z","so","hide","ad","img","big"];
+const ser=o=>"{"+[...KEYS.filter(k=>o[k]!==undefined&&o[k]!==false),...Object.keys(o).filter(k=>!KEYS.includes(k)&&o[k]!==undefined)].map(k=>k+":"+JSON.stringify(o[k])).join(",")+"}";
+function region(txt,start){const a=txt.indexOf(start);if(a<0)throw new Error("No encuentro "+start);const b=txt.indexOf("\n];",a);if(b<0)throw new Error("No encuentro el cierre de "+start);return{a:a+start.length,b}}
+function parseLines(body,tag){return body.split("\n").map(raw=>{const t=raw.trim();if(t.startsWith("{")){try{const o=(new Function("return "+t.replace(/,\s*$/,"")))();return{raw,o,dirty:false,del:false}}catch(e){}}return{raw,o:null}})}
+function load(idx,sw){
+ S.idx=idx;S.sw=sw;
+ S.pr=region(idx,"var PRODUCTS=[");S.or=region(idx,"var OFFERS=[");
+ S.P=parseLines(idx.slice(S.pr.a,S.pr.b));S.O=parseLines(idx.slice(S.or.a,S.or.b));
+ const cr=region(idx,"var CATS=[");
+ S.C=(new Function("return ["+idx.slice(cr.a,cr.b)+"\n]"))();
+ const cn=idx.match(/var CHAR_NAMES=(\{[^;]*\});/);S.CN={};try{if(cn)S.CN=(new Function("return "+cn[1]))()}catch(e){}
+ const gm=idx.match(/var GROUPS=/);
+ if(!S.P.some(e=>e.o))throw new Error("No encontré productos en el archivo")}
+const prods=()=>S.P.filter(e=>e.o&&!e.del);
+function buildIndex(){
+ const mk=L=>L.filter(e=>!e.del).map(e=>e.o&&e.dirty?"  "+ser(e.o)+",":(e.o&&!/,\s*$/.test(e.raw)?e.raw+",":e.raw)).join("\n");
+ const mkO=L=>L.filter(e=>!e.del).map(e=>e.o&&e.dirty?"  "+offSer(e.o)+",":(e.o&&!/,\s*$/.test(e.raw)?e.raw+",":e.raw)).join("\n");
+ let t=S.idx;
+ /* primero lo que está más abajo en el archivo, para no mover posiciones */
+ const first=S.pr.a>S.or.a;
+ const parts=first?[[S.pr,mk(S.P)],[S.or,mkO(S.O)]]:[[S.or,mkO(S.O)],[S.pr,mk(S.P)]];
+ for(const [r,body] of parts)t=t.slice(0,r.a)+body+t.slice(r.b);
+ return t}
+const OK=["t","ref","d","p","off","until","img","r","sq","msg"];
+const offSer=o=>"{"+[...OK.filter(k=>o[k]!==undefined&&o[k]!==false),...Object.keys(o).filter(k=>!OK.includes(k)&&o[k]!==undefined&&o[k]!==false)].map(k=>k+":"+JSON.stringify(o[k])).join(",")+"}";
+function checkIndex(t){
+ const a=region(t,"var PRODUCTS=["),b=region(t,"var OFFERS=[");
+ const P=(new Function("return ["+t.slice(a.a,a.b)+"\n]"))(),O=(new Function("return ["+t.slice(b.a,b.b)+"\n]"))();
+ if(!P.length)throw new Error("La lista de productos quedó vacía");
+ return {P,O}}
+function bumpSw(sw){const m=sw.match(/var V="fabiola-v(\d+)"/);if(!m)throw new Error("No encuentro la versión en sw.js");return sw.replace(m[0],'var V="fabiola-v'+(+m[1]+1)+'"')}
+
+/* ===== guardar ===== */
+async function commit(label,imgs,mutate){
+ /* mutate() cambia S.P / S.O; si algo falla antes de escribir, se deshace */
+ const snapP=S.P.map(e=>({...e,o:e.o?{...e.o}:null})),snapO=S.O.map(e=>({...e,o:e.o?{...e.o}:null}));
+ try{
+  mutate();
+  const nidx=buildIndex();checkIndex(nidx);
+  const nsw=bumpSw(S.sw);
+  await bkAdd({at:Date.now(),label,index:S.idx,sw:S.sw});
+  for(const [p,blob] of imgs)await FS.write(p,blob);
+  await FS.write("index.html",nidx);await FS.write("sw.js",nsw);
+  await FS.flush("Herramienta: "+label);
+  load(nidx,nsw);
+  return {files:[["index.html","actualizado"],["sw.js","versión "+nsw.match(/fabiola-v(\d+)/)[1]],...(imgs.length?[["img/ y img/hd/",imgs.length+" fotos"]]:[])]}
+ }catch(e){S.P=snapP;S.O=snapO;FS.pend.clear();throw e}}
+
+/* ===== fotos ===== */
+async function shaName(file){const buf=await file.arrayBuffer();
+ if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-1",buf);return [...new Uint8Array(h)].slice(0,5).map(b=>b.toString(16).padStart(2,"0")).join("")}
+ const u=new Uint8Array(buf);let a=0x811c9dc5,b=0x01000193^u.length;for(let i=0;i<u.length;i++){a=Math.imul(a^u[i],16777619)>>>0;b=Math.imul(b+u[i]+i,2654435761)>>>0}
+ return (a.toString(16).padStart(8,"0")+b.toString(16).padStart(8,"0")).slice(0,10)}
+function toBlob(c,q){return new Promise(ok=>c.toBlob(ok,"image/jpeg",q))}
+async function getBmp(file){
+ try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}
+ try{return await createImageBitmap(file)}catch(e){}
+ const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();return im}
+async function procImage(file,sq){
+ const bmp=await getBmp(file),bw=bmp.naturalWidth||bmp.width,bh=bmp.naturalHeight||bmp.height;
+ let bg="#fff";
+ if(sq){const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let i=0;i<24;i++)for(let j=0;j<24;j++){if(i>1&&i<22&&j>1&&j<22)continue;const k=(i*24+j)*4;r+=d[k];g+=d[k+1];b+=d[k+2];n++}bg=`rgb(${r/n|0},${g/n|0},${b/n|0})`}
+ const draw=(W,H)=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,W,H);x.imageSmoothingQuality="high";
+  const s=sq?Math.min(W/bw,H/bh):Math.max(W/bw,H/bh),dw=bw*s,dh=bh*s;x.drawImage(bmp,(W-dw)/2,(H-dh)/2,dw,dh);return c};
+ const sz=sq?[[560,560],[1000,1000]]:[[480,600],[1000,1250]];
+ return {thumb:await toBlob(draw(...sz[0]),.82),big:await toBlob(draw(...sz[1]),.85)}}
+
+/* ===== estado de pantallas ===== */
+const R={screen:"home",items:[],cur:0,step:1,edit:null,q:"",cat:"",err:"",done:null,del:false,openBk:null};
+function go(s,extra){Object.assign(R,{screen:s,err:""},extra||{});render();window.scrollTo(0,0)}
+const catName=id=>{const c=S.C.find(c=>c.id===id);return c?c.name:id};
+function subsOf(id){const c=S.C.find(c=>c.id===id);if(c&&c.subs&&c.subs.length)return c.subs;const seen={};prods().forEach(e=>{if(e.o.c===id&&e.o.s)seen[e.o.s]=1});
+ return Object.keys(seen).map(k=>({id:k,name:S.CN[k]||(k==="otros"?"Otros":k)})).sort((a,b)=>a.name.localeCompare(b.name,"es"))}
+function modeD(c,s){const cnt={};prods().forEach(e=>{if(e.o.c===c&&e.o.d){cnt[e.o.d]=(cnt[e.o.d]||0)+1}});const tot=prods().filter(e=>e.o.c===c).length,k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return k&&cnt[k]*2>=tot?k:"Consultá tamaño y tiempo de entrega."}
+function modeG(c){const L=prods().filter(e=>e.o.c===c);if(!L.length)return null;const g=L.filter(e=>e.o.g);if(g.length*2<L.length)return null;const cnt={};g.forEach(e=>cnt[e.o.g]=(cnt[e.o.g]||0)+1);return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]}
+function usesM(c){const L=prods().filter(e=>e.o.c===c);return L.length&&L.filter(e=>e.o.m).length*2>=L.length}
+const hasRet=n=>S.O.some(e=>e.o&&!e.del&&norm(e.o.ref||e.o.t)===norm(n));
+
+/* ===== vistas ===== */
+const hdr=(t,back)=>`<div class="top">${back?`<button class="bk" data-a="${back}" aria-label="Volver">${ic("back")}</button>`:'<div style="width:40px"></div>'}<h1>${t}</h1></div>`;
+function tg(k,on,l1="Mostrar",l0="Oculto"){return `<button type="button" class="tg ${on?"on":""}" data-a="tog" data-k="${k}">${on?l1:l0}<span class="knob"></span></button>`}
+function bigtg(k,on,t,h){return `<button type="button" class="row ${on?"on":""}" data-a="tog" data-k="${k}"><span><b>${t}</b><small>${h}</small></span><span class="knob"></span></button>`}
+function opts(list,sel,ph){return (ph!=null?`<option value="">${ph}</option>`:"")+list.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?"selected":""}>${esc(x.name)}</option>`).join("")}
+
+function vHome(){
+ return `<div class="top"><div style="width:40px"></div><h1>Herramienta de carga</h1></div><div class="pad">`+
+ (R.draft?`<div class="ban"><span style="color:var(--warnt)">${ic("clock",26)}</span><div style="flex:1"><b>Tenés una carga sin terminar</b><div class="note" style="padding:0">${R.draft.items.length} foto${R.draft.items.length>1?"s":""} · guardada ${new Date(R.draft.at).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="sm" data-a="draftgo">Continuar</button><button class="sm out" data-a="draftdel">Descartar</button></div></div></div>`:"")+
+ `<h2 style="font-size:20px;margin-top:2px">¿Qué querés hacer?</h2>
+ <button class="mc" data-a="add"><span class="ic">${ic("plus",24)}</span><span style="flex:1"><b>Agregar productos</b><small>Subí fotos y completá los datos.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="list"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Editar productos</b><small>Precio, foto, agotado u ocultar.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="bk"><span class="ic">${ic("undo",24)}</span><span style="flex:1"><b>Respaldos y deshacer</b><small>Volver a una versión anterior.</small></span>${ic("chev",20)}</button>
+ <div class="mc off"><span class="ic">${ic("grid",24)}</span><span style="flex:1"><b>Categorías y subcategorías</b><small>Próximamente</small></span></div>
+ <div class="mc off"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Ofertas</b><small>Próximamente</small></span></div>
+ <div class="mc off"><span class="ic">${ic("bell",24)}</span><span style="flex:1"><b>Aviso del sitio</b><small>Próximamente</small></span></div>
+ <div class="note" style="margin-top:4px">Sitio cargado: ${prods().length} productos · ${FS.mode==="zip"?"modo sin carpeta (te doy un zip al final)":FS.mode==="gh"?"conectado a GitHub ("+esc(FS.gh.owner)+"/"+esc(FS.gh.repo)+"): lo que guardes se publica solo":"escribe directo en tu carpeta"}.</div>
+ ${FS.mode==="gh"?`<div class="note">Si después cargás desde la compu, primero tocá “Fetch origin” y “Pull” en GitHub Desktop. <a class="lnk" data-a="ghout">Desconectar</a></div>`:""}</div>`}
+
+function vConnect(){
+ const has=!!window.showDirectoryPicker;
+ return `<div class="top"><div style="width:40px"></div><h1>Herramienta de carga</h1></div><div class="pad">
+ <div class="card"><b style="font-size:17px">Primero, conectá tu sitio</b><div class="note" style="padding:0;margin-top:6px">${has?"En la compu: elegí la carpeta del sitio (la de GitHub Desktop). En el teléfono: conectá con GitHub.":"Desde el teléfono se conecta con GitHub y todo se publica solo."}</div></div>
+ ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ ${R.ghSaved?`<button class="btn" data-a="ghreuse">${ic("check",20)}Seguir con GitHub (${esc(R.ghSaved.owner)}/${esc(R.ghSaved.repo)})</button>`:""}
+ ${has&&R.last?`<button class="btn ${R.ghSaved?"out":""}" data-a="reuse">${ic("folder",20)}Seguir con la carpeta “${esc(R.last.name)}”</button>`:""}
+ ${has?`<button class="btn out" data-a="pick">${ic("folder",20)}Elegir carpeta del sitio</button>`:""}
+ ${R.ghSaved?"":`<button class="btn ${has?"out":""}" data-a="ghsetup">${ic("up",20)}Conectar con GitHub${has?"":" (teléfono)"}</button>`}
+ <div class="note">¿Ninguna anda? <a class="lnk" data-a="zipmode">Elegir los archivos index.html y sw.js</a> y al final te doy un zip para copiar.</div></div>`}
+function vGhSetup(){
+ const g=R.gh||(R.gh={token:"",owner:"",repo:"FabiolaCotillon.github.io"});
+ return hdr("Conectar con GitHub","home")+`<div class="pad">
+ <div class="card"><b>Se hace una sola vez</b><div class="note" style="padding:0;margin-top:6px">Con esto la herramienta publica directo en tu sitio, sin GitHub Desktop. Necesitás un “token”: una llave que solo sirve para este repositorio.</div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px">
+ <div class="step"><i>1</i><div><b>Abrí la página de tokens</b><small><a class="lnk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (entrá con tu cuenta)</small></div></div>
+ <div class="step"><i>2</i><div><b>Nombre y duración</b><small>Nombre: “Herramienta Fabiola”. En duración elegí la más larga que te deje.</small></div></div>
+ <div class="step"><i>3</i><div><b>Repository access</b><small>Elegí “Only select repositories” y marcá solo FabiolaCotillon.github.io.</small></div></div>
+ <div class="step"><i>4</i><div><b>Permisos</b><small>En “Repository permissions” buscá <b>Contents</b> y ponelo en “Read and write”.</small></div></div>
+ <div class="step"><i>5</i><div><b>Generar y copiar</b><small>Tocá “Generate token”, copiá el código (empieza con github_pat_) y pegalo abajo.</small></div></div></div>
+ ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Token</span><input type="password" autocomplete="off" autocapitalize="off" data-g="token" value="${esc(g.token)}" placeholder="github_pat_..."></label>
+ <label class="f"><span>Tu usuario de GitHub (si lo dejás vacío, lo busco solo)</span><input type="text" autocapitalize="off" autocorrect="off" data-g="owner" value="${esc(g.owner)}" placeholder="Ej: FabiolaCotillon"></label>
+ <label class="f"><span>Repositorio</span><input type="text" autocapitalize="off" autocorrect="off" data-g="repo" value="${esc(g.repo)}"></label>
+ <div class="note">El token queda guardado solo en este navegador. Lo podés borrar con “Desconectar” o desde GitHub.</div>
+ <div class="sp"></div><button class="btn" data-a="ghgo" ${g.token?"":"disabled"}>Conectar</button></div>`}
+
+function vDots(n){return `<div class="dots">${[1,2,3,4].map(i=>`<i class="${i===n?"on":""}"></i>`).join("")}</div>`}
+function vAdd1(){
+ return hdr("Cargar productos","home")+`<div class="pad">${vDots(1)}<h2 style="text-align:center;font-size:22px">Elegí las fotos nuevas</h2>
+ <div class="drop" data-a="pickimg">${ic("up",44)}<b>Tocá para elegir fotos</b><small>De tu galería o tus archivos. Podés elegir varias.</small></div>
+ ${R.items.length?`<b style="color:var(--mut);font-size:14px">${R.items.length} foto${R.items.length>1?"s":""} elegida${R.items.length>1?"s":""}</b><div class="grid3">${R.items.map((it,i)=>`<div class="th" style="background-image:url(${it.url})"><button data-a="rmimg" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}</div>`:""}
+ <div class="sp"></div><button class="btn" data-a="to2" ${R.items.length?"":"disabled"}>Seguir</button></div>`}
+
+function vAdd2(){
+ const it=R.items[R.cur],n=R.items.length,subs=subsOf(it.c);
+ return hdr("Foto "+(R.cur+1)+" de "+n,"back1")+`<div class="pad">${vDots(2)}
+ <div class="pv"><div class="im ${it.sq?"sq":""}" style="background-image:url(${it.url})"></div><div style="flex:1;min-width:0"><div class="lbl" style="letter-spacing:.04em;font-size:12px">VISTA PREVIA</div><b>${esc(it.n||"Nombre del producto")}</b><div class="note" style="padding:0;margin-top:3px">${[it.c?catName(it.c):"",it.zOn&&it.z?it.z:"",it.pOn&&it.p?money(it.p):""].filter(Boolean).join(" · ")||"Completá los datos"}</div></div></div>
+ ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Nombre</span><input type="text" data-k="n" value="${esc(it.n)}" placeholder="Ej: Piñata de Bluey"></label>
+ <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,it.c,"Elegir…")}</select></label>
+ <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,it.s,"Ninguna")}</select></label></div>
+ <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",it.zOn)}</div><input type="text" data-k="z" value="${esc(it.z)}" placeholder="Ej: 50 cm" ${it.zOn?"":"disabled"}></div>
+ <div><div class="sw"><span>Precio</span>${tg("pOn",it.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(it.p)}" placeholder="Ej: 12000" ${it.pOn?"":"disabled"}></div></div>
+ <div class="note" style="margin-top:-4px">Lo que dejes oculto no se ve en la tarjeta. Sin precio, el cliente consulta por WhatsApp.</div>
+ <div><div class="lbl">Encuadre de la foto</div><div class="seg"><button class="${it.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${it.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>
+ ${bigtg("ret",it.ret,"Lista para retirar",'Aparece en "Listas para retirar"')}
+ ${bigtg("nov",it.nov,"Mostrar en Novedades","Los primeros 5 días")}
+ <div class="sp"></div><div style="display:flex;gap:10px">${R.cur>0?`<button class="btn out" data-a="prev" style="flex:1">Anterior</button>`:""}<button class="btn" data-a="next" style="flex:2">${R.cur<n-1?"Siguiente foto":"Revisar"}</button></div></div>`}
+
+function review(){
+ const out=[],seen={};prods().forEach(e=>seen[norm(e.o.n)]=1);
+ R.items.forEach((it,i)=>{
+  const nm=it.n.trim();
+  if(!nm)out.push({k:"must",i,t:"La foto "+(i+1)+" no tiene nombre",s:"Sin nombre no se puede cargar.",b:"Completar"});
+  else if(!it.c)out.push({k:"must",i,t:nm+" no tiene categoría",s:"Sin categoría no aparece en el catálogo.",b:"Elegir categoría"});
+  else if(it.pOn&&!(parseInt(String(it.p).replace(/\D/g,""),10)>0))out.push({k:"must",i,t:nm+": falta el precio",s:"Pusiste “Mostrar” en precio pero está vacío.",b:"Completar"});
+  if(nm&&seen[norm(nm)])out.push({k:"tip",i,t:nm+" ya existe",s:"Hay otro producto con el mismo nombre.",b:"Cambiar nombre"});
+  if(nm)seen[norm(nm)]=1;
+  if(it.file.size>3e6)out.push({k:"tip",i,t:(nm||"Foto "+(i+1))+": foto de "+(it.file.size/1e6).toFixed(1).replace(".",",")+" MB",s:"Es muy pesada para el celular.",b:"",ok:"Se achica sola"})});
+ return out}
+function vAdd3(){
+ const rv=review(),must=rv.filter(w=>w.k==="must").length;
+ const okItems=R.items.filter((it,i)=>!rv.some(w=>w.i===i&&w.k!=="tip"||w.i===i&&w.t.includes("ya existe")));
+ return hdr("Revisá antes de generar","back2")+`<div class="pad">${vDots(3)}
+ ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ ${rv.length?`<div class="ban"><span style="color:var(--warnt)">${ic("alert",26)}</span><div><b>Hay ${rv.length} cosa${rv.length>1?"s":""} para revisar</b><div class="note" style="padding:0">${must?"Hay que arreglar lo rojo antes de seguir.":"Los avisos amarillos no frenan: podés generar igual."}</div></div></div>`:`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>Todo en orden</b></div>`}
+ ${rv.map(w=>`<div class="warn ${w.k}"><span class="wi">${ic("alert",20)}</span><div><b>${esc(w.t)}</b><small>${esc(w.s)}</small>${w.b?`<div style="margin-top:9px"><button class="sm" data-a="fix" data-i="${w.i}">${w.b}</button></div>`:`<div style="margin-top:7px"><span class="pill">${w.ok}</span></div>`}</div></div>`).join("")}
+ <div class="card"><b>Se van a agregar ${R.items.length} producto${R.items.length>1?"s":""}</b>${R.items.map(it=>`<div class="fl"><b>${esc(it.n||"(sin nombre)")}</b><span>${esc(it.c?catName(it.c):"")}</span></div>`).join("")}</div>
+ <div class="note">Se achican las fotos a los dos tamaños del sitio y se agregan al catálogo. Antes se guarda un respaldo.</div>
+ <div class="sp"></div><button class="btn" data-a="gen" ${must?"disabled":""}>${must?"Generar archivos (falta arreglar "+must+")":"Generar archivos"}</button><button class="btn out" data-a="back2">Volver</button></div>`}
+
+function vDone(){
+ const d=R.done;
+ return `<div style="height:36px"></div><div class="pad"><div class="big">${ic("check",38)}</div><h2 style="text-align:center;font-size:24px;line-height:1.2">${esc(d.title)}</h2>
+ <div class="card"><div class="lbl" style="letter-spacing:.04em;font-size:12px">${FS.mode==="zip"?"ARCHIVOS GENERADOS":FS.mode==="gh"?"SUBIDO A GITHUB":"ARCHIVOS GUARDADOS EN TU CARPETA"}</div>${d.files.map(f=>`<div class="fl">${ic("folder",20)}<b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>
+ <h2 style="font-size:16px">${FS.mode==="gh"?"Y ahora":"Para publicar"}</h2>
+ ${FS.mode==="gh"?`<div class="step"><i>1</i><div><b>Esperá 1 o 2 minutos</b><small>GitHub publica el cambio solo. No hace falta Commit ni Push.</small></div></div><div class="step"><i>2</i><div><b>Recargá el sitio</b><small>Si sigue la versión vieja, cerrá y abrí el navegador.</small></div></div>`:""}
+ ${FS.mode==="gh"?"":FS.mode==="zip"?`<div class="step"><i>1</i><div><b>Copiá los archivos a tu carpeta</b><small>Descomprimí el zip y reemplazá los que ya están.</small></div></div>`:""}
+ ${FS.mode==="gh"?"":`<div class="step"><i>${FS.mode==="zip"?2:1}</i><div><b>Commit y Push en GitHub Desktop</b><small>Igual que siempre.</small></div></div>
+ <div class="step"><i>${FS.mode==="zip"?3:2}</i><div><b>Recargá el sitio</b><small>Si sigue la versión vieja, cerrá y abrí el navegador.</small></div></div>`}
+ <div class="sp"></div>${FS.mode==="zip"?`<button class="btn" data-a="dlzip">Descargar todo (.zip)</button>`:""}<button class="btn ${FS.mode==="zip"?"out":""}" data-a="home">Volver al inicio</button></div>`}
+
+function stOf(o){return o.hide?["Oculto","off"]:o.so?["Agotado","out"]:["Visible",""]}
+function vList(){
+ const q=norm(R.q),cats=[...new Set(prods().map(e=>e.o.c))];
+ const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!q||norm(e.o.n).includes(q))).slice(0,80);
+ return hdr("Editar productos","home")+`<div class="pad"><input type="search" id="q" placeholder="Buscar producto" value="${esc(R.q)}">
+ <div class="chips"><button class="chip ${R.cat?"":"on"}" data-a="cat" data-v="">Todos</button>${cats.map(c=>`<button class="chip ${R.cat===c?"on":""}" data-a="cat" data-v="${esc(c)}">${esc(catName(c))}</button>`).join("")}</div>
+ <div id="plist">${L.map(e=>rowP(e)).join("")||'<div class="note">No encontré productos.</div>'}</div>
+ <div class="note">Tocá un producto para cambiarlo. "Agotado" lo deja visible pero avisa que no hay; "Oculto" lo saca del sitio sin borrarlo.${L.length===80?" Mostrando los primeros 80: usá el buscador.":""}</div></div>`}
+function rowP(e){const o=e.o,[t,k]=stOf(o);const idx=S.P.indexOf(e);
+ return `<button class="row" data-a="edit" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span></span></span>${ic("edit",20)}</button>`}
+
+function vEdit(){
+ const w=R.edit,subs=subsOf(w.c);
+ const im=w.newUrl;
+ return hdr("Editar producto","list")+`<div class="pad">
+ <div class="pv"><div class="im ${w.sq?"sq":""}" ${im?`style="background-image:url('${esc(im)}')"`:`data-img="${esc(S.P[w.i].o.img||"")}"`}></div><div style="flex:1;min-width:0"><b>${esc(w.n)}</b><div style="margin-top:8px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="chimg">Cambiar foto</button></div></div></div>
+ ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Nombre</span><input type="text" data-k="n" value="${esc(w.n)}"></label>
+ <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,w.c)}</select></label>
+ <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,w.s,"Ninguna")}</select></label></div>
+ <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",w.zOn)}</div><input type="text" data-k="z" value="${esc(w.z)}" placeholder="Ej: 50 cm" ${w.zOn?"":"disabled"}></div>
+ <div><div class="sw"><span>Precio</span>${tg("pOn",w.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(w.p)}" placeholder="Ej: 12000" ${w.pOn?"":"disabled"}></div></div>
+ <div><div class="lbl">Estado en el sitio</div><div class="seg">${[["vis","Visible"],["so","Agotado"],["hide","Oculto"]].map(a=>`<button class="${w.st===a[0]?"on":""}" data-a="st" data-v="${a[0]}">${a[1]}</button>`).join("")}</div></div>
+ ${w.newFile?`<div><div class="lbl">Encuadre de la foto nueva</div><div class="seg"><button class="${w.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${w.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>`:""}
+ ${bigtg("ret",w.ret,"Lista para retirar",'Aparece en "Listas para retirar"')}
+ ${bigtg("nov",w.nov,"Mostrar en Novedades","Los primeros 5 días desde hoy")}
+ <div class="sp"></div><button class="btn" data-a="save">Guardar cambios</button>
+ ${R.del?`<div class="card" style="text-align:center"><b>¿Borrar “${esc(S.P[w.i].o.n)}”?</b><div class="note">Se saca del sitio. Podés volver atrás desde Respaldos.</div><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="delno" style="flex:1">No</button><button class="btn bad" data-a="delyes" style="flex:1">Sí, borrar</button></div></div>`:`<button class="btn bad" data-a="del">${ic("trash",20)}Borrar producto</button>`}</div>`}
+
+async function vBk(){
+ const L=await bkAll();
+ return hdr("Respaldos","home")+`<div class="pad"><div class="card" style="background:var(--soft);display:flex;gap:12px"><span style="color:var(--pri)">${ic("undo",26)}</span><div style="font-size:13.5px;line-height:1.4"><b>Se guarda una copia sola</b> antes de cada cambio. Si algo sale mal, volvés a como estaba.</div></div>
+ <div class="lbl" style="letter-spacing:.04em">ÚLTIMOS CAMBIOS</div>
+ ${L.length?L.map((b,i)=>`<div class="card"><div class="pr"><span style="color:var(--pri)">${ic("clock",24)}</span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(b.label)}</b><div class="note" style="padding:0;margin-top:2px">${new Date(b.at).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div><button class="sm" data-a="bkask" data-i="${b.id}">${i===0?"Deshacer":"Volver a esta"}</button></div>
+ ${R.openBk===b.id?`<div style="margin-top:10px"><div class="note" style="padding:0 0 8px">El sitio vuelve a como estaba antes de “${esc(b.label)}”. ¿Seguimos?</div><div style="display:flex;gap:10px"><button class="btn out" data-a="bkno" style="flex:1;padding:11px">No</button><button class="btn" data-a="bkyes" data-i="${b.id}" style="flex:1;padding:11px">Sí, volver</button></div></div>`:""}</div>`).join(""):'<div class="note">Todavía no hay respaldos. Se crean cuando hagas el primer cambio.</div>'}
+ <div class="note">Se guardan los últimos 10. Quedan en este navegador de esta compu.</div></div>`}
+
+async function render(){
+ let h="";
+ try{
+  if(!S.P.length)h=R.screen==="ghsetup"?vGhSetup():vConnect();
+  else switch(R.screen){
+   case"home":h=vHome();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
+   case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;default:h=vHome()}
+ }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
+ app.innerHTML=h;hydrate()}
+async function hydrate(){for(const el of [...document.querySelectorAll("[data-img]")]){const u=FS.imgUrl(el.dataset.img)||await FS.blobUrl(el.dataset.img);if(u)el.style.backgroundImage="url('"+u+"')"}}
+
+/* ===== borrador ===== */
+let dTimer;
+function saveDraft(){clearTimeout(dTimer);dTimer=setTimeout(async()=>{if(!R.items.length){await kvDel("draft");return}
+ await kvSet("draft",{at:Date.now(),cur:R.cur,items:R.items.map(i=>({blob:i.file,name:i.file.name,n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov}))})},600)}
+const newItem=(file,prev)=>({file,url:URL.createObjectURL(file),n:"",c:prev?prev.c:"",s:"",z:"",zOn:true,p:"",pOn:false,sq:false,ret:false,nov:true});
+
+/* ===== conectar ===== */
+async function connectDir(h){
+ try{
+  FS.mode="dir";FS.dir=h;
+  const idx=await FS.read("index.html"),sw=await FS.read("sw.js");
+  load(idx,sw);await kvSet("dir",h);R.last=null;R.draft=await kvGet("draft");go("home")
+ }catch(e){S.P=[];FS.mode=null;go("home",{err:"Esa carpeta no parece ser la del sitio (no encuentro index.html y sw.js). "+(e.message||"")})}}
+async function connectGh(cfg,save){
+ FS.mode="gh";FS.gh=cfg;FS.pend=new Map();
+ try{
+  if(!cfg.owner){const u=await ghApi("https://api.github.com/user");cfg.owner=u.login}
+  const repo=await ghApi("");
+  if(repo.permissions&&repo.permissions.push===false)throw new Error("El token no tiene permiso para escribir. Revisá que Contents esté en “Read and write”.");
+  cfg.branch=cfg.branch||repo.default_branch||"main";
+  const ref=await ghApi("/git/ref/heads/"+cfg.branch);FS.base=ref.object.sha;
+  const idx=await FS.read("index.html"),sw=await FS.read("sw.js");
+  load(idx,sw);
+  if(save){await kvSet("gh",cfg);R.ghSaved=cfg}
+  R.draft=await kvGet("draft");go("home")
+ }catch(e){S.P=[];FS.mode=null;FS.gh=null;go("ghsetup",{err:e.message})}}
+async function init(){
+ try{R.last=await kvGet("dir");R.ghSaved=await kvGet("gh")}catch(e){}
+ render()}
+
+/* ===== eventos ===== */
+document.addEventListener("click",async ev=>{
+ const el=ev.target.closest("[data-a]");if(!el)return;
+ const a=el.dataset.a;
+ try{
+ switch(a){
+  case"home":R.draft=await kvGet("draft");go("home");break;
+  case"pick":{let h;try{h=await window.showDirectoryPicker({mode:"readwrite"})}catch(e){return}await connectDir(h);break}
+  case"reuse":{const h=R.last;try{let p=await h.queryPermission({mode:"readwrite"});if(p!=="granted")p=await h.requestPermission({mode:"readwrite"});if(p!=="granted")throw 0}catch(e){R.last=null;go("home",{err:"No me dieron permiso. Elegí la carpeta de nuevo."});return}await connectDir(h);break}
+  case"zipmode":$("#fsite").click();break;
+  case"ghsetup":go("ghsetup");break;
+  case"ghgo":{const g=R.gh;busy("Conectando con GitHub…");try{await connectGh({token:g.token.trim(),owner:g.owner.trim(),repo:g.repo.trim()||"FabiolaCotillon.github.io"},true)}finally{busy()}break}
+  case"ghreuse":{busy("Conectando con GitHub…");try{await connectGh({...R.ghSaved},false)}finally{busy()}break}
+  case"ghout":await kvDel("gh");R.ghSaved=null;R.gh=null;S.P=[];FS.mode=null;FS.gh=null;go("home");break;
+  case"add":R.items=[];R.cur=0;go("add1");break;
+  case"draftgo":{const d=R.draft;R.items=d.items.map(i=>({...newItem(i.blob),n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov}));R.cur=Math.min(d.cur||0,R.items.length-1);go("add2");break}
+  case"draftdel":await kvDel("draft");R.draft=null;render();break;
+  case"pickimg":$("#fimg").click();break;
+  case"rmimg":R.items.splice(+el.dataset.i,1);saveDraft();render();break;
+  case"to2":R.cur=0;go("add2");break;
+  case"back1":go("add1");break;
+  case"back2":go("add2",{cur:R.items.length-1});break;
+  case"prev":R.cur--;go("add2");break;
+  case"next":{const it=R.items[R.cur];if(!it.n.trim()){R.err="Falta el nombre.";render();return}
+   if(R.cur<R.items.length-1){R.cur++;if(!R.items[R.cur].c)R.items[R.cur].c=it.c;go("add2")}else go("add3");break}
+  case"fix":R.cur=+el.dataset.i;go("add2");break;
+  case"sq":{const v=el.dataset.v==="1";if(R.screen==="edit")R.edit.sq=v;else R.items[R.cur].sq=v;saveDraft();render();break}
+  case"tog":{const k=el.dataset.k,o=R.screen==="edit"?R.edit:R.items[R.cur];o[k]=!o[k];saveDraft();render();break}
+  case"gen":await doAdd();break;
+  case"dlzip":{const b=await makeZip(FS.out);const u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="fabiola-actualizado.zip";l.click();break}
+  case"list":R.q="";R.cat="";go("list");break;
+  case"cat":R.cat=el.dataset.v;render();break;
+  case"edit":openEdit(+el.dataset.i);break;
+  case"st":R.edit.st=el.dataset.v;render();break;
+  case"chimg":$("#fone").click();break;
+  case"save":await doSave();break;
+  case"del":R.del=true;render();break;case"delno":R.del=false;render();break;
+  case"delyes":await doDel();break;
+  case"bk":R.openBk=null;go("bk");break;
+  case"bkask":R.openBk=+el.dataset.i;render();break;case"bkno":R.openBk=null;render();break;
+  case"bkyes":await doRestore(+el.dataset.i);break;
+ }}catch(e){busy();R.err=e.message||String(e);render()}});
+document.addEventListener("input",ev=>{
+ const el=ev.target;if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,80);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
+ if(el.dataset.g){R.gh[el.dataset.g]=el.value;const b=document.querySelector("[data-a=ghgo]");if(b)b.disabled=!R.gh.token.trim();return}
+ const k=el.dataset.k;if(!k)return;
+ const o=R.screen==="edit"?R.edit:R.items[R.cur];
+ if(k==="p")o.p=el.value.replace(/\D/g,"");else o[k]=el.value;
+ if(R.screen==="add2"){saveDraft();const pv=$(".pv b");if(pv&&k==="n")pv.textContent=o.n||"Nombre del producto"}});
+document.addEventListener("change",ev=>{
+ const el=ev.target;if(el.tagName!=="SELECT"||!el.dataset.k)return;
+ const o=R.screen==="edit"?R.edit:R.items[R.cur];o[el.dataset.k]=el.value;if(el.dataset.k==="c")o.s="";saveDraft();render()});
+$("#fimg").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";let prev=R.items[R.items.length-1];fs.forEach(f=>{const it=newItem(f,prev);R.items.push(it);prev=it});saveDraft();render()});
+$("#fone").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(R.edit.newUrl)URL.revokeObjectURL(R.edit.newUrl);R.edit.newFile=f;R.edit.newUrl=URL.createObjectURL(f);render()});
+$("#fsite").addEventListener("change",async e=>{
+ const fs=[...e.target.files];e.target.value="";const src={};
+ for(const f of fs)src[f.name]=await f.text();
+ if(!src["index.html"]||!src["sw.js"]){go("home",{err:"Elegí los dos archivos juntos: index.html y sw.js."});return}
+ try{FS.mode="zip";FS.src=src;FS.out=new Map();load(src["index.html"],src["sw.js"]);R.draft=await kvGet("draft");go("home")}catch(x){S.P=[];go("home",{err:x.message})}});
+
+/* ===== acciones que escriben ===== */
+async function doAdd(){
+ const rv=review();if(rv.some(w=>w.k==="must")){render();return}
+ busy("Achicando fotos y guardando…");
+ const imgs=[],newEntries=[];
+ for(const it of R.items){
+  const h=await shaName(it.file),{thumb,big}=await procImage(it.file,it.sq);
+  imgs.push(["img/"+h+".jpg",thumb],["img/hd/"+h+".jpg",big]);
+  const o={c:it.c};if(it.s)o.s=it.s;const g=modeG(it.c);if(g)o.g=g;o.n=it.n.trim();if(it.sq)o.sq=1;if(usesM(it.c))o.m=lowFirst(o.n);
+  o.d=modeD(it.c);o.p=it.pOn?parseInt(it.p,10):null;if(it.zOn&&it.z.trim())o.z=it.z.trim();if(it.nov)o.ad=today();o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";
+  newEntries.push({it,o})}
+ const res=await commit("Agregaste "+R.items.length+" producto"+(R.items.length>1?"s":""),imgs,()=>{
+  for(const {it,o} of newEntries){
+   let at=-1;
+   S.P.forEach((e,i)=>{if(e.o&&!e.del&&e.o.c===o.c&&(o.s?e.o.s===o.s:true))at=i});
+   if(at<0)S.P.forEach((e,i)=>{if(e.o&&!e.del&&e.o.c===o.c)at=i});
+   if(at<0)for(let i=S.P.length-1;i>=0;i--)if(S.P[i].o){at=i;break}
+   S.P.splice(at+1,0,{raw:"",o,dirty:true,del:false});
+   if(it.ret)setRet(o,true)}});
+ busy();R.items.forEach(i=>URL.revokeObjectURL(i.url));R.items=[];await kvDel("draft");R.draft=null;
+ go("done",{done:{title:"¡Listo! "+newEntries.length+" producto"+(newEntries.length>1?"s":"")+" agregado"+(newEntries.length>1?"s":""),files:res.files}})}
+
+function setRet(o,on,oldName){
+ const nm=norm(oldName||o.n);
+ const at=S.O.findIndex(e=>e.o&&!e.del&&norm(e.o.ref||e.o.t)===nm);
+ if(!on){if(at>=0)S.O[at].del=true;return}
+ const prev=at>=0?S.O[at].o:{};
+ const ob={...prev,t:o.n,ref:o.n};
+ if(!prev.msg||norm(prev.t||prev.ref||"")!==norm(o.n))ob.msg="¡Hola Fabiola! Quiero retirar "+(o.g||"la")+" "+lowFirst(o.n)+". ¿Está disponible?";
+ if(prev.d===undefined&&o.z)ob.d=o.z;
+ if(o.sq)ob.sq=1;
+ if(at>=0){S.O[at].o=ob;S.O[at].dirty=true;return}
+ let last=-1;S.O.forEach((e,i)=>{if(e.o)last=i});
+ S.O.splice(last+1,0,{raw:"",o:ob,dirty:true,del:false})}
+
+function openEdit(i){
+ const o=S.P[i].o;
+ R.edit={i,n:o.n,c:o.c,s:o.s||"",z:o.z||"",zOn:true,p:typeof o.p==="number"?String(o.p):"",pOn:typeof o.p==="number",st:o.hide?"hide":o.so?"so":"vis",ret:hasRet(o.n),nov:!!o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5,sq:!!o.sq,newFile:null,newUrl:null};
+ R.del=false;go("edit")}
+async function doSave(){
+ const w=R.edit,e=S.P[w.i],old=e.o,nm=w.n.trim();
+ if(!nm){R.err="Falta el nombre.";render();return}
+ if(!w.c){R.err="Falta la categoría.";render();return}
+ if(w.pOn&&!(parseInt(w.p,10)>0)){R.err="Pusiste “Mostrar” en precio pero está vacío.";render();return}
+ if(norm(nm)!==norm(old.n)&&prods().some(x=>x!==e&&norm(x.o.n)===norm(nm))){R.err="Ya hay otro producto con ese nombre.";render();return}
+ busy("Guardando…");
+ const imgs=[];let h;
+ if(w.newFile){h=await shaName(w.newFile);const r=await procImage(w.newFile,w.sq);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}
+ const res=await commit("Cambiaste “"+old.n+"”",imgs,()=>{
+  const o={...e.o},was=hasRet(old.n);
+  o.n=nm;o.c=w.c;if(w.s)o.s=w.s;else delete o.s;
+  if(w.zOn&&w.z.trim())o.z=w.z.trim();else delete o.z;
+  o.p=w.pOn?parseInt(w.p,10):null;
+  delete o.so;delete o.hide;if(w.st==="so")o.so=1;if(w.st==="hide")o.hide=1;
+  if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(w.sq)o.sq=1;else delete o.sq}
+  if(w.nov&&!(o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5))o.ad=today();
+  if(!w.nov&&o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5)delete o.ad;
+  if(w.ret!==was||norm(old.n)!==norm(nm))setRet(o,w.ret,old.n);
+  e.o=o;e.dirty=true});
+ busy();go("done",{done:{title:"Cambios guardados",files:res.files}})}
+async function doDel(){
+ const e=S.P[R.edit.i],nm=e.o.n;busy("Borrando…");
+ const res=await commit("Borraste “"+nm+"”",[],()=>{setRet(e.o,false);e.del=true});
+ busy();go("done",{done:{title:"Producto borrado",files:res.files}})}
+async function doRestore(id){
+ const L=await bkAll(),b=L.find(x=>x.id===id);if(!b)return;busy("Volviendo atrás…");
+ const nsw=bumpSw(S.sw);
+ await bkAdd({at:Date.now(),label:"Antes de volver atrás",index:S.idx,sw:S.sw});
+ try{await FS.write("index.html",b.index);await FS.write("sw.js",nsw);await FS.flush("Herramienta: volver a una versión anterior")}catch(e){FS.pend.clear();busy();throw e}
+ load(b.index,nsw);
+ busy();R.openBk=null;go("done",{done:{title:"Listo, volvió a la versión anterior",files:[["index.html","restaurado"],["sw.js","versión "+nsw.match(/fabiola-v(\d+)/)[1]]]}})}
+
+init();
+</script>
+</body>
+</html>

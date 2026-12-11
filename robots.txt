@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /herramienta/
 
 Sitemap: https://fabiolacotillon.com.ar/sitemap.xml
