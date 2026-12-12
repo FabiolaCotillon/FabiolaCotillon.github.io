@@ -4730,7 +4730,7 @@ oList.addEventListener("click",function(e){
   var SEMI={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2};
   function hz(n){return 440*Math.pow(2,(SEMI[n.charAt(0)]+12*(parseInt(n.charAt(1),10)-4))/12);}
   function ping(f,t,d,v){
-    [[1,1],[2,.28],[3,.1],[4.1,.05]].forEach(function(h){
+    [[1,1],[2,.28]].forEach(function(h){
       var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f*h[0];
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*h[1],t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);
       o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);
@@ -4738,27 +4738,38 @@ oList.addEventListener("click",function(e){
   }
   /* una sola canción, tranquila y alegre: Oda a la alegría (Beethoven, dominio público), tipo cajita de música */
   var BT=.62,ODA="E5:1 E5:1 F5:1 G5:1 G5:1 F5:1 E5:1 D5:1 C5:1 C5:1 D5:1 E5:1 E5:1.5 D5:.5 D5:2 E5:1 E5:1 F5:1 G5:1 G5:1 F5:1 E5:1 D5:1 C5:1 C5:1 D5:1 E5:1 D5:1.5 C5:.5 C5:2 D5:1 D5:1 E5:1 C5:1 D5:1 E5:.5 F5:.5 E5:1 C5:1 D5:1 E5:.5 F5:.5 E5:1 D5:1 C5:1 D5:1 G4:2 E5:1 E5:1 F5:1 G5:1 G5:1 F5:1 E5:1 D5:1 C5:1 C5:1 D5:1 E5:1 D5:1.5 C5:.5 C5:2",
-  ROOTS=[130.8,98,130.8,98,130.8,98,130.8,130.8,98,130.8,98,130.8,130.8,98,130.8,130.8],FIFTH={130.8:196,98:146.8},nextT=0,timer=null;
-  function song(t0){
-    var t=t0;ODA.split(" ").forEach(function(tk){var a=tk.split(":"),b=parseFloat(a[1]);ping(hz(a[0]),t,Math.min(2.2,b*BT*2.2),.2);t+=b*BT;});
-    var bars=Math.round((t-t0)/(BT*4));
-    for(var q=0;q<bars;q++){var r=ROOTS[q%ROOTS.length],tb=t0+q*BT*4;
-      ping(r,tb,BT*2.4,.12);ping(r,tb+BT*2,BT*2,.09);
-      ping(FIFTH[r]*2,tb+BT,BT*1.2,.045);ping(FIFTH[r]*2,tb+BT*3,BT*1.2,.045);}
-    return t;
+  ROOTS=[130.8,98,130.8,98,130.8,98,130.8,130.8,98,130.8,98,130.8,130.8,98,130.8,130.8],FIFTH={130.8:196,98:146.8},timer=null;
+  var EV=null,EVL=0,eIdx=0,eBase=0;
+  function buildSong(){
+    var ev=[],t=0;
+    ODA.split(" ").forEach(function(tk){var a=tk.split(":"),b=parseFloat(a[1]);ev.push({f:hz(a[0]),t:t,d:Math.min(2.2,b*BT*2.2),v:.2});t+=b*BT;});
+    var bars=Math.round(t/(BT*4));
+    for(var q=0;q<bars;q++){var r=ROOTS[q%ROOTS.length],tb=q*BT*4;
+      ev.push({f:r,t:tb,d:BT*2.4,v:.12},{f:r,t:tb+BT*2,d:BT*2,v:.09},{f:FIFTH[r]*2,t:tb+BT,d:BT*1.2,v:.045},{f:FIFTH[r]*2,t:tb+BT*3,d:BT*1.2,v:.045});}
+    ev.sort(function(x,y){return x.t-y.t;});EV=ev;EVL=t+BT*3;
   }
+  /* se programan solo ~2 segundos por delante (antes se programaba la canción entera de golpe y los celulares lentos se cortaban) */
   function tick(){
     if(!on||!ctx||ctx.state!=="running")return;
-    if(nextT<ctx.currentTime+1.5){if(nextT<ctx.currentTime)nextT=ctx.currentTime+.1;nextT=song(nextT)+BT*3;}
+    if(!EV)buildSong();
+    var now=ctx.currentTime,n=0;
+    if(!eBase||eBase<now-EVL){eBase=now+.1;eIdx=0;}
+    while(n<40){
+      if(eIdx>=EV.length){eBase+=EVL;eIdx=0;continue;}
+      var e=EV[eIdx],at=eBase+e.t;
+      if(at>now+2)break;
+      if(at>=now-.05)ping(e.f,Math.max(at,now),e.d,e.v);
+      eIdx++;n++;
+    }
   }
   function jingle(big){
-    if(!ctx)return;var t=ctx.currentTime,n=big?14:5;
-    for(var i=0;i<n;i++){ping(2300+Math.random()*2400,t+i*(big?.045:.035)+Math.random()*.02,.28,.07);}
+    if(!ctx)return;var t=ctx.currentTime,n=big?7:3;
+    for(var i=0;i<n;i++){ping(2300+Math.random()*2400,t+i*(big?.07:.06)+Math.random()*.02,.25,.07);}
   }
   function start(){
     if(on)return;
-    ctx=new AC();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);
-    on=true;nextT=0;btn.setAttribute("aria-pressed","true");ui(true);
+    try{ctx=new AC({latencyHint:"playback"});}catch(e){ctx=new AC();}master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);
+    on=true;eBase=0;eIdx=0;btn.setAttribute("aria-pressed","true");ui(true);
     var go=function(){tick();};
     if(ctx.state==="suspended"){try{ctx.resume().then(go,function(){});}catch(e){}}
     clearInterval(timer);timer=setInterval(tick,300);go();
