@@ -4828,6 +4828,8 @@ s.addEventListener("click",end);})();
   function toNav(){var u=sg();if(u&&window.innerWidth>=1024&&u.parentNode!==f){f.appendChild(u);u.classList.add("sg-top");}}
   function toHero(){var u=sg(),sb=document.querySelector(".hero .sbox");if(u&&sb&&u.parentNode!==sb){sb.appendChild(u);u.classList.remove("sg-top");}}
   q.addEventListener("input",toNav);q.addEventListener("focus",toNav);
+  /* al borrar todo el texto de la barra de arriba se vuelve al inicio, donde está el unicornio */
+  q.addEventListener("input",function(){if(q.value.trim()===""){setTimeout(function(){try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}},80);}});
   q.addEventListener("blur",function(){setTimeout(function(){var u=sg();if(u&&u.parentNode===f){u.hidden=true;u.innerHTML="";}},200);});
   q.addEventListener("keydown",function(e){if(e.key==="Escape"){var u=sg();if(u){u.hidden=true;u.innerHTML="";}}});
   h.addEventListener("focus",toHero);h.addEventListener("mousedown",toHero);
