@@ -74,6 +74,10 @@ input:disabled{background:#F0E7F4;color:#A592B0}
 .cn{margin-top:4px}
 a.lnk{color:var(--pri);font-weight:700;cursor:pointer;background:none;border:0;font:inherit;font-weight:700;padding:0}
 .busy{position:fixed;inset:0;background:rgba(245,237,249,.85);display:flex;align-items:center;justify-content:center;font-weight:700;z-index:9}
+.adj{position:relative;width:min(100%,320px);margin:6px auto 0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#EADFF0;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 2px #CDB6DC}
+.adj.sq{aspect-ratio:1/1}.adj canvas{display:block;width:100%;height:100%}
+.adjg{position:absolute;left:6px;right:6px;top:16%;bottom:16%;border:2px dashed rgba(255,255,255,.95);border-radius:10px;pointer-events:none;box-shadow:0 0 0 1px rgba(70,52,91,.45)}
+.adjr{display:flex;align-items:center;gap:10px;margin-top:8px}.adjb{width:44px;height:36px;padding:0;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}.adjr span{font-size:13px;font-weight:700;color:var(--mut)}.adjr input{flex:1}
 </style>
 </head>
 <body>
@@ -202,7 +206,7 @@ function checkIndex(t){
  const P=(new Function("return ["+t.slice(a.a,a.b)+"\n]"))(),O=(new Function("return ["+t.slice(b.a,b.b)+"\n]"))();
  if(!P.length)throw new Error("La lista de productos quedó vacía");
  return {P,O}}
-function bumpSw(sw){const m=sw.match(/var V="fabiola-v(\d+)"/);if(!m)throw new Error("No encuentro la versión en sw.js");return sw.replace(m[0],'var V="fabiola-v'+(+m[1]+1)+'"')}
+function bumpSw(sw){const m=sw.match(/\bV="fabiola-v(\d+)"/);if(!m)throw new Error("No encuentro la versión en sw.js");return sw.replace(m[0],'V="fabiola-v'+(+m[1]+1)+'"')}
 
 /* ===== guardar ===== */
 async function commit(label,imgs,mutate){
@@ -230,18 +234,63 @@ async function getBmp(file){
  try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}
  try{return await createImageBitmap(file)}catch(e){}
  const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();return im}
-async function procImage(file,sq){
+function paintBg(x,W,H,bmp,bw,bh,sq,col){
+ if(sq){x.fillStyle=col;x.fillRect(0,0,W,H);return}
+ const sm=document.createElement("canvas");sm.width=16;sm.height=Math.max(2,Math.round(16*H/W));const g=sm.getContext("2d");
+ const k=Math.max(sm.width/bw,sm.height/bh);g.imageSmoothingQuality="high";g.drawImage(bmp,(sm.width-bw*k)/2,(sm.height-bh*k)/2,bw*k,bh*k);
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(sm,0,0,W,H);
+ x.fillStyle="rgba(255,255,255,.12)";x.fillRect(0,0,W,H)}
+function fitXY(W,H,bw,bh,sq,a){
+ const zm=Math.max(.4,Math.min(3,+(a&&a.zm)||1)),fx=a&&typeof a.fx==="number"?a.fx:.5,fy=a&&typeof a.fy==="number"?a.fy:.5;
+ const s=(sq?Math.min(W/bw,H/bh):Math.max(W/bw,H/bh))*zm,dw=bw*s,dh=bh*s;
+ let x=W/2-fx*dw,y=H/2-fy*dh;
+ x=dw>=W?Math.min(0,Math.max(W-dw,x)):(W-dw)/2;
+ y=dh>=H?Math.min(0,Math.max(H-dh,y)):(H-dh)/2;
+ return {x,y,dw,dh}}
+async function procImage(file,sq,adj){
  const bmp=await getBmp(file),bw=bmp.naturalWidth||bmp.width,bh=bmp.naturalHeight||bmp.height;
  let bg="#fff";
  if(sq){const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let i=0;i<24;i++)for(let j=0;j<24;j++){if(i>1&&i<22&&j>1&&j<22)continue;const k=(i*24+j)*4;r+=d[k];g+=d[k+1];b+=d[k+2];n++}bg=`rgb(${r/n|0},${g/n|0},${b/n|0})`}
- const draw=(W,H)=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,W,H);x.imageSmoothingQuality="high";
-  const s=sq?Math.min(W/bw,H/bh):Math.max(W/bw,H/bh),dw=bw*s,dh=bh*s;x.drawImage(bmp,(W-dw)/2,(H-dh)/2,dw,dh);return c};
+ const draw=(W,H)=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");paintBg(x,W,H,bmp,bw,bh,sq,bg);x.imageSmoothingQuality="high";
+  const f=fitXY(W,H,bw,bh,sq,adj);x.drawImage(bmp,f.x,f.y,f.dw,f.dh);return c};
  const sz=sq?[[560,560],[1000,1000]]:[[480,600],[1000,1250]];
  return {thumb:await toBlob(draw(...sz[0]),.82),big:await toBlob(draw(...sz[1]),.85)}}
 
+/* ===== ajuste de la foto al tamaño de la portada ===== */
+const BMPC=new WeakMap();
+async function bmpOf(file){let b=BMPC.get(file);if(!b){b=await getBmp(file);BMPC.set(file,b)}return b}
+function adjHtml(o){
+ const sq=!!o.sq,zm=Math.max(.4,Math.min(3,+o.zm||1));
+ return `<div><div class="lbl">Ajustar la foto a la portada</div>
+ <div class="adj ${sq?"sq":""}" id="adj"><canvas id="adjc"></canvas>${sq?"":'<div class="adjg"></div>'}</div>
+ <div class="adjr"><button type="button" class="sm out adjb" data-a="adjm" aria-label="Achicar">−</button><input type="range" id="adjz" min="40" max="300" step="5" value="${Math.round(zm*100)}" aria-label="Achicar o agrandar"><button type="button" class="sm out adjb" data-a="adjp" aria-label="Agrandar">+</button></div>
+ <div class="adjr" style="justify-content:center"><button type="button" class="sm out" data-a="adjfill">Llenar</button><button type="button" class="sm out" data-a="adjfit">Entera</button><button type="button" class="sm out" data-a="adjreset">Centrar</button></div>
+ <div class="note">Arrastrá la foto para recortarla y moverla. − achica, + agranda. "Llenar" cubre toda la portada; "Entera" muestra la foto completa y rellena los costados con su propio fondo. ${sq?"":"Lo que queda dentro de la línea punteada siempre se ve completo en las tarjetas del sitio."}</div></div>`}
+function adjTarget(){return R.screen==="edit"?(R.edit&&R.edit.newFile?R.edit:null):(R.screen==="add2"?R.items[R.cur]:null)}
+async function adjDraw(){
+ const o=adjTarget(),cv=document.getElementById("adjc");if(!o||!cv)return;
+ const file=o.file||o.newFile;if(!file)return;
+ const bmp=await bmpOf(file),bw=bmp.naturalWidth||bmp.width,bh=bmp.naturalHeight||bmp.height,sq=!!o.sq;
+ const W=320,H=sq?320:400;if(cv.width!==W){cv.width=W;cv.height=H}
+ const x=cv.getContext("2d");paintBg(x,W,H,bmp,bw,bh,sq,"#EADFF0");x.imageSmoothingQuality="high";
+ const f=fitXY(W,H,bw,bh,sq,o);x.drawImage(bmp,f.x,f.y,f.dw,f.dh);return {bw,bh,W,H,sq}}
+(function(){
+ let drag=null;
+ document.addEventListener("pointerdown",async e=>{const fr=e.target.closest&&e.target.closest("#adj");if(!fr)return;const o=adjTarget();if(!o)return;
+  const m=await adjDraw();if(!m)return;e.preventDefault();try{fr.setPointerCapture(e.pointerId)}catch(_){}
+  drag={x:e.clientX,y:e.clientY,fx:typeof o.fx==="number"?o.fx:.5,fy:typeof o.fy==="number"?o.fy:.5,m,o,rect:fr.getBoundingClientRect()}});
+ document.addEventListener("pointermove",e=>{if(!drag)return;const {m,o,rect}=drag,k=m.W/rect.width,zm=Math.max(.4,Math.min(3,+o.zm||1));
+  const s=(m.sq?Math.min(m.W/m.bw,m.H/m.bh):Math.max(m.W/m.bw,m.H/m.bh))*zm,dw=m.bw*s,dh=m.bh*s;
+  o.fx=Math.min(1,Math.max(0,drag.fx-(e.clientX-drag.x)*k/dw));o.fy=Math.min(1,Math.max(0,drag.fy-(e.clientY-drag.y)*k/dh));adjDraw()});
+ const end=()=>{if(drag){drag=null;saveDraft()}};
+ document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+ document.addEventListener("input",e=>{if(e.target.id!=="adjz")return;const o=adjTarget();if(!o)return;o.zm=e.target.value/100;adjDraw()});
+ document.addEventListener("change",e=>{if(e.target.id==="adjz")saveDraft()});
+})();
+
 /* ===== estado de pantallas ===== */
-const R={screen:"home",items:[],cur:0,step:1,edit:null,q:"",cat:"",err:"",done:null,del:false,openBk:null};
-function go(s,extra){Object.assign(R,{screen:s,err:""},extra||{});render();window.scrollTo(0,0)}
+const R={screen:"home",pend:[],ok:"",items:[],cur:0,step:1,edit:null,q:"",cat:"",err:"",done:null,del:false,openBk:null};
+function go(s,extra){Object.assign(R,{screen:s,err:"",ok:""},extra||{});render();window.scrollTo(0,0)}
 const catName=id=>{const c=S.C.find(c=>c.id===id);return c?c.name:id};
 function subsOf(id){const c=S.C.find(c=>c.id===id);if(c&&c.subs&&c.subs.length)return c.subs;const seen={};prods().forEach(e=>{if(e.o.c===id&&e.o.s)seen[e.o.s]=1});
  return Object.keys(seen).map(k=>({id:k,name:S.CN[k]||(k==="otros"?"Otros":k)})).sort((a,b)=>a.name.localeCompare(b.name,"es"))}
@@ -258,7 +307,9 @@ function opts(list,sel,ph){return (ph!=null?`<option value="">${ph}</option>`:""
 
 function vHome(){
  return `<div class="top"><div style="width:40px"></div><h1>Herramienta de carga</h1></div><div class="pad">`+
- (R.draft?`<div class="ban"><span style="color:var(--warnt)">${ic("clock",26)}</span><div style="flex:1"><b>Tenés una carga sin terminar</b><div class="note" style="padding:0">${R.draft.items.length} foto${R.draft.items.length>1?"s":""} · guardada ${new Date(R.draft.at).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="sm" data-a="draftgo">Continuar</button><button class="sm out" data-a="draftdel">Descartar</button></div></div></div>`:"")+
+ (R.err?`<div class="msg">${esc(R.err)}</div>`:"")+
+ (R.draft||R.pend.length?(()=>{const nd=R.draft?R.draft.items.length:0,ne=R.pend.length;return `<div class="ban"><span style="color:var(--warnt)">${ic("clock",26)}</span><div style="flex:1"><b>Tenés cambios para publicar juntos</b><div class="note" style="padding:0">${[nd?nd+" producto"+(nd>1?"s":"")+" nuevo"+(nd>1?"s":""):"",ne?ne+" editado"+(ne>1?"s":""):""].filter(Boolean).join(" · ")}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="sm" data-a="puball">Publicar todo junto</button>${nd?`<button class="sm out" data-a="draftgo">Seguir cargando</button>`:""}<button class="sm out" data-a="discall">Descartar</button></div></div></div>`})():"")+
+
  `<h2 style="font-size:20px;margin-top:2px">¿Qué querés hacer?</h2>
  <button class="mc" data-a="add"><span class="ic">${ic("plus",24)}</span><span style="flex:1"><b>Agregar productos</b><small>Subí fotos y completá los datos.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="list"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Editar productos</b><small>Precio, foto, agotado u ocultar.</small></span>${ic("chev",20)}</button>
@@ -315,6 +366,7 @@ function vAdd2(){
  <div><div class="sw"><span>Precio</span>${tg("pOn",it.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(it.p)}" placeholder="Ej: 12000" ${it.pOn?"":"disabled"}></div></div>
  <div class="note" style="margin-top:-4px">Lo que dejes oculto no se ve en la tarjeta. Sin precio, el cliente consulta por WhatsApp.</div>
  <div><div class="lbl">Encuadre de la foto</div><div class="seg"><button class="${it.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${it.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>
+ ${adjHtml(it)}
  ${bigtg("ret",it.ret,"Lista para retirar",'Aparece en "Listas para retirar"')}
  ${bigtg("nov",it.nov,"Mostrar en Novedades","Los primeros 5 días")}
  <div class="sp"></div><div style="display:flex;gap:10px">${R.cur>0?`<button class="btn out" data-a="prev" style="flex:1">Anterior</button>`:""}<button class="btn" data-a="next" style="flex:2">${R.cur<n-1?"Siguiente foto":"Revisar"}</button></div></div>`}
@@ -338,8 +390,9 @@ function vAdd3(){
  ${rv.length?`<div class="ban"><span style="color:var(--warnt)">${ic("alert",26)}</span><div><b>Hay ${rv.length} cosa${rv.length>1?"s":""} para revisar</b><div class="note" style="padding:0">${must?"Hay que arreglar lo rojo antes de seguir.":"Los avisos amarillos no frenan: podés generar igual."}</div></div></div>`:`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>Todo en orden</b></div>`}
  ${rv.map(w=>`<div class="warn ${w.k}"><span class="wi">${ic("alert",20)}</span><div><b>${esc(w.t)}</b><small>${esc(w.s)}</small>${w.b?`<div style="margin-top:9px"><button class="sm" data-a="fix" data-i="${w.i}">${w.b}</button></div>`:`<div style="margin-top:7px"><span class="pill">${w.ok}</span></div>`}</div></div>`).join("")}
  <div class="card"><b>Se van a agregar ${R.items.length} producto${R.items.length>1?"s":""}</b>${R.items.map(it=>`<div class="fl"><b>${esc(it.n||"(sin nombre)")}</b><span>${esc(it.c?catName(it.c):"")}</span></div>`).join("")}</div>
+ ${R.pend.length?`<div class="note"><b>Además se publican ${R.pend.length} producto${R.pend.length>1?"s":""} editado${R.pend.length>1?"s":""}</b> que dejaste en el lote.</div>`:""}
  <div class="note">Se achican las fotos a los dos tamaños del sitio y se agregan al catálogo. Antes se guarda un respaldo.</div>
- <div class="sp"></div><button class="btn" data-a="gen" ${must?"disabled":""}>${must?"Generar archivos (falta arreglar "+must+")":"Generar archivos"}</button><button class="btn out" data-a="back2">Volver</button></div>`}
+ <div class="sp"></div><button class="btn" data-a="gen" ${must?"disabled":""}>${must?"Generar archivos (falta arreglar "+must+")":(R.pend.length?"Publicar todo junto":"Generar archivos")}</button><button class="btn out" data-a="tolote">Dejar en el lote y seguir con otra cosa</button><button class="btn out" data-a="back2">Volver</button></div>`}
 
 function vDone(){
  const d=R.done;
@@ -358,16 +411,17 @@ function vList(){
  const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!q||norm(e.o.n).includes(q))).slice(0,80);
  return hdr("Editar productos","home")+`<div class="pad"><input type="search" id="q" placeholder="Buscar producto" value="${esc(R.q)}">
  <div class="chips"><button class="chip ${R.cat?"":"on"}" data-a="cat" data-v="">Todos</button>${cats.map(c=>`<button class="chip ${R.cat===c?"on":""}" data-a="cat" data-v="${esc(c)}">${esc(catName(c))}</button>`).join("")}</div>
+ ${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
  <div id="plist">${L.map(e=>rowP(e)).join("")||'<div class="note">No encontré productos.</div>'}</div>
  <div class="note">Tocá un producto para cambiarlo. "Agotado" lo deja visible pero avisa que no hay; "Oculto" lo saca del sitio sin borrarlo.${L.length===80?" Mostrando los primeros 80: usá el buscador.":""}</div></div>`}
 function rowP(e){const o=e.o,[t,k]=stOf(o);const idx=S.P.indexOf(e);
- return `<button class="row" data-a="edit" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span></span></span>${ic("edit",20)}</button>`}
+ return `<button class="row" data-a="edit" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span>${R.pend.some(p=>p.key===o.n)?` <span class="pill" style="margin-top:6px;background:var(--soft)">En el lote</span>`:""}</span></span>${ic("edit",20)}</button>`}
 
 function vEdit(){
  const w=R.edit,subs=subsOf(w.c);
  const im=w.newUrl;
  return hdr("Editar producto","list")+`<div class="pad">
- <div class="pv"><div class="im ${w.sq?"sq":""}" ${im?`style="background-image:url('${esc(im)}')"`:`data-img="${esc(S.P[w.i].o.img||"")}"`}></div><div style="flex:1;min-width:0"><b>${esc(w.n)}</b><div style="margin-top:8px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="chimg">Cambiar foto</button></div></div></div>
+ <div class="pv"><div class="im ${w.sq?"sq":""}" ${im?`style="background-image:url('${esc(im)}')"`:`data-img="${esc(S.P[w.i].o.img||"")}"`}></div><div style="flex:1;min-width:0"><b>${esc(w.n)}</b><div style="margin-top:8px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="chimg">Cambiar foto</button>${w.newFile?"":` <button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="adjcur">Ajustar encuadre</button>`}</div></div></div>
  ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
  <label class="f"><span>Nombre</span><input type="text" data-k="n" value="${esc(w.n)}"></label>
  <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,w.c)}</select></label>
@@ -375,10 +429,10 @@ function vEdit(){
  <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",w.zOn)}</div><input type="text" data-k="z" value="${esc(w.z)}" placeholder="Ej: 50 cm" ${w.zOn?"":"disabled"}></div>
  <div><div class="sw"><span>Precio</span>${tg("pOn",w.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(w.p)}" placeholder="Ej: 12000" ${w.pOn?"":"disabled"}></div></div>
  <div><div class="lbl">Estado en el sitio</div><div class="seg">${[["vis","Visible"],["so","Agotado"],["hide","Oculto"]].map(a=>`<button class="${w.st===a[0]?"on":""}" data-a="st" data-v="${a[0]}">${a[1]}</button>`).join("")}</div></div>
- ${w.newFile?`<div><div class="lbl">Encuadre de la foto nueva</div><div class="seg"><button class="${w.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${w.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>`:""}
+ ${w.newFile?`<div><div class="lbl">Encuadre de la foto nueva</div><div class="seg"><button class="${w.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${w.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>${adjHtml(w)}`:""}
  ${bigtg("ret",w.ret,"Lista para retirar",'Aparece en "Listas para retirar"')}
  ${bigtg("nov",w.nov,"Mostrar en Novedades","Los primeros 5 días desde hoy")}
- <div class="sp"></div><button class="btn" data-a="save">Guardar cambios</button>
+ <div class="sp"></div><button class="btn" data-a="lote">Sumar al lote (publicar después)</button><button class="btn out" data-a="save">Guardar y publicar ahora</button>
  ${R.del?`<div class="card" style="text-align:center"><b>¿Borrar “${esc(S.P[w.i].o.n)}”?</b><div class="note">Se saca del sitio. Podés volver atrás desde Respaldos.</div><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="delno" style="flex:1">No</button><button class="btn bad" data-a="delyes" style="flex:1">Sí, borrar</button></div></div>`:`<button class="btn bad" data-a="del">${ic("trash",20)}Borrar producto</button>`}</div>`}
 
 async function vBk(){
@@ -397,21 +451,24 @@ async function render(){
    case"home":h=vHome();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
- app.innerHTML=h;hydrate()}
+ app.innerHTML=h;hydrate();adjDraw()}
 async function hydrate(){for(const el of [...document.querySelectorAll("[data-img]")]){const u=FS.imgUrl(el.dataset.img)||await FS.blobUrl(el.dataset.img);if(u)el.style.backgroundImage="url('"+u+"')"}}
 
 /* ===== borrador ===== */
 let dTimer;
+async function loadLote(){R.draft=await kvGet("draft");R.pend=(await kvGet("pend"))||[]}
+async function savePend(){if(R.pend.length)await kvSet("pend",R.pend);else await kvDel("pend")}
 function saveDraft(){clearTimeout(dTimer);dTimer=setTimeout(async()=>{if(!R.items.length){await kvDel("draft");return}
- await kvSet("draft",{at:Date.now(),cur:R.cur,items:R.items.map(i=>({blob:i.file,name:i.file.name,n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov}))})},600)}
-const newItem=(file,prev)=>({file,url:URL.createObjectURL(file),n:"",c:prev?prev.c:"",s:"",z:"",zOn:true,p:"",pOn:false,sq:false,ret:false,nov:true});
+ await draftSet()},600)}
+async function draftSet(){await kvSet("draft",{at:Date.now(),cur:R.cur,items:R.items.map(i=>({blob:i.file,name:i.file.name,n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov,fx:i.fx,fy:i.fy,zm:i.zm}))})}
+const newItem=(file,prev)=>({file,url:URL.createObjectURL(file),n:"",c:prev?prev.c:"",s:"",z:"",zOn:true,p:"",pOn:false,sq:false,ret:false,nov:true,fx:.5,fy:.5,zm:1});
 
 /* ===== conectar ===== */
 async function connectDir(h){
  try{
   FS.mode="dir";FS.dir=h;
   const idx=await FS.read("index.html"),sw=await FS.read("sw.js");
-  load(idx,sw);await kvSet("dir",h);R.last=null;R.draft=await kvGet("draft");go("home")
+  load(idx,sw);await kvSet("dir",h);R.last=null;await loadLote();go("home")
  }catch(e){S.P=[];FS.mode=null;go("home",{err:"Esa carpeta no parece ser la del sitio (no encuentro index.html y sw.js). "+(e.message||"")})}}
 async function connectGh(cfg,save){
  FS.mode="gh";FS.gh=cfg;FS.pend=new Map();
@@ -424,7 +481,7 @@ async function connectGh(cfg,save){
   const idx=await FS.read("index.html"),sw=await FS.read("sw.js");
   load(idx,sw);
   if(save){await kvSet("gh",cfg);R.ghSaved=cfg}
-  R.draft=await kvGet("draft");go("home")
+  await loadLote();go("home")
  }catch(e){S.P=[];FS.mode=null;FS.gh=null;go("ghsetup",{err:e.message})}}
 async function init(){
  try{R.last=await kvGet("dir");R.ghSaved=await kvGet("gh")}catch(e){}
@@ -436,7 +493,7 @@ document.addEventListener("click",async ev=>{
  const a=el.dataset.a;
  try{
  switch(a){
-  case"home":R.draft=await kvGet("draft");go("home");break;
+  case"home":await loadLote();go("home");break;
   case"pick":{let h;try{h=await window.showDirectoryPicker({mode:"readwrite"})}catch(e){return}await connectDir(h);break}
   case"reuse":{const h=R.last;try{let p=await h.queryPermission({mode:"readwrite"});if(p!=="granted")p=await h.requestPermission({mode:"readwrite"});if(p!=="granted")throw 0}catch(e){R.last=null;go("home",{err:"No me dieron permiso. Elegí la carpeta de nuevo."});return}await connectDir(h);break}
   case"zipmode":$("#fsite").click();break;
@@ -445,7 +502,7 @@ document.addEventListener("click",async ev=>{
   case"ghreuse":{busy("Conectando con GitHub…");try{await connectGh({...R.ghSaved},false)}finally{busy()}break}
   case"ghout":await kvDel("gh");R.ghSaved=null;R.gh=null;S.P=[];FS.mode=null;FS.gh=null;go("home");break;
   case"add":R.items=[];R.cur=0;go("add1");break;
-  case"draftgo":{const d=R.draft;R.items=d.items.map(i=>({...newItem(i.blob),n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov}));R.cur=Math.min(d.cur||0,R.items.length-1);go("add2");break}
+  case"draftgo":{const d=R.draft;R.items=d.items.map(i=>({...newItem(i.blob),n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov,fx:i.fx,fy:i.fy,zm:i.zm}));R.cur=Math.min(d.cur||0,R.items.length-1);go("add2");break}
   case"draftdel":await kvDel("draft");R.draft=null;render();break;
   case"pickimg":$("#fimg").click();break;
   case"rmimg":R.items.splice(+el.dataset.i,1);saveDraft();render();break;
@@ -456,6 +513,11 @@ document.addEventListener("click",async ev=>{
   case"next":{const it=R.items[R.cur];if(!it.n.trim()){R.err="Falta el nombre.";render();return}
    if(R.cur<R.items.length-1){R.cur++;if(!R.items[R.cur].c)R.items[R.cur].c=it.c;go("add2")}else go("add3");break}
   case"fix":R.cur=+el.dataset.i;go("add2");break;
+  case"adjcur":{const o=S.P[R.edit.i].o,path=o.big||o.img;busy("Cargando la foto…");try{const u=FS.imgUrl(path)||await FS.blobUrl(path);if(!u)throw new Error("No pude abrir la foto actual.");const r=await fetch(u);if(!r.ok)throw new Error("No pude abrir la foto actual.");const b=await r.blob();const f=new File([b],"actual.jpg",{type:b.type||"image/jpeg"});if(R.edit.newUrl)URL.revokeObjectURL(R.edit.newUrl);R.edit.newFile=f;R.edit.newUrl=URL.createObjectURL(f);R.edit.fx=.5;R.edit.fy=.5;R.edit.zm=1}catch(e){R.err=e.message}finally{busy()}render();break}
+  case"adjm":case"adjp":case"adjfill":case"adjfit":{const o=adjTarget();if(o){const f=o.file||o.newFile;let z=Math.max(.4,Math.min(3,+o.zm||1));
+    if(a==="adjm")z-=.1;else if(a==="adjp")z+=.1;else if(a==="adjfill")z=1;else{const bm=await bmpOf(f),bw=bm.naturalWidth||bm.width,bh=bm.naturalHeight||bm.height,W=320,H=o.sq?320:400;z=o.sq?1:Math.min(W/bw,H/bh)/Math.max(W/bw,H/bh)}
+    o.zm=Math.max(.4,Math.min(3,Math.round(z*100)/100));if(a==="adjfit"||a==="adjfill"){o.fx=.5;o.fy=.5}const zz=document.getElementById("adjz");if(zz)zz.value=Math.round(o.zm*100);adjDraw();saveDraft()}break}
+  case"adjreset":{const o=adjTarget();if(o){o.fx=.5;o.fy=.5;o.zm=1;const z=document.getElementById("adjz");if(z)z.value=100;adjDraw();saveDraft()}break}
   case"sq":{const v=el.dataset.v==="1";if(R.screen==="edit")R.edit.sq=v;else R.items[R.cur].sq=v;saveDraft();render();break}
   case"tog":{const k=el.dataset.k,o=R.screen==="edit"?R.edit:R.items[R.cur];o[k]=!o[k];saveDraft();render();break}
   case"gen":await doAdd();break;
@@ -466,6 +528,10 @@ document.addEventListener("click",async ev=>{
   case"st":R.edit.st=el.dataset.v;render();break;
   case"chimg":$("#fone").click();break;
   case"save":await doSave();break;
+  case"lote":await doLote();break;
+  case"puball":await doPublishAll();break;
+  case"tolote":clearTimeout(dTimer);await draftSet();await loadLote();go("home");break;
+  case"discall":await kvDel("draft");await kvDel("pend");R.draft=null;R.pend=[];render();break;
   case"del":R.del=true;render();break;case"delno":R.del=false;render();break;
   case"delyes":await doDel();break;
   case"bk":R.openBk=null;go("bk");break;
@@ -488,20 +554,26 @@ $("#fsite").addEventListener("change",async e=>{
  const fs=[...e.target.files];e.target.value="";const src={};
  for(const f of fs)src[f.name]=await f.text();
  if(!src["index.html"]||!src["sw.js"]){go("home",{err:"Elegí los dos archivos juntos: index.html y sw.js."});return}
- try{FS.mode="zip";FS.src=src;FS.out=new Map();load(src["index.html"],src["sw.js"]);R.draft=await kvGet("draft");go("home")}catch(x){S.P=[];go("home",{err:x.message})}});
+ try{FS.mode="zip";FS.src=src;FS.out=new Map();load(src["index.html"],src["sw.js"]);await loadLote();go("home")}catch(x){S.P=[];go("home",{err:x.message})}});
 
 /* ===== acciones que escriben ===== */
 async function doAdd(){
- const rv=review();if(rv.some(w=>w.k==="must")){render();return}
+ const rv=R.items.length?review():[];if(rv.some(w=>w.k==="must")){render();return}
+ const ed=R.pend.map(p=>({p,e:prods().find(x=>x.o.n===p.key)})).filter(x=>x.e);
+ for(const {p,e} of ed){const er=editErr(p.w,e);if(er)throw new Error("“"+p.key+"”: "+er)}
  busy("Achicando fotos y guardando…");
- const imgs=[],newEntries=[];
+ const imgs=[],newEntries=[],eh=[];
+ for(const {p} of ed){let h;if(p.w.newFile){h=await shaName(p.w.newFile);const r=await procImage(p.w.newFile,p.w.sq,p.w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}eh.push(h)}
  for(const it of R.items){
-  const h=await shaName(it.file),{thumb,big}=await procImage(it.file,it.sq);
+  const h=await shaName(it.file),{thumb,big}=await procImage(it.file,it.sq,it);
   imgs.push(["img/"+h+".jpg",thumb],["img/hd/"+h+".jpg",big]);
   const o={c:it.c};if(it.s)o.s=it.s;const g=modeG(it.c);if(g)o.g=g;o.n=it.n.trim();if(it.sq)o.sq=1;if(usesM(it.c))o.m=lowFirst(o.n);
   o.d=modeD(it.c);o.p=it.pOn?parseInt(it.p,10):null;if(it.zOn&&it.z.trim())o.z=it.z.trim();if(it.nov)o.ad=today();o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";
   newEntries.push({it,o})}
- const res=await commit("Agregaste "+R.items.length+" producto"+(R.items.length>1?"s":""),imgs,()=>{
+ const nN=newEntries.length,nE=ed.length;
+ const label=[nN?"Agregaste "+nN+" producto"+(nN>1?"s":""):"",nE?"Editaste "+nE+" producto"+(nE>1?"s":""):""].filter(Boolean).join(" y ");
+ const res=await commit(label,imgs,()=>{
+  ed.forEach(({p,e},k)=>applyEdit(p.w,e,eh[k]));
   for(const {it,o} of newEntries){
    let at=-1;
    S.P.forEach((e,i)=>{if(e.o&&!e.del&&e.o.c===o.c&&(o.s?e.o.s===o.s:true))at=i});
@@ -509,8 +581,14 @@ async function doAdd(){
    if(at<0)for(let i=S.P.length-1;i>=0;i--)if(S.P[i].o){at=i;break}
    S.P.splice(at+1,0,{raw:"",o,dirty:true,del:false});
    if(it.ret)setRet(o,true)}});
- busy();R.items.forEach(i=>URL.revokeObjectURL(i.url));R.items=[];await kvDel("draft");R.draft=null;
- go("done",{done:{title:"¡Listo! "+newEntries.length+" producto"+(newEntries.length>1?"s":"")+" agregado"+(newEntries.length>1?"s":""),files:res.files}})}
+ R.pend.forEach(p=>{if(p.w.newUrl)URL.revokeObjectURL(p.w.newUrl)});
+ busy();R.items.forEach(i=>URL.revokeObjectURL(i.url));R.items=[];R.pend=[];await kvDel("draft");await kvDel("pend");R.draft=null;
+ go("done",{done:{title:"¡Listo! "+[nN?nN+" producto"+(nN>1?"s":"")+" agregado"+(nN>1?"s":""):"",nE?nE+" editado"+(nE>1?"s":""):""].filter(Boolean).join(" y "),files:res.files}})}
+async function doPublishAll(){
+ if(R.draft&&R.draft.items.length){const d=R.draft;R.items=d.items.map(i=>({...newItem(i.blob),n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov,fx:i.fx,fy:i.fy,zm:i.zm}));
+  const rv=review();if(rv.some(w=>w.k==="must")){R.cur=Math.min(d.cur||0,R.items.length-1);go("add3");return}}
+ else R.items=[];
+ await doAdd()}
 
 function setRet(o,on,oldName){
  const nm=norm(oldName||o.n);
@@ -528,28 +606,41 @@ function setRet(o,on,oldName){
 function openEdit(i){
  const o=S.P[i].o;
  R.edit={i,n:o.n,c:o.c,s:o.s||"",z:o.z||"",zOn:true,p:typeof o.p==="number"?String(o.p):"",pOn:typeof o.p==="number",st:o.hide?"hide":o.so?"so":"vis",ret:hasRet(o.n),nov:!!o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5,sq:!!o.sq,newFile:null,newUrl:null};
+ const pe=R.pend.find(p=>p.key===o.n);if(pe){R.edit={...R.edit,...pe.w,i,newUrl:pe.w.newFile?URL.createObjectURL(pe.w.newFile):null}}
  R.del=false;go("edit")}
+function editErr(w,e){const old=e.o,nm=w.n.trim();
+ if(!nm)return "Falta el nombre.";
+ if(!w.c)return "Falta la categoría.";
+ if(w.pOn&&!(parseInt(w.p,10)>0))return "Pusiste “Mostrar” en precio pero está vacío.";
+ if(norm(nm)!==norm(old.n)&&prods().some(x=>x!==e&&norm(x.o.n)===norm(nm)))return "Ya hay otro producto con ese nombre.";
+ return ""}
+function applyEdit(w,e,h){
+ const old=e.o,nm=w.n.trim(),o={...old},was=hasRet(old.n);
+ o.n=nm;o.c=w.c;if(w.s)o.s=w.s;else delete o.s;
+ if(w.zOn&&w.z.trim())o.z=w.z.trim();else delete o.z;
+ o.p=w.pOn?parseInt(w.p,10):null;
+ delete o.so;delete o.hide;if(w.st==="so")o.so=1;if(w.st==="hide")o.hide=1;
+ if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(w.sq)o.sq=1;else delete o.sq}
+ if(w.nov&&!(o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5))o.ad=today();
+ if(!w.nov&&o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5)delete o.ad;
+ if(w.ret!==was||norm(old.n)!==norm(nm))setRet(o,w.ret,old.n);
+ e.o=o;e.dirty=true}
 async function doSave(){
- const w=R.edit,e=S.P[w.i],old=e.o,nm=w.n.trim();
- if(!nm){R.err="Falta el nombre.";render();return}
- if(!w.c){R.err="Falta la categoría.";render();return}
- if(w.pOn&&!(parseInt(w.p,10)>0)){R.err="Pusiste “Mostrar” en precio pero está vacío.";render();return}
- if(norm(nm)!==norm(old.n)&&prods().some(x=>x!==e&&norm(x.o.n)===norm(nm))){R.err="Ya hay otro producto con ese nombre.";render();return}
+ const w=R.edit,e=S.P[w.i],old=e.o,er=editErr(w,e);
+ if(er){R.err=er;render();return}
  busy("Guardando…");
  const imgs=[];let h;
- if(w.newFile){h=await shaName(w.newFile);const r=await procImage(w.newFile,w.sq);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}
- const res=await commit("Cambiaste “"+old.n+"”",imgs,()=>{
-  const o={...e.o},was=hasRet(old.n);
-  o.n=nm;o.c=w.c;if(w.s)o.s=w.s;else delete o.s;
-  if(w.zOn&&w.z.trim())o.z=w.z.trim();else delete o.z;
-  o.p=w.pOn?parseInt(w.p,10):null;
-  delete o.so;delete o.hide;if(w.st==="so")o.so=1;if(w.st==="hide")o.hide=1;
-  if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(w.sq)o.sq=1;else delete o.sq}
-  if(w.nov&&!(o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5))o.ad=today();
-  if(!w.nov&&o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5)delete o.ad;
-  if(w.ret!==was||norm(old.n)!==norm(nm))setRet(o,w.ret,old.n);
-  e.o=o;e.dirty=true});
+ if(w.newFile){h=await shaName(w.newFile);const r=await procImage(w.newFile,w.sq,w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}
+ const res=await commit("Cambiaste “"+old.n+"”",imgs,()=>applyEdit(w,e,h));
+ R.pend=R.pend.filter(p=>p.key!==old.n);await savePend();
  busy();go("done",{done:{title:"Cambios guardados",files:res.files}})}
+async function doLote(){
+ const w=R.edit,e=S.P[w.i],er=editErr(w,e);
+ if(er){R.err=er;render();return}
+ const {i,newUrl,...rest}=w;
+ R.pend=R.pend.filter(p=>p.key!==e.o.n);R.pend.push({key:e.o.n,w:rest});await savePend();
+ if(newUrl)URL.revokeObjectURL(newUrl);
+ R.q="";go("list",{ok:"“"+rest.n.trim()+"” quedó en el lote. Se publica con los demás."})}
 async function doDel(){
  const e=S.P[R.edit.i],nm=e.o.n;busy("Borrando…");
  const res=await commit("Borraste “"+nm+"”",[],()=>{setRet(e.o,false);e.del=true});
