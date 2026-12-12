@@ -523,7 +523,7 @@ document.addEventListener("click",async ev=>{
   case"tog":{const k=el.dataset.k,o=R.screen==="edit"?R.edit:R.items[R.cur];o[k]=!o[k];saveDraft();render();break}
   case"gen":await doAdd();break;
   case"dlzip":{const b=await makeZip(FS.out);const u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="fabiola-actualizado.zip";l.click();break}
-  case"list":R.q="";R.cat="";R.lim=80;go("list");break;
+  case"list":if(R.screen==="edit"){backList();break}R.q="";R.cat="";R.lim=80;R.sy=0;go("list");break;
   case"cat":R.cat=el.dataset.v;R.lim=80;render();break;
   case"more":R.lim=(R.lim||80)+80;render();break;
   case"edit":openEdit(+el.dataset.i);break;
@@ -605,7 +605,9 @@ function setRet(o,on,oldName){
  let last=-1;S.O.forEach((e,i)=>{if(e.o)last=i});
  S.O.splice(last+1,0,{raw:"",o:ob,dirty:true,del:false})}
 
-function openEdit(i){
+function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));z-index:60;background:#46345B;color:#fff;padding:14px 18px;border-radius:18px;font-weight:700;font-size:15px;text-align:center;box-shadow:0 8px 24px rgba(40,20,55,.35)";document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function backList(msg){go("list",{ok:msg||""});if(msg)toast(msg);const y=R.sy||0;setTimeout(()=>window.scrollTo(0,y),60);setTimeout(()=>window.scrollTo(0,y),400)}
+function openEdit(i){if(R.screen==="list")R.sy=window.scrollY;
  const o=S.P[i].o;
  R.edit={i,n:o.n,c:o.c,s:o.s||"",z:o.z||"",zOn:true,p:typeof o.p==="number"?String(o.p):"",pOn:typeof o.p==="number",st:o.hide?"hide":o.so?"so":"vis",ret:hasRet(o.n),nov:!!o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5,sq:!!o.sq,newFile:null,newUrl:null};
  const pe=R.pend.find(p=>p.key===o.n);if(pe){R.edit={...R.edit,...pe.w,i,newUrl:pe.w.newFile?URL.createObjectURL(pe.w.newFile):null}}
@@ -635,18 +637,18 @@ async function doSave(){
  if(w.newFile){h=await shaName(w.newFile);const r=await procImage(w.newFile,w.sq,w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}
  const res=await commit("Cambiaste “"+old.n+"”",imgs,()=>applyEdit(w,e,h));
  R.pend=R.pend.filter(p=>p.key!==old.n);await savePend();
- busy();go("done",{done:{title:"Cambios guardados",files:res.files}})}
+ busy();if(FS.mode==="zip")go("done",{done:{title:"Cambios guardados",files:res.files}});else backList("Guardado y publicado: “"+w.n.trim()+"”.")}
 async function doLote(){
  const w=R.edit,e=S.P[w.i],er=editErr(w,e);
  if(er){R.err=er;render();return}
  const {i,newUrl,...rest}=w;
  R.pend=R.pend.filter(p=>p.key!==e.o.n);R.pend.push({key:e.o.n,w:rest});await savePend();
  if(newUrl)URL.revokeObjectURL(newUrl);
- R.q="";go("list",{ok:"“"+rest.n.trim()+"” quedó en el lote. Se publica con los demás."})}
+ backList("“"+rest.n.trim()+"” quedó en el lote. Se publica con los demás.")}
 async function doDel(){
  const e=S.P[R.edit.i],nm=e.o.n;busy("Borrando…");
  const res=await commit("Borraste “"+nm+"”",[],()=>{setRet(e.o,false);e.del=true});
- busy();go("done",{done:{title:"Producto borrado",files:res.files}})}
+ busy();if(FS.mode==="zip")go("done",{done:{title:"Producto borrado",files:res.files}});else backList("Producto borrado: “"+nm+"”.")}
 async function doRestore(id){
  const L=await bkAll(),b=L.find(x=>x.id===id);if(!b)return;busy("Volviendo atrás…");
  const nsw=bumpSw(S.sw);
