@@ -408,12 +408,13 @@ function vDone(){
 function stOf(o){return o.hide?["Oculto","off"]:o.so?["Agotado","out"]:["Visible",""]}
 function vList(){
  const q=norm(R.q),cats=[...new Set(prods().map(e=>e.o.c))];
- const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!q||norm(e.o.n).includes(q))).slice(0,80);
+ const F=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!q||norm(e.o.n).includes(q))),L=F.slice(0,q?400:(R.lim||80));
  return hdr("Editar productos","home")+`<div class="pad"><input type="search" id="q" placeholder="Buscar producto" value="${esc(R.q)}">
  <div class="chips"><button class="chip ${R.cat?"":"on"}" data-a="cat" data-v="">Todos</button>${cats.map(c=>`<button class="chip ${R.cat===c?"on":""}" data-a="cat" data-v="${esc(c)}">${esc(catName(c))}</button>`).join("")}</div>
  ${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
  <div id="plist">${L.map(e=>rowP(e)).join("")||'<div class="note">No encontré productos.</div>'}</div>
- <div class="note">Tocá un producto para cambiarlo. "Agotado" lo deja visible pero avisa que no hay; "Oculto" lo saca del sitio sin borrarlo.${L.length===80?" Mostrando los primeros 80: usá el buscador.":""}</div></div>`}
+ ${F.length>L.length?`<div class="note" style="text-align:center">Mostrando ${L.length} de ${F.length}</div><button class="btn out" data-a="more">Ver más productos</button>`:""}
+ <div class="note">Tocá un producto para cambiarlo. "Agotado" lo deja visible pero avisa que no hay; "Oculto" lo saca del sitio sin borrarlo.</div></div>`}
 function rowP(e){const o=e.o,[t,k]=stOf(o);const idx=S.P.indexOf(e);
  return `<button class="row" data-a="edit" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span>${R.pend.some(p=>p.key===o.n)?` <span class="pill" style="margin-top:6px;background:var(--soft)">En el lote</span>`:""}</span></span>${ic("edit",20)}</button>`}
 
@@ -522,8 +523,9 @@ document.addEventListener("click",async ev=>{
   case"tog":{const k=el.dataset.k,o=R.screen==="edit"?R.edit:R.items[R.cur];o[k]=!o[k];saveDraft();render();break}
   case"gen":await doAdd();break;
   case"dlzip":{const b=await makeZip(FS.out);const u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="fabiola-actualizado.zip";l.click();break}
-  case"list":R.q="";R.cat="";go("list");break;
-  case"cat":R.cat=el.dataset.v;render();break;
+  case"list":R.q="";R.cat="";R.lim=80;go("list");break;
+  case"cat":R.cat=el.dataset.v;R.lim=80;render();break;
+  case"more":R.lim=(R.lim||80)+80;render();break;
   case"edit":openEdit(+el.dataset.i);break;
   case"st":R.edit.st=el.dataset.v;render();break;
   case"chimg":$("#fone").click();break;
@@ -539,7 +541,7 @@ document.addEventListener("click",async ev=>{
   case"bkyes":await doRestore(+el.dataset.i);break;
  }}catch(e){busy();R.err=e.message||String(e);render()}});
 document.addEventListener("input",ev=>{
- const el=ev.target;if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,80);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
+ const el=ev.target;if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
  if(el.dataset.g){R.gh[el.dataset.g]=el.value;const b=document.querySelector("[data-a=ghgo]");if(b)b.disabled=!R.gh.token.trim();return}
  const k=el.dataset.k;if(!k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];
