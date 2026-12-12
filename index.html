@@ -3414,7 +3414,7 @@ function productCard(p){
   var msg=pmsg(p),id=pid(p),fv=FAV.indexOf(id)>-1,q=CART[id]||0;
   var act='';
   return '<article class="card" data-pid="'+id+'">'+(p.img?'<div class="tile'+(p.sq?' sq':'')+'"><img decoding="async" loading="lazy" src="'+p.img+'" alt="'+esc(p.n)+'">'+act+(p.more&&p.more.length?'<span class="pcnt" aria-hidden="true">'+(p.more.length+1)+' fotos</span>':'')+'</div>':'<div class="tile" style="--k:'+p.k+'">'+p.e+act+'</div>')+
-    '<div class="body"><h3>'+esc(p.n)+'</h3>'+(p.z?'<span class="sz">'+esc(p.z)+'</span>':'')+(p.p===null?(desde(p)===null?(p.c==="pinatas"?'<span class="price pq">Precio a consultar</span>':''):'<span class="price"><small class="pds">Desde</small> '+money(desde(p))+'</span>'):'<span class="price">'+money(p.p)+'</span>')+tagHtml(p)+
+    '<div class="body"><h3>'+esc(p.n)+'</h3>'+(p.z?'<span class="sz">'+esc(p.z)+'</span>':'')+(p.p===null?(desde(p)===null?(p.c==="pinatas"?'<span class="price pq">Consultar precio</span>':''):'<span class="price"><small class="pds">Desde</small> '+money(desde(p))+'</span>'):'<span class="price">'+money(p.p)+'</span>')+tagHtml(p)+
     '<div class="acts"><button type="button" class="btn addw'+(q?' on':'')+'" data-add="'+id+'">'+addInner(q)+'</button><button type="button" class="qo-b" data-qo="'+id+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm5.2 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>Pedir ahora</span></button></div></div></article>';
 }
 function catNew(p){if(!p.ad)return false;var t=new Date(p.ad+"T00:00:00-03:00").getTime();return !isNaN(t)&&(Date.now()-t)<10*86400000;}
@@ -4972,7 +4972,7 @@ al();window.addEventListener("resize",al);window.addEventListener("load",al);})(
 .sugg .sg-wa{background:#2F8F5B;color:#fff}
 .sugg .sg-of{background:transparent!important;border:2px solid #A582C0!important;color:var(--ink)}
 /* precios */
-html .card .price.pq{font-size:.8rem;opacity:.85;white-space:normal;line-height:1.15;padding-top:4px;padding-bottom:5px;border-radius:14px;max-width:100%;box-sizing:border-box}
+html .card .price.pq{font-size:.68rem;opacity:.9;white-space:nowrap;line-height:1.2;padding:4px 7px 5px;max-width:100%;width:fit-content;box-sizing:border-box;overflow:hidden;text-overflow:clip}@media (max-width:360px){html .card .price.pq{font-size:.62rem;padding-left:6px;padding-right:6px}}
 .price.pq{font-size:.8rem;opacity:.8}
 .csi .cip{display:block;font-weight:700;font-size:.8rem;opacity:.75;margin-top:2px}
 /* aviso de novedades */
