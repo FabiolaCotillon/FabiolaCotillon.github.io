@@ -1873,7 +1873,8 @@ html.xmas .olist,html.xmas .orow{padding-top:20px}
 html.xmas .ocard:after,html.xmas .ncard:after{right:-4px;top:-18px}
 /* ===== ESCRITORIO (solo >=1024px; el celular no se toca) ===== */
 @media (min-width:1024px){
-.hero{padding:44px 40px 90px}
+.hero{padding:44px 40px 8px}
+.phint{bottom:auto!important;top:64px;left:calc(50% - 31px);transform:translateX(-50%)!important}
 .hero-in{max-width:860px;gap:22px}
 html .hero h1{font-size:clamp(3rem,4.4vw,4.6rem)}
 .hero-search{max-width:680px;margin-inline:auto}
@@ -3897,12 +3898,13 @@ document.addEventListener("touchmove",function(e){
   function showTip(html){if(!b||tipEl)return;var r=b.getBoundingClientRect(),w=236,l=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2));
     tipEl=document.createElement("div");tipEl.className="tn-tip";tipEl.setAttribute("role","status");tipEl.innerHTML=html;tipEl.style.left=l+"px";tipEl.style.setProperty("--ax",(r.left+r.width/2-l)+"px");
     tipEl.addEventListener("click",function(){closeTip();showPop();});document.body.appendChild(tipEl);
+    try{var w2=tipEl.offsetWidth,c2=r.left+r.width/2,l2=Math.max(8,Math.min(window.innerWidth-w2-8,c2-w2/2));tipEl.style.left=l2+"px";tipEl.style.setProperty("--ax",Math.max(18,Math.min(w2-18,c2-l2))+"px");}catch(e){}
     setTimeout(function(){document.addEventListener("pointerdown",tipAway,true);},0);setTimeout(closeTip,8000);}
   function tipsRun(){
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches)return; /* estos avisos son del teléfono (mantener apretado) */
     if(!cmEl.hidden||!apEl.hidden||!cpEl.hidden)return;
     var cs=document.getElementById("csheet");if(cs&&!cs.hidden)return;
-    if(st&&!st.hidden&&kget("fcHintNov")!==sig()){kset("fcHintNov",sig());kset("fcHintLp","1");showTip('<b>¡Hay novedades!</b> <button type="button" class="tn-tip-go">Ver novedades ›</button>');}
+    if(st&&!st.hidden&&kget("fcHintNov")!==sig()){kset("fcHintNov",sig());kset("fcHintLp","1");showTip('<b>¡Hay novedades!</b><button type="button" class="tn-tip-go">Ver novedades ›</button>');}
     else if(!kget("fcHintLp")){kset("fcHintLp","1");showTip('<b>Tip:</b> mantené apretado <b>Catálogo</b> para ir directo a una categoría.');}}
   setTimeout(tipsRun,5500);
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closePop();});
@@ -5007,7 +5009,11 @@ html .card .price.pq{font-size:.68rem;opacity:.9;white-space:nowrap;line-height:
 .price.pq{font-size:.8rem;opacity:.8}
 .csi .cip{display:block;font-weight:700;font-size:.8rem;opacity:.75;margin-top:2px}
 /* aviso de novedades */
-.tn-tip-go{font:inherit;font-weight:800;color:inherit;background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:6px 12px;margin-left:4px;cursor:pointer}
+.tn-tip{display:flex!important;flex-direction:column;align-items:stretch;gap:9px;width:max-content;max-width:min(230px,calc(100vw - 24px));padding:13px 14px 12px!important;border-radius:20px!important;bottom:calc(var(--nb) + 16px + env(safe-area-inset-bottom,0px))!important;text-align:center;line-height:1.25!important}
+.tn-tip b{font-size:1rem;font-weight:800;letter-spacing:.01em}
+.tn-tip-go{font:inherit;font-size:.9rem;font-weight:800;color:inherit;background:rgba(255,255,255,.18);border:0;border-radius:999px;padding:9px 14px;margin:0;cursor:pointer;width:100%;white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tn-tip-go{background:rgba(43,32,53,.14)}}
+:root[data-theme="dark"] .tn-tip-go{background:rgba(43,32,53,.14)}
 /* música: en el teléfono se esconde al bajar para no tapar los botones de las tarjetas */
 @media (max-width:1023px){html.xmas .xmus{transition:opacity .25s ease,transform .25s ease,visibility .25s}html.xmas .xmus.mini{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.85)}}
 /* carrito en la compu: el número ya no pisa la palabra */
