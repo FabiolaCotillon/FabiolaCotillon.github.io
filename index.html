@@ -5088,21 +5088,12 @@ html.incat .grid .card .btn,html.incat .grid .card .btn span{font-size:.66rem!im
 html.incat .grid .card .qo-b{font-size:.74rem!important;padding:2px 4px!important;min-height:0!important}
 html.incat .grid .card .qo-b svg{width:15px;height:15px}
 html.incat .grid .card .price{font-size:.78rem!important}
-html .catcard .lab{padding:5px 6px 5px 11px!important;border-radius:14px!important;min-height:0!important}
-html .catcard .lab i{width:26px!important;height:26px!important;font-size:1.1rem!important}
-html .catcard .lab b{font-size:.78rem!important}
-html.incat .catcard .lab,html.incat.xmas .catcard .lab{left:8px!important;right:8px!important;bottom:8px!important}
-html.xmas:not(.incat) .cats .catcard .lab{left:19px!important;right:19px!important;bottom:19px!important}
 @media (min-width:1024px){
 html.incat .grid .card{padding:12px 12px 10px!important}
 html.incat .grid .card .body h3{font-size:.98rem!important}
 html.incat .grid .card .btn,html.incat .grid .card .btn span{font-size:.76rem!important}
 html.incat .grid .card .btn{min-height:42px!important}
-html .catcard .lab{padding:7px 8px 7px 14px!important;border-radius:16px!important}
-html .catcard .lab b{font-size:1.05rem!important}
-html .catcard .lab i{width:30px!important;height:30px!important}
-html .catcard .lab small{font-size:.8rem!important}}
-@media (max-width:420px){html .catcard .lab b{font-size:.7rem!important}html:not(.incat) .cats .catcard:not(:first-child) .lab b{font-size:.64rem!important}}
+}
 /* foto abierta: nada se mueve detrás (evita parpadeos) */
 html.lbo *:not(.lb):not(.lb *){animation-play-state:paused!important}
 html.lbo .lb:not([hidden]){background:rgba(40,22,58,.95)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -5130,6 +5121,13 @@ html .lb .lb-thumbs button{width:46px;height:58px;border:2px solid rgba(255,255,
 html .lb .lb-thumbs button[aria-current="true"],html .lb .lb-thumbs button.on{border-color:#F6E7B0}
 }
 @media (min-width:1024px){html body .lb img#lbimg{border-radius:24px!important;box-shadow:0 22px 54px rgba(0,0,0,.5)!important}}
+/* escritorio: las categorías del inicio en 3 columnas x 2 filas, parejas y centradas */
+@media (min-width:1024px){html:not(.incat) .cats,html:not(.incat) .cats.cats-hero{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:26px!important;max-width:1120px;margin-left:auto;margin-right:auto}
+html:not(.incat) .cats .catcard:first-child{grid-column:auto!important;aspect-ratio:1/1.12!important}}
+@media (min-width:1024px){html:not(.incat) .cats .catcard:first-child .lab{justify-content:center!important;padding:12px 12px!important}
+html:not(.incat) .cats .catcard:first-child .lab i{display:none!important}
+html:not(.incat) .cats .catcard:first-child .lab span.t{align-items:center;text-align:center}
+html:not(.incat) .cats .catcard:first-child .lab b{font-size:.74rem!important;font-family:inherit!important;letter-spacing:.02em}}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
