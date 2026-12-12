@@ -2281,6 +2281,7 @@ html:root[data-theme="dark"]:root:root #csheet .cs-in{background:linear-gradient
 html.xmas .snow{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:100%!important;height:2400px;overflow:hidden;z-index:1}
 html.xmas .snow i,html.xmas .snow i b{animation:none!important;will-change:auto!important}
 html.xmas .snow{opacity:1!important}
+html .snow,html.xmas .snow{display:none!important}
 html.xmas .snow i{backface-visibility:visible;filter:drop-shadow(0 0 1.5px rgba(120,80,160,.55))}
 .offers h2.pill{animation:none!important}
 /* copos con puntas, nada redondo */
@@ -3169,20 +3170,22 @@ function cDrawStatic(){
   cDraw();
 }
 function cDraw(){
-  cx.clearRect(0,0,CW,CH);
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,CW,CH);cx.globalAlpha=.9*cAlpha;
+  var lastCol=null;
   for(var i=0;i<CP.length;i++){
-    var p=CP[i];if(p.dead)continue;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
-    cx.globalAlpha=.9*cAlpha;cx.fillStyle=p.col;
+    var p=CP[i];if(p.dead)continue;
+    var c=Math.cos(p.rot),sn=Math.sin(p.rot);cx.setTransform(c,sn,-sn,c,p.x,p.y);
+    if(p.col!==lastCol){cx.fillStyle=p.col;lastCol=p.col;}
     var sh=Math.max(.15,Math.abs(Math.cos(p.fl)));
     if(p.round){cx.beginPath();cx.ellipse(0,0,p.w/2,p.w/2*sh,0,0,6.283);cx.fill();}
     else cx.fillRect(-p.w/2,-p.h/2*sh,p.w,p.h*sh);
-    cx.restore();
   }
+  cx.setTransform(1,0,0,1,0,0);
 }
 function cTick(t){
   requestAnimationFrame(cTick);
   var dt=Math.min(.05,(t-cLast)/1000||0);cLast=t;
-  if(!cOn||document.hidden||lbOpen||!CP.length||window.fabScrolling)return;
+  if(!cOn||document.hidden||lbOpen||!CP.length||(window.fabScrolling&&CW<1024))return;
   if(calm){if(cEnd){cAlpha=Math.max(0,cAlpha-dt/0.8);cDraw();if(cAlpha<=0){cOn=false;cEnd=0;cx.clearRect(0,0,CW,CH);for(var z=0;z<60;z++)pileAdd(Math.random()*CW);}}return;}
   if(cEnd)cEnd+=dt;
   var alive=0;
