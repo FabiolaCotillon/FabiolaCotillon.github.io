@@ -4823,6 +4823,10 @@ s.addEventListener("click",end);})();
   q.addEventListener("input",function(){var was=h.value.trim()!=="";h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));if(!was&&q.value.trim()!=="")setTimeout(function(){try{scrollList();}catch(e){}},60);});
   f.addEventListener("submit",function(e){e.preventDefault();h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));try{doSearch();}catch(x){}q.blur();});
   h.addEventListener("input",function(){if(document.activeElement!==q)q.value=h.value;});
+  /* al volver al inicio se limpia la búsqueda de la barra de arriba y se cierran las sugerencias (antes quedaban repetidas bajo el buscador del inicio) */
+  function clearTop(){q.value="";if(h.value!==""){h.value="";}h.dispatchEvent(new Event("input",{bubbles:true}));var sg=document.getElementById("sugg");if(sg){sg.hidden=true;sg.innerHTML="";}try{q.blur();h.blur();}catch(e){}}
+  if(home)home.addEventListener("click",function(){setTimeout(clearTop,0);});
+  if(br)br.addEventListener("click",function(){setTimeout(clearTop,0);});
 })();
 /* guirnalda dibujada en SVG: se adapta al ancho y deja libre el hilo del unicornio */
 (function(){
@@ -5005,5 +5009,23 @@ html .card .price.pq{font-size:.68rem;opacity:.9;white-space:nowrap;line-height:
   });
   try{fabSetTitle(history.state);}catch(e){}
 })();</script>
+<script>
+/* escritorio: los paneles Catálogo/Contacto ajustan su alto a lo que queda de pantalla (en pantallas bajas se cortaban abajo) */
+(function(){
+  var ps=[];function get(){ps=["catmenu","aboutpanel","contactpanel"].map(function(i){return document.getElementById(i);}).filter(Boolean);}
+  function fit(){
+    if(!ps.length)get();
+    ps.forEach(function(e){
+      if(e.hidden||window.innerWidth<1024){e.style.removeProperty("height");e.style.removeProperty("max-height");return;}
+      var t=e.getBoundingClientRect().top,h=Math.max(220,window.innerHeight-t-16);
+      e.style.setProperty("height",h+"px","important");e.style.setProperty("max-height",h+"px","important");
+    });
+  }
+  function boot(){get();var mo=new MutationObserver(function(){setTimeout(fit,30);setTimeout(fit,400);});
+    ps.forEach(function(e){mo.observe(e,{attributes:true,attributeFilter:["hidden"]});});
+    window.addEventListener("resize",fit);fit();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
 </body>
 </html>
