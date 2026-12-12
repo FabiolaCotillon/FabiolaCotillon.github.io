@@ -4823,6 +4823,14 @@ s.addEventListener("click",end);})();
   q.addEventListener("input",function(){var was=h.value.trim()!=="";h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));if(!was&&q.value.trim()!=="")setTimeout(function(){try{scrollList();}catch(e){}},60);});
   f.addEventListener("submit",function(e){e.preventDefault();h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));try{doSearch();}catch(x){}q.blur();});
   h.addEventListener("input",function(){if(document.activeElement!==q)q.value=h.value;});
+  /* las sugerencias (y el cartel "¡pero te lo hacemos!") aparecen debajo del buscador donde se escribe: arriba si se escribe en la barra del menú, en el inicio si se escribe ahí */
+  function sg(){return document.getElementById("sugg");}
+  function toNav(){var u=sg();if(u&&window.innerWidth>=1024&&u.parentNode!==f){f.appendChild(u);u.classList.add("sg-top");}}
+  function toHero(){var u=sg(),sb=document.querySelector(".hero .sbox");if(u&&sb&&u.parentNode!==sb){sb.appendChild(u);u.classList.remove("sg-top");}}
+  q.addEventListener("input",toNav);q.addEventListener("focus",toNav);
+  q.addEventListener("blur",function(){setTimeout(function(){var u=sg();if(u&&u.parentNode===f){u.hidden=true;u.innerHTML="";}},200);});
+  q.addEventListener("keydown",function(e){if(e.key==="Escape"){var u=sg();if(u){u.hidden=true;u.innerHTML="";}}});
+  h.addEventListener("focus",toHero);h.addEventListener("mousedown",toHero);
   /* al volver al inicio se limpia la búsqueda de la barra de arriba y se cierran las sugerencias (antes quedaban repetidas bajo el buscador del inicio) */
   function clearTop(){q.value="";if(h.value!==""){h.value="";}h.dispatchEvent(new Event("input",{bubbles:true}));var sg=document.getElementById("sugg");if(sg){sg.hidden=true;sg.innerHTML="";}try{q.blur();h.blur();}catch(e){}}
   if(home)home.addEventListener("click",function(){setTimeout(clearTop,0);});
@@ -4974,6 +4982,7 @@ al();window.addEventListener("resize",al);window.addEventListener("load",al);})(
 </script>
 <style>
 /* sugerencias con foto */
+.sugg.sg-top{position:absolute;left:0;right:auto;top:calc(100% + 12px);width:min(540px,calc(100vw - 40px));z-index:95;max-height:calc(100vh - 150px);overflow:auto}
 .sugg button[data-sg]{display:flex!important;align-items:center;gap:12px;padding:8px 10px!important}
 .sugg .sg-im{width:44px;height:44px;flex:none;border-radius:12px;object-fit:cover;background:var(--bg)}
 .sugg .sg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
