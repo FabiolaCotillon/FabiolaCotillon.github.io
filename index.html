@@ -5215,6 +5215,13 @@ html.incat .faq{display:none}
 @media (min-width:1024px){.faq{max-width:1160px;padding:0 40px;margin:18px auto 44px}.faq .pill{margin-bottom:34px;padding-top:14px}.faq-list{display:block;column-count:2;column-gap:22px}.faq details{break-inside:avoid;margin-bottom:16px;border-radius:24px;transition:box-shadow .2s,background .2s}.faq details:hover{box-shadow:0 8px 22px rgba(120,80,150,.16)}.faq summary{padding:20px 26px;font-size:1.06rem}.faq details p{padding:0 26px 22px;font-size:1rem;line-height:1.6}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .faq details{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}:root:not([data-theme="light"]) .faq summary{color:#F5EFF9}:root:not([data-theme="light"]) .faq details p{color:#CDBBDD}}
 :root[data-theme="dark"] .faq details{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}:root[data-theme="dark"] .faq summary{color:#F5EFF9}:root[data-theme="dark"] .faq details p{color:#CDBBDD}
+/* catálogo escritorio: 3×2 parejo, sin scroll */
+@media (min-width:1024px){
+html .catmenu .cm-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(160px,1fr);gap:18px}
+html .catmenu .cm-grid>.cm-card,html .catmenu .cm-grid>.cm-card:nth-child(n+5):nth-last-child(-n+2),html .catmenu .cm-grid>.cm-card.wide{grid-column:auto;min-height:160px}
+html .catmenu .cm-main .cm-card.wide .nm{font-size:1.2rem}
+html .catmenu .cm-main .cm-head{padding-bottom:4px}
+}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
