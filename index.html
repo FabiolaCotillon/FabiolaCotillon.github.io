@@ -5222,6 +5222,27 @@ html .catmenu .cm-grid>.cm-card,html .catmenu .cm-grid>.cm-card:nth-child(n+5):n
 html .catmenu .cm-main .cm-card.wide .nm{font-size:1.2rem}
 html .catmenu .cm-main .cm-head{padding-bottom:4px}
 }
+/* temas de una categoría, escritorio: banner + buscador, populares y galería de 4 columnas */
+@media (min-width:1024px){
+html .catmenu .cm-in.cm-subview{display:grid!important;grid-template-columns:minmax(0,1fr) 340px!important;grid-template-rows:auto;column-gap:20px;row-gap:14px;align-content:start;max-width:1120px;width:100%;margin:0 auto;padding:0 0 28px!important}
+html .catmenu .cm-subview>*{grid-column:1/-1}
+html .catmenu .cm-subview .cm-sbar{grid-row:1;margin:0;padding:16px 22px;border-radius:0 0 26px 26px}
+html .catmenu .cm-subview .cm-sbar .cm-ht h2{font-size:1.7rem}
+html .catmenu .cm-subview .cm-all{grid-column:1;grid-row:2;height:118px;min-height:0;border-radius:26px;padding:14px 22px 14px 16px;flex-direction:row;align-items:center}
+html .catmenu .cm-subview .cm-all .ic{position:relative!important;width:58px;height:58px}
+html .catmenu .cm-subview .cm-all .tx{flex:1;margin:0}
+html .catmenu .cm-subview .cm-all .tx b{font-size:1.45rem}
+html .catmenu .cm-subview .cm-all .go{position:relative!important;right:auto;bottom:auto;width:36px;height:36px;padding:8px;border-radius:50%;background:rgba(255,255,255,.9);color:#46345B;box-sizing:border-box}
+html .catmenu .cm-subview .cm-fl{grid-column:2;grid-row:2;align-self:stretch;margin:0;min-height:0;border-radius:26px;padding:0 20px}
+html .catmenu .cm-subview .cm-hint{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
+html .catmenu .cm-subview .cm-pop{display:flex;flex-wrap:wrap;gap:12px 34px;justify-content:space-between;overflow:visible;padding:6px 8px 10px}
+html .catmenu .cm-subview .cm-chip.cm-av{width:104px;gap:8px;font-size:.86rem}
+html .catmenu .cm-subview .cm-chip.cm-av .th{width:88px;height:88px}
+html .catmenu .cm-subview .cm-tlist{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html .catmenu .cm-subview .cm-tlist .cm-chip:not(.cm-av){min-height:68px;font-size:1rem;padding:8px 12px 8px 10px;border-radius:20px;transition:transform .15s,box-shadow .15s}
+html .catmenu .cm-subview .cm-tlist .cm-chip:not(.cm-av):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(98,64,128,.18)}
+html .catmenu .cm-subview .cm-tlist .cm-chip:not(.cm-av) .th{width:48px;height:48px}
+}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
