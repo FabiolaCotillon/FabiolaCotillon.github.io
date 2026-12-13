@@ -4132,8 +4132,13 @@ listEl.addEventListener("click",function(e){
 var hqEl=document.getElementById("hq"),ctaEl=document.querySelector(".cta");
 function syncCta(){if(term!==""){var n=matchQ(term).length;ctaEl.textContent=n?n+(n===1?" resultado":" resultados"):"No está en el catálogo, ¡pero te lo hacemos!";ctaEl.hidden=false;}else{ctaEl.hidden=true;}}
 var searchTimer=null;
+var hqRT=null;
 hqEl.addEventListener("input",function(e){
-  term=e.target.value.trim().toLowerCase();render();syncCta();
+  term=e.target.value.trim().toLowerCase();clearTimeout(hqRT);
+  if(term===""){render();syncCta();return;}
+  /* con 1 letra se mostrarían ~400 fotos de golpe y escribir rápido saturaba la memoria del celular: se espera a que termine de tipear */
+  if(term.length<2){syncCta();return;}
+  hqRT=setTimeout(function(){render();syncCta();},220);
 });
 function doSearch(){hqEl.blur();if(term!=="")searchShown=true;render();goList();}
 hqEl.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSearch();}});
@@ -4851,7 +4856,7 @@ s.addEventListener("click",end);})();
   var b=document.getElementById("slupa"),h=document.getElementById("hq"),bar=document.getElementById("sbar"),q=document.getElementById("sq"),H=document.documentElement;if(!b||!h||!bar||!q)return;b.hidden=false;
   function open(o){bar.hidden=!o;H.classList.toggle("sopen",o);b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Cerrar búsqueda":"Buscar");
     if(o){q.value=h.value;try{q.focus();}catch(e){}}else{q.blur();}}
-  function upd(){var on=(window.pageYOffset||0)>420;b.classList.toggle("on",on);if(!on&&!bar.hidden)open(false);}
+  function upd(){var on=(window.pageYOffset||0)>420;b.classList.toggle("on",on);if(!on&&!bar.hidden&&document.activeElement!==q)open(false);}
   window.addEventListener("scroll",upd,{passive:true});upd();
   b.addEventListener("click",function(){open(bar.hidden);});
   var had=false;q.addEventListener("input",function(){var was=h.value.trim()!=="";h.value=q.value;h.dispatchEvent(new Event("input",{bubbles:true}));if(!was&&q.value.trim()!=="")setTimeout(function(){try{scrollList();}catch(e){}},60);});
