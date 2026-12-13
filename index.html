@@ -2418,6 +2418,8 @@ html .news .ncard{flex:0 0 calc((100% - 66px)/4)!important}
 
 /* rendimiento: pausar animaciones decorativas mientras se hace scroll o hay carrito abierto */
 html.scrolling .otrack,html.scrolling .ocard .card:before,html.scrolling .ncard:before,html.scrolling .tn-star,html.scrolling .pulls,html.csopen .otrack,html.csopen .pinata,html.csopen .pulls,html.csopen .tn-star,html.csopen .xl:before,html.csopen .xl:after,html.csopen .ocard .card:before,html.csopen .ncard:before,html.csopen .snow i,html.csopen .snow i b{animation-play-state:paused!important}
+
+.lb-thumbs button.orig{border-color:#F1E1A2;box-shadow:0 0 0 3px rgba(241,225,162,.9)}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 <script>/* links propios por categoría: la barra de direcciones muestra ?cat=…&sub=… o ?q=…, y el título de la pestaña cambia */
@@ -4590,7 +4592,7 @@ function lbSwap(src){src=jpgOf(src);
   if(h.decode)h.decode().then(go,go);else h.onload=go;
 }
 function bigFor(src){src=jpgOf(src);for(var k in BIGMAP){if(src.slice(-k.length)===k)return BIGMAP[k];}return src;}
-function lbShow(src,name,href,group,idx){src=jpgOf(src);if(group&&group.length)group=group.map(function(x){return {src:jpgOf(x.src),name:x.name,href:x.href};});
+function lbShow(src,name,href,group,idx){lbSugMode=false;lbAnc=null;lbAncSug=[];src=jpgOf(src);if(group&&group.length)group=group.map(function(x){return {src:jpgOf(x.src),name:x.name,href:x.href};});
   lbGroup=group&&group.length>1?group:[];lbIdx=idx||0;lbNavUi();
   lbSwap(src);document.getElementById("lbimg").alt=name;
   document.getElementById("lbcap").textContent=name;document.getElementById("lbwa").href=href;lbName=name;lbBtn(src,href);
@@ -4609,17 +4611,25 @@ document.getElementById("lbwa").addEventListener("click",function(e){var id=this
   cartAdd(id,1);ftoast("Agregado al carrito");this.querySelector("span").textContent="Ver carrito";});
 function jpgOf(s){return String(s||"").replace(/(img\/(?:hd\/)?\w{10})\.webp/,"$1.jpg");}
 function lbFind(src){var r=null;src=jpgOf(src);PRODUCTS.forEach(function(p){if(!r&&p.img&&src.indexOf(p.img)>-1)r=p;});return r;}
+var lbSugMode=false,lbAnc=null,lbAncSug=[];
 function lbMore(src){
   lbExtra(lbFind(src));
   var cur=lbFind(src),box=document.getElementById("lbmore"),th=document.getElementById("lbthumbs"),sg=document.getElementById("lbsug");
-  var rel=cur&&cur.s&&cur.s!=="otros"?PRODUCTS.filter(function(p){return p!==cur&&p.c===cur.c&&p.s===cur.s&&p.img;}).slice(0,10):[];
-  var ph=window.innerWidth<1024;rel=rel.slice(0,ph?4:8);
-  var su=[];try{su=cur?sugFor(cur,ph?3:4):[];}catch(e){}
+  var ph=window.innerWidth<1024,rel,su=[];
+  /* al tocar una sugerencia se queda fija la lista original (con "tu elección" para volver), así no se pierde lo que se estaba mirando */
+  if(lbSugMode&&cur===lbAnc)lbSugMode=false;
+  if(lbSugMode){rel=[];su=[lbAnc].concat(lbAncSug.filter(function(q){return q!==lbAnc;})).filter(function(q){return q!==cur;});}
+  else{
+    rel=cur&&cur.s&&cur.s!=="otros"?PRODUCTS.filter(function(p){return p!==cur&&p.c===cur.c&&p.s===cur.s&&p.img;}).slice(0,10):[];
+    rel=rel.slice(0,ph?4:8);
+    if(cur&&cur===lbAnc&&lbAncSug.length)su=lbAncSug;else{try{su=cur?sugFor(cur,ph?3:4):[];}catch(e){}lbAnc=cur;lbAncSug=su;}
+  }
   if(!rel.length&&!su.length){box.hidden=true;th.innerHTML="";sg.innerHTML="";lbEl.classList.remove("hasmore");return;}
   var mt=document.getElementById("lbmt"),st=document.getElementById("lbst");
   mt.hidden=th.hidden=!rel.length;st.hidden=sg.hidden=!su.length;
+  st.textContent=lbSugMode?"Volvé a tu elección u otras ideas":"Combinalo con";
   th.innerHTML=rel.map(function(p,i){return '<button type="button" data-i="'+i+'" aria-label="Ver '+esc(p.n)+'"><img decoding="async" loading="lazy" src="'+p.img+'" alt=""></button>';}).join("");
-  sg.innerHTML=su.map(function(p,i){return '<button type="button" data-i="'+i+'" aria-label="Ver '+esc(p.n)+'"><img decoding="async" loading="lazy" src="'+p.img+'" alt=""></button>';}).join("");
+  sg.innerHTML=su.map(function(p,i){var o=lbSugMode&&p===lbAnc;return '<button type="button" data-i="'+i+'"'+(o?' class="orig"':'')+' aria-label="'+(o?'Volver a ':'Ver ')+esc(p.n)+'"><img decoding="async" loading="lazy" src="'+p.img+'" alt=""></button>';}).join("");
   th._rel=rel;sg._rel=su;box.hidden=false;lbEl.classList.add("hasmore");th.scrollLeft=0;sg.scrollLeft=0;
 }
 /* más fotos del mismo producto: campo more:["img/x.jpg",...] (la versión grande se busca en img/hd/ con el mismo nombre) */
@@ -4636,6 +4646,7 @@ document.getElementById("lbmx").addEventListener("click",function(e){var b=e.tar
 listEl.addEventListener("click",function(e){var b=e.target.closest(".dym");if(!b)return;hqEl.value=b.getAttribute("data-q");hqEl.dispatchEvent(new Event("input",{bubbles:true}));});
 function lbThumbClick(e){
   var b=e.target.closest("button");if(!b)return;var p=this._rel[+b.getAttribute("data-i")];if(!p)return;
+  if(this.id==="lbsug"&&p!==lbAnc)lbSugMode=true;
   var im=document.getElementById("lbimg");lbSwap(p.img);im.alt=p.n;
   document.getElementById("lbcap").textContent=p.n;document.getElementById("lbwa").href=wa(pmsg(p));lbName=p.n;lbBtn(p.img,wa(pmsg(p)));lbMore(p.img);fabTrack("foto/"+p.n,"Foto: "+p.n);
   var fnm=function(u){return String(u||"").split("?")[0].split("/").pop();},ix=-1;
