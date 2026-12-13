@@ -1763,9 +1763,9 @@ html footer .ft-ic,html footer a.ft-row:first-child .ft-ic{background:linear-gra
 /* fotos: desenfoque suave y fundido al cargar */
 .tile{background:linear-gradient(110deg,#EFE5F5 30%,#F8F1FB 50%,#EFE5F5 70%);background-size:220% 100%}
 @media (prefers-reduced-motion:no-preference){
-html.imgfx .tile{animation:imgsh 1.4s linear infinite}
-html.imgfx .tile img:not(.ld),html.imgfx .ncard img:not(.ld){opacity:0;filter:blur(14px)}
-html.imgfx .tile img,html.imgfx .ncard img{transition:opacity .5s ease,filter .6s ease}
+/* sin animación infinita ni desenfoque: en el celular hacían trabajar de más al navegador y la página respondía lenta */
+html.imgfx .tile img:not(.ld),html.imgfx .ncard img:not(.ld){opacity:0}
+html.imgfx .tile img,html.imgfx .ncard img{transition:opacity .35s ease}
 html.imgfx .tile:has(img.ld){animation:none}}
 @keyframes imgsh{to{background-position:-220% 0}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tile{background-color:#2D2238;background-image:linear-gradient(110deg,#2D2238 30%,#3B2C48 50%,#2D2238 70%)}}
@@ -2200,7 +2200,7 @@ html:root:root:root:root .catcard .lab{-webkit-backdrop-filter:none!important;ba
 @media (max-width:1023px){:root:root:root:root[data-theme="dark"] .catcard .lab{background:rgba(24,10,28,.8)!important}}
 
 /* ===== modo app ===== */
-img.sk{background:#EADCF2 linear-gradient(100deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 75%) -150% 0/60% 100% no-repeat;animation:skm 1.2s ease-in-out infinite;color:transparent}
+img.sk{background:#EADCF2 linear-gradient(100deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 75%) -150% 0/60% 100% no-repeat;color:transparent}
 @keyframes skm{to{background-position:250% 0}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) img.sk{background-color:#3B2749;background-image:linear-gradient(100deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.14) 50%,rgba(255,255,255,0) 75%)}}
 :root[data-theme="dark"] img.sk{background-color:#3B2749;background-image:linear-gradient(100deg,rgba(255,255,255,0) 25%,rgba(255,255,255,.14) 50%,rgba(255,255,255,0) 75%)}
@@ -3170,10 +3170,12 @@ function pinKick(ev){
   var r=pin.getBoundingClientRect(),x=(ev&&ev.clientX)||r.left+r.width/2,dir=x>r.left+r.width/2?-1:1;
   pW+=dir*(85+Math.random()*30);
 }
+/* en categorías, resultados o lejos del inicio no hace falta animar el unicornio, el confeti ni el carrusel: así el celular no trabaja de más */
+function fabIdle(){var d=document.documentElement;return d.classList.contains("incat")||document.body.classList.contains("incat")||(window.pageYOffset||0)>1600;}
 function pinTick(t){
   requestAnimationFrame(pinTick);
   var dt=Math.min(.04,(t-pLast)/1000||0);pLast=t;
-  if(calm||lbOpen||document.hidden){return;}
+  if(calm||lbOpen||document.hidden||fabIdle()){return;}
   pRest+=(pRestT-pRest)*Math.min(1,dt*6);
   var x=pTh-pRest,E=.5*pW*pW+.5*PK*x*x,Et=.5*PK*PA*PA;
   var damp=.85,drive=E<Et?1.1:0;
@@ -3221,7 +3223,7 @@ function cDraw(){
 function cTick(t){
   requestAnimationFrame(cTick);
   var dt=Math.min(.05,(t-cLast)/1000||0);cLast=t;
-  if(!cOn||document.hidden||lbOpen||!CP.length||(window.fabScrolling&&CW<1024))return;
+  if(!cOn||document.hidden||lbOpen||!CP.length||(window.fabScrolling&&CW<1024)||fabIdle())return;
   if(calm){if(cEnd){cAlpha=Math.max(0,cAlpha-dt/0.8);cDraw();if(cAlpha<=0){cOn=false;cEnd=0;cx.clearRect(0,0,CW,CH);for(var z=0;z<60;z++)pileAdd(Math.random()*CW);}}return;}
   if(cEnd)cEnd+=dt;
   var alive=0;
@@ -4485,7 +4487,7 @@ var oRew=false,oLoops=0,oWait=0,oEndAt=0;
 function oTick(t){
   requestAnimationFrame(oTick);
   var dt=Math.min(64,t-oLast);oLast=t;
-  if(!oSet||oReduce||lbOpen||document.hidden||!oList.classList.contains("marq"))return;
+  if(!oSet||oReduce||lbOpen||document.hidden||fabIdle()||!oList.classList.contains("marq"))return;
   var busy=oDown||oHover||(Date.now()-oBusy)<2500;
   oList.classList.toggle("snap",busy&&oTouchMode);
   if(busy){oPos=oList.scrollLeft;oRew=false;return;}
@@ -5236,6 +5238,9 @@ html .news .ncard:active .npd{transform:scale(.97)}
 html .news .ncard{align-self:stretch!important;grid-template-rows:auto 1fr}
 html .news .ncard .npd{margin-top:auto}
 html .news .ncard .nn{margin-bottom:6px}
+/* luces de Navidad fijas: sin parpadeo ni animación (pedido de Fabiola) */
+html.xmas:root:root:root:root .ocard .card:before,html.xmas:root:root:root:root .ncard:before,html.xmas:root:root:root:root .card:before,html.xmas:root:root:root:root .catcard:before,html.xmas:root:root:root:root .xl:before,html.xmas:root:root:root:root .xl:after,html.xmas:root:root:root:root body:before,html.xmas:root:root:root:root body:after,html.xmas:root:root:root:root h2.pill:before,html.xmas:root:root:root:root h2.pill:after,html.xmas:root:root:root:root .garland *,html.xmas:root:root:root:root .pine *{animation:none!important}
+html.xmas:root:root:root:root .xl:before,html.xmas:root:root:root:root .xl:after,html.xmas:root:root:root:root .ocard .card:before,html.xmas:root:root:root:root .ncard:before{opacity:1!important;filter:none!important}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
