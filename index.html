@@ -68,6 +68,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .hero h1{font-size:clamp(1.7rem,7vw,3rem);margin:0;text-transform:uppercase;letter-spacing:.02em;line-height:1.12;-webkit-text-stroke:1.6px var(--ink);paint-order:stroke fill}
 .cta{display:inline-flex;align-items:center;min-height:50px;background:var(--btn);color:var(--btn-ink);font-weight:900;font-size:1.05rem;text-decoration:none;border-radius:999px;padding:0 28px;box-shadow:0 5px 0 var(--shadow)}
 .cta[hidden]{display:none}
+.hero .cta{display:none!important}
 .cta{pointer-events:none;cursor:default;user-select:none;margin:0;min-height:0;padding:6px 18px;background:rgba(255,255,255,.7);color:var(--ink);box-shadow:none;font-size:1rem}
 .stage{width:100vw;display:flex;flex-direction:column;align-items:center;border-top:3px solid var(--ink);padding-bottom:30px}
 .garland{width:100%;height:48px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22432%22%20height%3D%2248%22%20viewBox%3D%220%200%20288%2032%22%3E%3Cpath%20d%3D%22M0%204H288%22%20stroke%3D%22%23C9A24B%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M2%204a22%2022%200%200%200%2044%200z%22%20fill%3D%22%23D6BEE3%22/%3E%3Cpath%20d%3D%22M50%204a22%2022%200%200%200%2044%200z%22%20fill%3D%22%23B68FC4%22/%3E%3Cpath%20d%3D%22M98%204a22%2022%200%200%200%2044%200z%22%20fill%3D%22%23B1B9A2%22/%3E%3Cpath%20d%3D%22M146%204a22%2022%200%200%200%2044%200z%22%20fill%3D%22%23FDEFB9%22/%3E%3Cpath%20d%3D%22M194%204a22%2022%200%200%200%2044%200z%22%20fill%3D%22%23D6BEE3%22/%3E%3Cpath%20d%3D%22M242%204a22%2022%200%200%200%2044%200z%22%20fill%3D%22%23B68FC4%22/%3E%3Crect%20x%3D%2247%22%20y%3D%221%22%20width%3D%223%22%20height%3D%226%22%20rx%3D%221.5%22%20fill%3D%22%23C9A24B%22/%3E%3Crect%20x%3D%2295%22%20y%3D%221%22%20width%3D%223%22%20height%3D%226%22%20rx%3D%221.5%22%20fill%3D%22%23C9A24B%22/%3E%3Crect%20x%3D%22143%22%20y%3D%221%22%20width%3D%223%22%20height%3D%226%22%20rx%3D%221.5%22%20fill%3D%22%23C9A24B%22/%3E%3Crect%20x%3D%22191%22%20y%3D%221%22%20width%3D%223%22%20height%3D%226%22%20rx%3D%221.5%22%20fill%3D%22%23C9A24B%22/%3E%3Crect%20x%3D%22239%22%20y%3D%221%22%20width%3D%223%22%20height%3D%226%22%20rx%3D%221.5%22%20fill%3D%22%23C9A24B%22/%3E%3C/svg%3E") 50% 0/432px 48px repeat-x;-webkit-mask:none;mask:none;margin-bottom:-44px}
@@ -4142,6 +4143,8 @@ hqEl.addEventListener("input",function(e){
   if(term===""){render();syncCta();return;}
   /* con 1 letra se mostrarían ~400 fotos de golpe y escribir rápido saturaba la memoria del celular: se espera a que termine de tipear */
   if(term.length<2){syncCta();return;}
+  /* en el celular, mientras se escribe en el buscador del inicio solo se muestran las sugerencias: dibujar los resultados esconde el unicornio y hacía "saltar" la pantalla. Los resultados salen con Enter o la lupa */
+  if(document.activeElement===hqEl&&!searchShown&&window.innerWidth<1024){syncCta();return;}
   hqRT=setTimeout(function(){render();syncCta();},220);
 });
 function doSearch(){hqEl.blur();if(term!=="")searchShown=true;render();goList();}
