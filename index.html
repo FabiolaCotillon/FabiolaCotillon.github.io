@@ -4205,7 +4205,7 @@ function balloons(){
   document.body.appendChild(box);
   setTimeout(function(){box.remove();},9500);
 }
-var _render=render;render=function(){_render();document.documentElement.classList.toggle("incat",active!=="all");repBar();updFback();lastActive=active;};document.documentElement.classList.toggle("incat",active!=="all");try{repBar();}catch(e){}
+var _render=render;render=function(){_render();try{[].forEach.call(listEl.querySelectorAll('img[loading="lazy"]'),function(im,i){if(i<8)im.loading="eager";});}catch(e){}document.documentElement.classList.toggle("incat",active!=="all");repBar();updFback();lastActive=active;};document.documentElement.classList.toggle("incat",active!=="all");try{repBar();}catch(e){}
 updFback();
 (function(){var m=document.getElementById("ctmap");
   if(/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)){m.src=m.getAttribute("data-src");m.hidden=false;}
