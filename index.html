@@ -3656,13 +3656,41 @@ var SUGT={pinatas:[["tortas","pinches"],["tortas","adornos"],["globos","metaliza
  centros:[["tortas","adornos"],["globos","metalizados"],["efectos","guirnaldas"]],
  def:[["globos","metalizados"],["efectos","guirnaldas"],["tortas","adornos"]]};
 var SUGSTOP="para con feliz cumpleaños cumple globo globos pinche pinches adorno adornos topper torta tortas centro mesa guirnalda color paquete unidades personalizado personalizada packs pack letras número numero metalizado cortina vincha corona".split(" ");
-function sugToks(p){return String(p.n||"").toLowerCase().replace(/[^a-záéíóúñ0-9 ]/g," ").split(/\s+/).filter(function(w){return w.length>=4&&SUGSTOP.indexOf(w)<0;});}
+var SUGCOL="rosa rosado azul celeste verde rojo roja amarillo amarilla negro negra blanco blanca violeta lila morado morada naranja dorado dorada plateado plata gris fucsia turquesa colores metalizado metalizada grande chico chica mediano pequeño unidad paquete packs cuerpo cabeza entero entera dinosaurio animal".split(" ");
+var SUGGEN=null,SUGDF=null;
+function sugInit(){if(SUGGEN)return;SUGGEN={};("pinata pinatas pastel sentado sentada redondo redondos corazon corazones mandala flecos glitter numero vela velas cajita cajitas sorpresa sorpresas set arco arcos cortina cortinas marco marcos selfie selfies cartel carteles topper decoracion decorativa decorativo luminoso letra letras globo globos latex tamaño personalizado personalizada paquete unidades unidad mini mega gigante haciendo con sin del las los una unos para frase frases brillo brillos palito egresado egresados egresada años cumple cumpleaños felices feliz happy birthday nombre nombres").split(" ").forEach(function(w){SUGGEN[norm(w)]=1;});SUGCOL.concat(SUGSTOP).forEach(function(w){SUGGEN[norm(w)]=1;});SUGDF={};PRODUCTS.forEach(function(q){var seen={};norm(String(q.n||"")).split(" ").forEach(function(w){if(w.length>=4&&!seen[w]){seen[w]=1;SUGDF[w]=(SUGDF[w]||0)+1;}});});}
+function sugToks(p){sugInit();return norm(String(p.n||"")).split(" ").filter(function(w){return w.length>=4&&!/^\d/.test(w)&&SUGSTOP.indexOf(w)<0&&SUGCOL.indexOf(w)<0&&!SUGGEN[w]&&w.length>=5&&(SUGDF[w]||0)<=20;});}
+/* sugerencias: primero lo de la MISMA TEMÁTICA (mismo personaje/tema en el nombre), de otros rubros; si no hay nada de la temática, se usan combinaciones generales */
+var SUGFEM=/mariposa|princesa|unicornio|hada\b|kitty|minnie|barbie|frozen|rapunzel|\bbella\b|moana|sirena|flor\b|flores|\brosa\b|fucsia|\blila\b|peppa|pepa\b|abeja|mis 15|quince|bailarina|ballet|cry babies|masha|cisne|encanto|stitch y angel|lady|tul\b/i,
+ SUGMAS=/camion|volcador|hot wheels|\bauto\b|autos|carro|\bmoto|sonic|goku|dragon ball|spider|superman|batman|hulk|avengers|capitan america|deadpool|futbol|messi|river\b|boca\b|dinosaurio|tractor|bombero|policia|paw patrol|patrulla|\bcars\b|mcqueen|minecraft|roblox|fortnite|mario|pirata|robot|tiburon|cohete|astronauta|zorro|barbero|tecnico|electromecanico/i;
+function sugGen(q){var s=(String(q.n||"")+" "+String(q.m||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),f=SUGFEM.test(s),m=SUGMAS.test(s);return f&&!m?"f":(m&&!f?"m":"");}
+var SUGFAM={rosa:"p",rosado:"p",fucsia:"p",celeste:"b",azul:"b",turquesa:"b",violeta:"v",lila:"v",morado:"v",dorado:"d",oro:"d",plateado:"s",plata:"s",gris:"s",rojo:"r",roja:"r",bordo:"r",verde:"g",menta:"g",lima:"g",oliva:"g",amarillo:"y",amarilla:"y",naranja:"o",durazno:"o",negro:"k",negra:"k",blanco:"w",blanca:"w",marron:"m",crema:"c"};
+function sugCols(q){var s=(String(q.n||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z]+/),o={w:{},f:{}};s.forEach(function(w){if(SUGFAM[w]){o.w[w]=1;o.f[SUGFAM[w]]=1;}});return o;}
+function sugColScore(a,b){var s=0;Object.keys(b.w).forEach(function(w){if(a.w[w])s+=2;else if(a.f[SUGFAM[w]])s+=1;});return s;}
 function sugFor(p,n,skip){
-  var rules=SUGT[p.c+"/"+p.s]||SUGT[p.c]||SUGT.def,tk=sugToks(p),me=pid(p),out=[],pools=rules.map(function(r){
-    var l=PRODUCTS.filter(function(q){var k=pid(q);return q.img&&k!==me&&!CART[k]&&!(skip&&skip[k])&&q.c===r[0]&&(!r[1]||q.s===r[1]);});
-    l.forEach(function(q,i){var nm=String(q.n||"").toLowerCase(),s=0;tk.forEach(function(w){if(nm.indexOf(w)>-1)s+=3;});q._sg=s+(q.ad?1:0)+((i*7+me.length)%5)*.1;});
-    return l.sort(function(a,b){return b._sg-a._sg;});});
-  for(var round=0;out.length<n&&round<4;round++){pools.forEach(function(l){if(out.length>=n)return;var q=l[round];if(q&&out.indexOf(q)<0)out.push(q);});}
+  var rules=SUGT[p.c+"/"+p.s]||SUGT[p.c]||SUGT.def,tk=sugToks(p).map(function(w){return w.replace(/s$/,"");}),me=pid(p);
+  function rank(q){for(var i=0;i<rules.length;i++){if(q.c===rules[i][0]&&(!rules[i][1]||q.s===rules[i][1]))return i;}return q.c===p.c&&q.s===p.s?20:10;}
+  var gp=sugGen(p),ok=function(q){var k=pid(q);if(!(q.img&&k!==me&&!CART[k]&&!(skip&&skip[k])))return false;if(gp){var gq=sugGen(q);if(gq&&gq!==gp)return false;}return true;};
+  var th=[];
+  if(tk.length){PRODUCTS.forEach(function(q){if(!ok(q))return;var nm=norm(q.n),s=0;tk.forEach(function(w){if(nm.indexOf(w)>-1)s++;});if(s>0&&!(q.c===p.c&&q.s===p.s)){q._sg=s;q._rk=rank(q);th.push(q);}});}
+  var out=[];
+  if(th.length){
+    var by={};th.forEach(function(q){var key=q.c+"/"+q.s;(by[key]=by[key]||[]).push(q);});
+    var keys=Object.keys(by);var cp=sugCols(p);keys.forEach(function(k){by[k].forEach(function(q){q._cs=sugColScore(cp,sugCols(q));});by[k].sort(function(a,b){return (b._sg-a._sg)||(b._cs-a._cs);});});
+    keys.sort(function(a,b){return (by[a][0]._rk-by[b][0]._rk)||(by[b][0]._sg-by[a][0]._sg);});
+    for(var r=0;out.length<n&&r<3;r++){keys.forEach(function(k){var q=by[k][r];if(out.length<n&&q&&!(q.c==="pinatas"&&p.c!=="pinatas"&&out.some(function(o){return o.c==="pinatas";})))out.push(q);});}
+    out=out.slice(0,n);
+  }
+  if(out.length>=n)return out;
+  /* sin tema en común: globos, guirnalda de Feliz Cumpleaños y adorno de torta de Feliz Cumpleaños (nunca piñatas) */
+  var gl=PRODUCTS.filter(function(q){return ok(q)&&(gp||!sugGen(q))&&q.c==="globos"&&(q.s==="metalizados"||q.s==="latex");}),
+      gu=PRODUCTS.filter(function(q){return ok(q)&&(gp||!sugGen(q))&&q.c==="efectos"&&q.s==="guirnaldas"&&/feliz cumple/i.test(q.n);}),
+      ad=PRODUCTS.filter(function(q){return ok(q)&&(gp||!sugGen(q))&&q.c==="tortas"&&q.s==="adornos"&&/feliz cumple/i.test(q.n);});
+  var cpp=sugCols(p),hasC=Object.keys(cpp.w).length>0;
+  [gl,gu,ad].forEach(function(l){l.forEach(function(q){q._cs=hasC?sugColScore(cpp,sugCols(q)):0;});l.sort(function(a,b){return b._cs-a._cs;});});
+  function top(l,i){if(!l.length)return null;var m=l[0]._cs,g=l.filter(function(q){return q._cs===m;});return g[(me.length*(i+3))%g.length];}
+  [gl,gu,ad].forEach(function(l,i){var q=top(l,i);if(q&&out.length<n&&out.indexOf(q)<0)out.push(q);});
+  [gl,gu,ad].forEach(function(l,i){if(out.length>=n)return;var rest=l.filter(function(q){return out.indexOf(q)<0;});if(!rest.length)return;var m=rest[0]._cs,g=rest.filter(function(q){return q._cs===m;});out.push(g[(me.length*(i+5)+1)%g.length]);});
   return out.slice(0,n);}
 function sugCart(n){var ks=Object.keys(CART).filter(function(k){return PBY[k];}).slice(-3),seen={},out=[];
   ks.forEach(function(k){sugFor(PBY[k],3,seen).forEach(function(q){var i=pid(q);if(!seen[i]){seen[i]=1;out.push(q);}});});
