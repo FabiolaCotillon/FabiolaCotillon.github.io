@@ -3469,11 +3469,12 @@ function back(to,text){return '<button type="button" class="back" data-to="'+to+
 var searchShown=false;
 var __render=null;
 function render(){(__render||__renderOrig)();}
+var __rl=null,__rLim=48;
 function __renderOrig(){
   var out="";syncNav();document.body.classList.toggle("incat",active!=="all"||(term!==""&&searchShown));document.body.classList.toggle("searching",term!=="");
   if(term!==""){
-    var res=matchQ(term);
-    listEl.innerHTML=res.length?wrap('<h2 class="disp pill">Resultados</h2><p class="note">'+res.length+(res.length===1?' producto':' productos')+'</p>'+gridHtml(res)):wrap('<div class="nores"><div class="emp-ill"><svg class="emp-svg" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle class="emp-bg" cx="60" cy="60" r="54"/><circle class="emp-st" cx="54" cy="54" r="16"/><path class="emp-st" d="m66 66 14 14"/><path class="emp-sp" d="M86 32v10M81 37h10"/><circle class="emp-dt" cx="32" cy="82" r="2.5"/></svg></div><p class="empty">No encontramos “'+esc(term)+'” en el catálogo.'+(function(){var m=didYouMean(term);return m?'<br>¿Quisiste decir <button type="button" class="dym" data-q="'+esc(m)+'">'+esc(m)+'</button>?':'';})()+'<br>Probá con otra palabra, o contanos qué buscás y lo armamos a tu medida.</p><a class="btn" style="max-width:340px;margin:0 auto" target="_blank" rel="noopener" href="'+wa('¡Hola Fabiola! Busqué “'+term+'” en el catálogo y no lo encontré. ¿Me pueden ayudar?')+'">'+OFW+'<span>Pedilo por WhatsApp</span></a></div>');
+    var res=matchQ(term);if(term!==__rl){__rl=term;__rLim=48;}
+    listEl.innerHTML=res.length?wrap('<h2 class="disp pill">Resultados</h2><p class="note">'+res.length+(res.length===1?' producto':' productos')+'</p>'+gridHtml(res.slice(0,__rLim))+(res.length>__rLim?'<p style="text-align:center;margin:18px 0 6px"><button type="button" class="btn" data-resmore style="max-width:320px">Ver más productos ('+(res.length-__rLim)+')</button></p>':'')):wrap('<div class="nores"><div class="emp-ill"><svg class="emp-svg" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle class="emp-bg" cx="60" cy="60" r="54"/><circle class="emp-st" cx="54" cy="54" r="16"/><path class="emp-st" d="m66 66 14 14"/><path class="emp-sp" d="M86 32v10M81 37h10"/><circle class="emp-dt" cx="32" cy="82" r="2.5"/></svg></div><p class="empty">No encontramos “'+esc(term)+'” en el catálogo.'+(function(){var m=didYouMean(term);return m?'<br>¿Quisiste decir <button type="button" class="dym" data-q="'+esc(m)+'">'+esc(m)+'</button>?':'';})()+'<br>Probá con otra palabra, o contanos qué buscás y lo armamos a tu medida.</p><a class="btn" style="max-width:340px;margin:0 auto" target="_blank" rel="noopener" href="'+wa('¡Hola Fabiola! Busqué “'+term+'” en el catálogo y no lo encontré. ¿Me pueden ayudar?')+'">'+OFW+'<span>Pedilo por WhatsApp</span></a></div>');
     return;
   }
   if(active==="ret"){
@@ -3794,6 +3795,7 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)retur
 },true);
 function ofBtn(cid,sname,sub){return '<button type="button" class="btn pedir-cat ofbtn" data-of="'+cid+'"'+(sub?' data-sn="'+ofEsc(sname)+'"':'')+'>'+OFI+'<span>Armá tu pedido a medida</span></button>';}
 /* buscador dentro de la categoría */
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-resmore]")){__rLim+=48;var y=window.pageYOffset;render();window.scrollTo(0,y);}});
 document.addEventListener("input",function(e){var q=e.target;if(!q.classList||!q.classList.contains("fsq"))return;
   var tk=norm(q.value).split(" ").filter(Boolean),g=document.querySelector("#list .grid"),n=0;if(!g)return;
   [].forEach.call(g.querySelectorAll(".card"),function(c){var h=c.querySelector("h3"),t=norm(h?h.textContent:"");var ok=tk.every(function(w){return t.indexOf(w)>-1;});c.hidden=!ok;if(ok)n++;});
