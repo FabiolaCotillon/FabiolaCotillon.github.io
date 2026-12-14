@@ -2654,7 +2654,7 @@ html.lbo.lbo body .lb.lb img#lbimg,html.lbo.lbo body .lb.lb .lb-bar,html.lbo.lbo
 
 <script>
 /* si una foto falla (conexión floja), se reintenta sola hasta 3 veces */
-document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;var n=+(t.getAttribute("data-rt")||0);if(n>=3)return;var src=t.getAttribute("src");if(!src||src.indexOf("data:")===0||src.indexOf("blob:")===0)return;t.setAttribute("data-rt",n+1);setTimeout(function(){t.removeAttribute("src");t.setAttribute("src",src);},800*(n+1));},true);
+document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;var n=+(t.getAttribute("data-rt")||0);if(n>=3)return;var src=t.getAttribute("src");if(!src||src.indexOf("data:")===0||src.indexOf("blob:")===0||/\.webp(\?|$)/.test(src))return;t.setAttribute("data-rt",n+1);setTimeout(function(){t.removeAttribute("src");t.setAttribute("src",src);},800*(n+1));},true);
 </script>
 <script>
 // ====== DATOS EDITABLES ======
