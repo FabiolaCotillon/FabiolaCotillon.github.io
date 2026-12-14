@@ -11,7 +11,7 @@ self.addEventListener("fetch",function(e){
     e.respondWith(new Promise(function(ok){
       var done=false;
       function cached(){return caches.match("index.html");}
-      var tm=setTimeout(function(){cached().then(function(h){if(h&&!done){done=true;ok(h);}});},2500);
+      var tm=setTimeout(function(){cached().then(function(h){if(h&&!done){done=true;ok(h);}});},900);
       fetch(r.url,{cache:"no-cache",credentials:"same-origin"}).then(function(res){var c=res.clone();caches.open(V).then(function(ca){ca.put("index.html",c);});clearTimeout(tm);if(!done){done=true;ok(res);}}).catch(function(){clearTimeout(tm);if(!done){done=true;cached().then(function(h){ok(h||Response.error());});}});
     }));
     return;
