@@ -3558,6 +3558,9 @@ var POP={subs:{},items:{}};
 function popSort(arr,key){return arr.map(function(x,i){return {x:x,i:i,v:+key(x)||0};}).sort(function(a,b){return b.v-a.v||a.i-b.i;}).map(function(o){return o.x;});}
 var PIN_ORDER=["otros","dinosaurios","bluey","mario","toystory","stitch","sonic","plimplim","princesas","mariposas"];
 function subsSorted(cat){if(cat.id==="pinatas"){var f=[];PIN_ORDER.forEach(function(id){cat.subs.forEach(function(s){if(s.id===id)f.push(s);});});var r=cat.subs.filter(function(s){return PIN_ORDER.indexOf(s.id)<0;});return f.concat(popSort(r,function(s){return POP.subs[cat.id+"/"+s.id];}));}var rest=cat.subs.filter(function(s){return s.id==="otros";}),main=cat.subs.filter(function(s){return s.id!=="otros";});return popSort(main,function(s){return POP.subs[cat.id+"/"+s.id];}).concat(rest);}
+/* orden aleatorio al entrar a una categoría; se mantiene fijo mientras se navega dentro de ella (fotos, volver atrás) y se renueva al volver a las categorías */
+var SHUF={};function shufClear(){SHUF={};}
+function shufItems(a,key){var m=SHUF[key]||(SHUF[key]={});return a.map(function(p,i){var k=p.n;if(m[k]===undefined)m[k]=Math.random();return {p:p,v:m[k]};}).sort(function(x,y){return x.v-y.v;}).map(function(o){return o.p;});}
 function inCat(c,s){return popSort(PRODUCTS.filter(function(p){return p.c===c&&(!s||p.s===s);}),function(p){return POP.items[p.n];});}
 window.fabTrack=function(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:path,title:title||path,event:true});}catch(e){}};
 function decoMsg(name){return "¡Hola Fabiola! Vi las decoraciones de "+name+" en el catálogo y quiero hacer un pedido. ¿Qué precio tienen y para cuándo las tendrían?";}
@@ -3833,7 +3836,7 @@ function __renderOrig(){
     var fl=FAV.map(function(k){return PBY[k];}).filter(Boolean);
     listEl.innerHTML=wrap(back('all','Volver a las categorías')+'<br><h2 class="disp pill">Mis favoritos</h2><p class="note">'+(fl.length?'Las que guardaste con el corazón. Podés agregarlas todas a tu pedido.':'')+'</p>'+(!fl.length?'<div class="emp">'+'<svg class="emp-svg" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle class="emp-bg" cx="60" cy="60" r="54"/><path class="emp-st" d="M60 84S36 69 36 53a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 31-24 31z"/><path class="emp-sp" d="M90 32v10M85 37h10"/><circle class="emp-dt" cx="30" cy="80" r="2.5"/></svg>'+'<h3>Todavía no guardaste ninguna</h3><p>Tocá el corazón en las que te gusten y las vas a encontrar acá.</p>'+'<button type="button" class="btn emp-go" data-egopin><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Ver piñatas</span></button>'+'</div>':'')+(fl.length?'<button type="button" class="btn pedir-cat" data-favcart>'+CARTI+'<span>Agregar todas a mi pedido</span></button>'+gridHtml(fl):''));return;
   }
-  if(active==="all"){
+  if(active==="all"){shufClear();
     navList().forEach(function(cat,i){
       var l=cat.group?[].concat.apply([],cat.members.map(function(m){return inCat(m);})):inCat(cat.id);
       if(!l.length){if(ICON[cat.id])out+=tile('data-cat="'+cat.id+'"',{icon:cat.id,k:tc(i+1)},cat.name,'Próximamente',i);return;}
@@ -3841,13 +3844,13 @@ function __renderOrig(){
     });
     listEl.innerHTML='<div class="catband"><div class="pine" aria-hidden="true"></div><div class="catpanel"><h2 class="disp pill">Categorías</h2><p class="osub">Elegí qué querés festejar</p>'+wrap('<div class="cats cats-hero">'+out+'</div>')+'</div></div>';return;
   }
-  if(GROUPS[active]){var g=GROUPS[active],gk=0,gi2=0;
+  if(GROUPS[active]){shufClear();var g=GROUPS[active],gk=0,gi2=0;
     navList().forEach(function(e,i){if(e.id===active)gi2=i;});
     g.members.forEach(function(m){var mc=CATS.filter(function(c){return c.id===m;})[0],l=inCat(m);if(!mc||!l.length)return;
       out+=tile('data-cat="'+m+'"',coverOf(l,m),mc.name,l.length+' '+((mc.mu||['producto','productos'])[l.length===1?0:1]),gk++);});
     listEl.innerHTML=wrap(back('all','Volver a las categorías')+'<br><h2 class="disp pill" style="--tc:'+tc(gi2)+'">'+g.name+'</h2><p class="note">'+g.sub+'</p><div class="cats">'+out+'</div>');return;}
   var ci=0,cat=CATS.filter(function(c,i){if(c.id===active)ci=i;return c.id===active;})[0];
-  if(cat.subs&&!sub){
+  if(cat.subs&&!sub){shufClear();
     var k=0;
     subsSorted(cat).forEach(function(s){
       var l=inCat(cat.id,s.id);if(!l.length)return;
@@ -3855,7 +3858,7 @@ function __renderOrig(){
     });
     listEl.innerHTML=wrap(back('all','Volver a las categorías')+'<br><h2 class="disp pill" style="--tc:'+tc(ci)+'">'+cat.name+'</h2><p class="note">'+cat.sub+'</p>'+'<div class="cats">'+out+'</div>');return;
   }
-  var items=inCat(cat.id,sub),sname=cat.name,si=ci;
+  var items=shufItems(inCat(cat.id,sub),cat.id+"/"+(sub||"")),sname=cat.name,si=ci;
   if(sub){cat.subs.forEach(function(s,i){if(s.id===sub){sname=s.name;si=i;}});}
   listEl.innerHTML=wrap((!sub&&grpOf(cat.id)?back('grp','Volver a '+GROUPS[grpOf(cat.id)].name):back(sub?'cat':'all',sub?'Volver a '+cat.name:'Volver a las categorías'))+'<br><h2 class="disp pill" style="--tc:'+tc(si)+'">'+esc(sname)+'</h2><p class="note">'+(sub?(cat.id==="deco"?'Tocá una foto para verla grande y hacé tu pedido con el botón.':'Tocá “Agregar al carrito” y cuando termines enviá tu pedido por WhatsApp.'):(cat.id==="logos"?'Tocá una foto para verla grande y hacé tu pedido con el botón.':cat.sub))+'</p>'+(!((cat.id==="deco"&&sub)||cat.id==="logos")?ofBtn(cat.id,sname,!!sub,sub):'')+(items.length?((cat.id==="deco"&&sub)||cat.id==="logos"?ofBtn(cat.id,sname,!!sub,sub)+pedirBtn(wa(cat.id==="logos"?logoMsg():decoMsg(sname)))+'<div class="grid">'+items.map(function(p){return plainCard(p,wa(cat.id==="logos"?logoMsg():decoMsg(sname)));}).join('')+'</div>':gridHtml(items)):'<p class="empty">Estamos preparando las fotos de esta categoría.<br>Mientras tanto, contanos qué necesitás y lo armamos a medida.</p><a class="btn" style="max-width:320px;margin:0 auto" target="_blank" rel="noopener" href="'+wa('¡Hola Fabiola! Quiero consultar por '+cat.name.toLowerCase()+'.')+'">Consultar por WhatsApp</a>'));
 }
