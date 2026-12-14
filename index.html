@@ -4686,6 +4686,7 @@ function lbMore(src){
     rel=rel.slice(0,ph?4:8);
     if(cur&&cur===lbAnc&&lbAncSug.length)su=lbAncSug;else{try{su=cur?sugFor(cur,ph?3:4):[];}catch(e){}lbAnc=cur;lbAncSug=su;}
   }
+  if(cur&&SUGNO[cur.c]){su=[];lbSugMode=false;}
   if(!rel.length&&!su.length){box.hidden=true;th.innerHTML="";sg.innerHTML="";lbEl.classList.remove("hasmore");lbFit();return;}
   var mt=document.getElementById("lbmt"),st=document.getElementById("lbst");
   mt.hidden=th.hidden=!rel.length;st.hidden=sg.hidden=!su.length;
