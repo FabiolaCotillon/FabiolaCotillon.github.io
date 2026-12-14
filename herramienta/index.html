@@ -230,6 +230,7 @@ async function shaName(file){const buf=await file.arrayBuffer();
  const u=new Uint8Array(buf);let a=0x811c9dc5,b=0x01000193^u.length;for(let i=0;i<u.length;i++){a=Math.imul(a^u[i],16777619)>>>0;b=Math.imul(b+u[i]+i,2654435761)>>>0}
  return (a.toString(16).padStart(8,"0")+b.toString(16).padStart(8,"0")).slice(0,10)}
 function toBlob(c,q){return new Promise(ok=>c.toBlob(ok,"image/jpeg",q))}
+function curCrop(b,f){if(!f||f.name!=="actual.jpg")return b;const w=b.naturalWidth||b.width,h=b.naturalHeight||b.height,st=Math.round(w*.085),c=document.createElement("canvas");c.width=w;c.height=h-st;c.getContext("2d").drawImage(b,0,0);return c}
 async function getBmp(file){
  try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}
  try{return await createImageBitmap(file)}catch(e){}
@@ -248,7 +249,7 @@ function fitXY(W,H,bw,bh,sq,a){
  y=dh>=H?Math.min(0,Math.max(H-dh,y)):(H-dh)/2;
  return {x,y,dw,dh}}
 async function procImage(file,sq,adj){
- const bmp=await getBmp(file),bw=bmp.naturalWidth||bmp.width,bh=bmp.naturalHeight||bmp.height;
+ const isCur=!!(file&&file.name==="actual.jpg"),bmp=curCrop(await getBmp(file),file),bw=bmp.naturalWidth||bmp.width,bh=bmp.naturalHeight||bmp.height;
  let bg="#fff";
  if(sq){const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let i=0;i<24;i++)for(let j=0;j<24;j++){if(i>1&&i<22&&j>1&&j<22)continue;const k=(i*24+j)*4;r+=d[k];g+=d[k+1];b+=d[k+2];n++}bg=`rgb(${r/n|0},${g/n|0},${b/n|0})`}
  const draw=(W,H)=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");paintBg(x,W,H,bmp,bw,bh,sq,bg);x.imageSmoothingQuality="high";
@@ -257,11 +258,11 @@ async function procImage(file,sq,adj){
  const full=()=>{const k=Math.min(1,1600/Math.max(bw,bh)),W=Math.round(bw*k),H=Math.round(bh*k),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(bmp,0,0,W,H);
   const fs=Math.max(14,Math.round(W*.045));x.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif";x.textBaseline="alphabetic";const tx=Math.round(W*.03),ty=H-Math.round(W*.035);
   x.fillStyle="rgba(0,0,0,.45)";x.fillText("fabiolacotillon.com.ar",tx+Math.max(1,fs*.06),ty+Math.max(1,fs*.06));x.fillStyle="rgba(255,255,255,.92)";x.fillText("fabiolacotillon.com.ar",tx,ty);return c};
- return {thumb:await toBlob(draw(...sz[0]),.82),big:await toBlob(full(),.85)}}
+ return {thumb:await toBlob(draw(...sz[0]),.82),big:isCur?file:await toBlob(full(),.85)}}
 
 /* ===== ajuste de la foto al tamaño de la portada ===== */
 const BMPC=new WeakMap();
-async function bmpOf(file){let b=BMPC.get(file);if(!b){b=await getBmp(file);BMPC.set(file,b)}return b}
+async function bmpOf(file){let b=BMPC.get(file);if(!b){b=curCrop(await getBmp(file),file);BMPC.set(file,b)}return b}
 function adjHtml(o){
  const sq=!!o.sq,zm=Math.max(.4,Math.min(3,+o.zm||1));
  return `<div><div class="lbl">Ajustar la foto a la portada</div>
