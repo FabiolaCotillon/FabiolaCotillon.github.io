@@ -5662,6 +5662,9 @@ html.lbo.lbo body .lb.lb.lbtight .lb-bar .lb-btn{height:42px!important}
 html.lbo.lbo body .lb.lb.lbtight .lb-more{font-size:.62rem!important;gap:2px!important}
 html.lbo.lbo body .lb.lb.lbtight .lb-thumbs{padding:1px 2px 2px!important}
 html.lbo.lbo body .lb.lb.lbtight .lb-thumbs button{width:36px!important;height:45px!important}}
+/* la foto elegida originalmente se distingue de las sugerencias: anillo amarillo, etiqueta "Tu foto" y separación */
+html .lb .lb-thumbs button.orig{position:relative;overflow:hidden;border-color:#F1E1A2!important;box-shadow:0 0 0 3px rgba(241,225,162,.95),0 0 12px rgba(241,225,162,.55)!important;margin-right:10px}
+html .lb .lb-thumbs button.orig::after{content:"Tu foto";position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;background:#F1E1A2;color:#5b3f78;font:800 .52rem/1 system-ui,sans-serif;text-align:center;letter-spacing:.02em;pointer-events:none}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
