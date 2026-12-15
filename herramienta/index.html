@@ -297,6 +297,22 @@ function fitXY(W,H,bw,bh,sq,a){
  x=dw>=W?Math.min(0,Math.max(W-dw,x)):(W-dw)/2;
  y=dh>=H?Math.min(0,Math.max(H-dh,y)):(H-dh)/2;
  return {x,y,dw,dh}}
+/* ¿la foto ya trae “fabiolacotillon.com.ar” abajo a la izquierda? (para no estamparla dos veces) */
+function hasStamp(c){try{
+ const W=c.width,H=c.height,fs0=Math.max(14,Math.round(W*.045)),ry=Math.max(0,H-Math.round(W*.035)-Math.round(fs0*1.5)),rh=Math.min(H-ry,Math.round(fs0*2)),rw=Math.min(W,Math.round(W*.7));if(rw<60||rh<14)return false;
+ const im=c.getContext("2d",{willReadFrequently:true}).getImageData(0,ry,rw,rh).data;
+ const m=document.createElement("canvas");m.width=rw;m.height=rh;const g=m.getContext("2d",{willReadFrequently:true});
+ const fonts=["system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif","DejaVu Sans,Verdana,sans-serif"];
+ let best=0;
+ for(const ff of fonts)for(const fr of [.037,.04,.043,.046,.05])for(const tr of [.03,.035,.04])for(const xr of [.025,.03,.035]){
+  const fs=Math.round(W*fr),ty=H-Math.round(W*tr)-ry;g.clearRect(0,0,rw,rh);g.font="700 "+fs+"px "+ff;g.textBaseline="alphabetic";g.fillStyle="#fff";g.fillText("fabiolacotillon.com.ar",Math.round(W*xr),ty);
+  const mk=g.getImageData(0,0,rw,rh).data,so=Math.max(1,Math.round(fs*.06)),on=new Uint8Array(rw*rh);let wb=0,wn=0,sb=0,sn=0;
+  for(let i=0;i<rw*rh;i++)if(mk[i*4+3]>200)on[i]=1;
+  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const i=y*rw+x;
+   if(on[i]){wn++;wb+=(im[i*4]+im[i*4+1]+im[i*4+2])/3}
+   else{const xx=x-so,yy=y-so;if(xx>=0&&yy>=0&&on[yy*rw+xx]){sn++;sb+=(im[i*4]+im[i*4+1]+im[i*4+2])/3}}}
+  if(wn<30||!sn)continue;wb/=wn;sb/=sn;const sc=wb>195?wb-sb:0;if(sc>best)best=sc}
+ return best>24}catch(e){return false}}
 async function procImage(file,sq,adj){
  const isCur=!!(file&&file.name==="actual.jpg"),bmp=curCrop(await getBmp(file),file),bw=bmp.naturalWidth||bmp.width,bh=bmp.naturalHeight||bmp.height;
  let bg="#fff";
@@ -305,6 +321,7 @@ async function procImage(file,sq,adj){
   const f=fitXY(W,H,bw,bh,sq,adj);x.drawImage(bmp,f.x,f.y,f.dw,f.dh);return c};
  const sz=sq?[[560,560],[1000,1000]]:[[480,600],[1000,1250]];
  const full=()=>{const k=Math.min(1,1600/Math.max(bw,bh)),W=Math.round(bw*k),H=Math.round(bh*k),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(bmp,0,0,W,H);
+  if(hasStamp(c))return c;
   const fs=Math.max(14,Math.round(W*.045));x.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif";x.textBaseline="alphabetic";const tx=Math.round(W*.03),ty=H-Math.round(W*.035);
   x.fillStyle="rgba(0,0,0,.45)";x.fillText("fabiolacotillon.com.ar",tx+Math.max(1,fs*.06),ty+Math.max(1,fs*.06));x.fillStyle="rgba(255,255,255,.92)";x.fillText("fabiolacotillon.com.ar",tx,ty);return c};
  return {thumb:await toBlob(draw(...sz[0]),.82),big:isCur?file:await toBlob(full(),.85)}}
@@ -367,6 +384,7 @@ function vHome(){
  <button class="mc" data-a="add"><span class="ic">${ic("plus",24)}</span><span style="flex:1"><b>Agregar productos</b><small>Subí fotos y completá los datos.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="list"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Editar productos</b><small>Precio, foto, agotado u ocultar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="bk"><span class="ic">${ic("undo",24)}</span><span style="flex:1"><b>Respaldos y deshacer</b><small>Volver a una versión anterior.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="pend"><span class="ic">${ic("alert",24)}</span><span style="flex:1"><b>Pendientes</b><small>${(()=>{const n=pendCount();return n?n+" cosa"+(n>1?"s":"")+" para revisar.":"Todo en orden."})()}</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="cats"><span class="ic">${ic("grid",24)}</span><span style="flex:1"><b>Categorías y subcategorías</b><small>Agregar, renombrar u ocultar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="offers"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Ofertas</b><small>Descuentos y listas para retirar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="aviso"><span class="ic">${ic("bell",24)}</span><span style="flex:1"><b>Aviso del sitio</b><small>Cartel en la página y notificación.</small></span>${ic("chev",20)}</button>
@@ -418,6 +436,7 @@ function vAdd2(){
  <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",it.zOn)}</div><input type="text" data-k="z" value="${esc(it.z)}" placeholder="Ej: 50 cm" ${it.zOn?"":"disabled"}></div>
  <div><div class="sw"><span>Precio</span>${tg("pOn",it.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(it.p)}" placeholder="Ej: 12000" ${it.pOn?"":"disabled"}></div></div>
  <div class="note" style="margin-top:-4px">Lo que dejes oculto no se ve en la tarjeta. Sin precio, el cliente consulta por WhatsApp.</div>
+ ${n>1?`<button class="btn out" data-a="applyall" style="padding:11px">Usar estos datos en las otras ${n-1} foto${n>2?"s":""}</button><div class="note" style="margin-top:-4px">Copia categoría, subcategoría, tamaño, precio y opciones. El nombre y el encuadre de cada foto quedan como están.</div>`:""}
  <div><div class="lbl">Encuadre de la foto</div><div class="seg"><button class="${it.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${it.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>
  ${adjHtml(it)}
  ${bigtg("ret",it.ret,"Lista para retirar",'Aparece en "Listas para retirar"')}
@@ -504,7 +523,7 @@ async function render(){
   else switch(R.screen){
    case"home":h=vHome();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
-   case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
+   case"pend":h=vPend();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
  app.innerHTML=h;hydrate();adjDraw()}
@@ -543,6 +562,28 @@ async function init(){
  try{R.last=await kvGet("dir");R.ghSaved=await kvGet("gh")}catch(e){}
  render()}
 
+
+/* ===== pendientes ===== */
+function pendData(){
+ const td=today(),in7=new Date(Date.now()+7*864e5);const lim=in7.getFullYear()+"-"+String(in7.getMonth()+1).padStart(2,"0")+"-"+String(in7.getDate()).padStart(2,"0");
+ const offs=S.O.map((e,i)=>({e,i})).filter(x=>x.e.o&&!x.e.del&&x.e.o.t);
+ return {venc:offs.filter(x=>x.e.o.until&&x.e.o.until<td),pronto:offs.filter(x=>x.e.o.until&&x.e.o.until>=td&&x.e.o.until<=lim),prog:offs.filter(x=>x.e.o.from&&x.e.o.from>td),
+  so:prods().filter(e=>e.o.so),hide:prods().filter(e=>e.o.hide),hs:Object.keys(S.HS||{}),
+  noph:prods().filter(e=>!e.o.big)}}
+function pendCount(){const d=pendData();return d.venc.length+d.pronto.length+d.so.length+d.hide.length+d.hs.length}
+function vPend(){
+ const d=pendData(),tot=pendCount();
+ const sec=(t,n,h)=>n?`<div class="lbl" style="letter-spacing:.04em">${t} (${n})</div>${h}`:"";
+ const offRow=x=>`<button class="row" data-a="ofedit" data-i="${x.i}" style="margin-bottom:10px"><span style="flex:1;min-width:0"><b>${esc(x.e.o.t)}</b><small>${x.e.o.from&&x.e.o.from>today()?"Empieza el "+dmy(x.e.o.from):(x.e.o.until<today()?"Venció el ":"Vence el ")+dmy(x.e.o.until)}</small></span>${ic("chev",20)}</button>`;
+ return hdr("Pendientes","home")+`<div class="pad">
+ ${tot?"":'<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">'+ic("check",26)+'</span><b>No hay nada pendiente</b></div>'}
+ ${sec("OFERTAS VENCIDAS",d.venc.length,d.venc.map(offRow).join("")+'<div class="note">Ya no se muestran en el sitio. Podés sacarlas o cambiarles la fecha.</div>')}
+ ${sec("OFERTAS QUE VENCEN EN 7 DÍAS",d.pronto.length,d.pronto.map(offRow).join(""))}
+ ${sec("OFERTAS PROGRAMADAS",d.prog.length,d.prog.map(offRow).join(""))}
+ ${sec("PRODUCTOS AGOTADOS",d.so.length,d.so.slice(0,30).map(rowP).join("")+(d.so.length>30?'<div class="note">Y '+(d.so.length-30)+' más en Editar productos.</div>':""))}
+ ${sec("PRODUCTOS OCULTOS",d.hide.length,d.hide.slice(0,30).map(rowP).join("")+(d.hide.length>30?'<div class="note">Y '+(d.hide.length-30)+' más en Editar productos.</div>':""))}
+ ${sec("SUBCATEGORÍAS OCULTAS",d.hs.length,d.hs.map(k=>{const [c,s]=k.split("/");const sn=(subsOf(c).find(x=>x.id===s)||{}).name||s;return `<button class="row" data-a="catopen" data-c="${esc(c)}" style="margin-bottom:10px"><span style="flex:1;min-width:0"><b>${esc(sn)}</b><small>${esc(catName(c))}</small></span>${ic("chev",20)}</button>`}).join(""))}
+ </div>`}
 
 /* ===== categorías y subcategorías ===== */
 const nSub=(c,s)=>prods().filter(e=>e.o.c===c&&(e.o.s||"")===s).length;
@@ -591,11 +632,11 @@ function vOffers(){
  <button class="btn" data-a="ofnew">${ic("plus",20)}Nueva oferta</button>
  <div class="lbl" style="letter-spacing:.04em">AHORA EN EL SITIO (${L.length})</div>
  ${L.length?L.map(({e,i})=>{const o=e.o,old=o.until&&o.until<td;
-  return `<button class="row" data-a="ofedit" data-i="${i}" style="margin-bottom:10px"><span class="pr ${old?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(offImg(o))}"></span><span style="min-width:0"><b>${esc(o.t)}</b><small>${esc([o.off?"Oferta · "+o.off:"Lista para retirar",o.p||"",o.until?(old?"Venció el ":"Hasta el ")+dmy(o.until):""].filter(Boolean).join(" · "))}</small></span></span>${ic("chev",20)}</button>`}).join(""):'<div class="note">No hay ofertas cargadas.</div>'}
+  return `<button class="row" data-a="ofedit" data-i="${i}" style="margin-bottom:10px"><span class="pr ${old?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(offImg(o))}"></span><span style="min-width:0"><b>${esc(o.t)}</b><small>${esc([o.off?"Oferta · "+o.off:"Lista para retirar",o.p||"",o.from&&o.from>td?"Empieza el "+dmy(o.from):"",o.until?(old?"Venció el ":"Hasta el ")+dmy(o.until):""].filter(Boolean).join(" · "))}</small></span></span>${ic("chev",20)}</button>`}).join(""):'<div class="note">No hay ofertas cargadas.</div>'}
  <div class="note">Las que tienen fecha vencida dejan de mostrarse solas. Para una “lista para retirar” de un producto, también podés usar el interruptor en Editar productos.</div></div>`}
 function openOffer(i){
  const o=i>=0?S.O[i].o:{};
- R.of={i,ref:o.ref||"",t:o.t||"",d:o.d||"",p:o.p||"",off:o.off||"",until:o.until||"",file:null,url:null,img:o.img||""};R.fx={};R.del=false;go("offer")}
+ R.of={i,ref:o.ref||"",t:o.t||"",d:o.d||"",p:o.p||"",off:o.off||"",until:o.until||"",from:o.from||"",file:null,url:null,img:o.img||""};R.fx={};R.del=false;go("offer")}
 function vOffer(){
  const f=R.of,prod=prods().find(e=>norm(e.o.n)===norm(f.ref)),edit=f.i>=0;
  const im=f.url||(prod?"":""),pimg=prod?prod.o.img:(f.img||"");
@@ -607,7 +648,8 @@ function vOffer(){
  <label class="f"><span>Descripción</span><input type="text" data-x="d" placeholder="Ej: Piñata + centro de mesa" value="${esc(f.d)}"></label>
  <div class="two"><label class="f"><span>Precio</span><input type="text" data-x="p" inputmode="decimal" placeholder="Ej: 25000" value="${esc(f.p)}"></label>
  <label class="f"><span>Descuento</span><input type="text" data-x="off" placeholder="Ej: 20% OFF" value="${esc(f.off)}"></label></div>
- <label class="f"><span>Válida hasta (opcional)</span><input type="date" data-x="until" value="${esc(f.until)}"></label>
+ <div class="two"><label class="f"><span>Empieza el (opcional)</span><input type="date" data-x="from" value="${esc(f.from||"")}"></label><label class="f"><span>Válida hasta (opcional)</span><input type="date" data-x="until" value="${esc(f.until)}"></label></div>
+ <div class="note" style="padding:0">Con “Empieza el”, la oferta se publica ahora pero aparece sola ese día.</div>
  ${prod?"":`<div><div class="lbl">Foto</div><div class="pv"><div class="im" ${im?`style="background-image:url('${esc(im)}')"`:`data-img="${esc(pimg)}"`}></div><div style="flex:1"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="ofpickimg">${im||pimg?"Cambiar foto":"Elegir foto"}</button></div></div></div>`}
  <div class="sp"></div><button class="btn" data-a="ofsave">Guardar y publicar ahora</button>
  ${edit?(R.del?`<div class="card" style="text-align:center"><b>¿Sacar esta oferta del sitio?</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="ofdelno" style="flex:1">No</button><button class="btn bad" data-a="ofdelyes" style="flex:1">Sí, sacar</button></div></div>`:`<button class="btn bad" data-a="ofdel">${ic("trash",18)}Sacar esta oferta</button>`):""}
@@ -616,7 +658,8 @@ async function doOffer(){
  const f=R.of,prod=prods().find(e=>norm(e.o.n)===norm(f.ref));
  const t=(f.t||"").trim()||(prod?prod.o.n:"");
  if(!t){R.err="Falta el título.";render();return}
- if(f.until&&!/^\d{4}-\d{2}-\d{2}$/.test(f.until)){R.err="La fecha no es válida.";render();return}
+ if(f.until&&!/^\d{4}-\d{2}-\d{2}$/.test(f.until)||f.from&&!/^\d{4}-\d{2}-\d{2}$/.test(f.from)){R.err="La fecha no es válida.";render();return}
+ if(f.from&&f.until&&f.until<f.from){R.err="La fecha “hasta” es anterior a “empieza”.";render();return}
  busy("Guardando…");
  const imgs=[];let h;
  if(!prod&&f.file){h=await shaName(f.file);const r=await procImage(f.file,false,{});imgs.push(["img/"+h+".jpg",r.thumb])}
@@ -626,7 +669,7 @@ async function doOffer(){
   const prev=f.i>=0?{...S.O[f.i].o}:{},o={...prev};
   o.t=t;if(prod){o.ref=prod.o.n;if(prod.o.sq)o.sq=1;else delete o.sq;delete o.img}else{delete o.ref;if(h)o.img="img/"+h+".jpg"}
   const set=(k,v)=>{if(v)o[k]=v;else delete o[k]};
-  set("d",(f.d||"").trim());set("p",pr);set("off",(f.off||"").trim());set("until",f.until);
+  set("d",(f.d||"").trim());set("p",pr);set("off",(f.off||"").trim());set("until",f.until);set("from",f.from);
   if(o.off)o.chip="Oferta";else if(o.chip==="Oferta")delete o.chip;
   const nm=lowFirst(t);
   o.msg=prod&&!o.off?"¡Hola Fabiola! Quiero retirar "+(prod.o.g||"la")+" "+lowFirst(prod.o.n)+". ¿Está disponible?":"¡Hola Fabiola! Quiero aprovechar la oferta de "+nm+(o.off?" ("+o.off+")":"")+". ¿Está disponible?";
@@ -684,6 +727,7 @@ document.addEventListener("click",async ev=>{
   case"draftgo":{const d=R.draft;R.items=d.items.map(i=>({...newItem(i.blob),n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov,fx:i.fx,fy:i.fy,zm:i.zm}));R.cur=Math.min(d.cur||0,R.items.length-1);go("add2");break}
   case"draftdel":await kvDel("draft");R.draft=null;render();break;
   case"pickimg":$("#fimg").click();break;
+  case"applyall":{const s=R.items[R.cur];R.items.forEach((o,i)=>{if(i!==R.cur){o.c=s.c;o.s=s.s;o.z=s.z;o.zOn=s.zOn;o.p=s.p;o.pOn=s.pOn;o.ret=s.ret;o.nov=s.nov}});saveDraft();toast("Datos copiados a las otras fotos.");break}
   case"rmimg":R.items.splice(+el.dataset.i,1);saveDraft();render();break;
   case"to2":R.cur=0;go("add2");break;
   case"back1":go("add1");break;
@@ -714,6 +758,7 @@ document.addEventListener("click",async ev=>{
   case"discall":await kvDel("draft");await kvDel("pend");R.draft=null;R.pend=[];render();break;
   case"del":R.del=true;render();break;case"delno":R.del=false;render();break;
   case"delyes":await doDel();break;
+  case"pend":R.ok="";go("pend");break;
   case"cats":R.ok="";go("cats");break;
   case"catopen":R.cc=el.dataset.c;R.ren=null;R.fx={};R.ok="";go("cat1");break;
   case"catnewgo":R.fx={};go("catnew");break;

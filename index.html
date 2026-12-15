@@ -2661,7 +2661,7 @@ document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!==
 var IG="https://www.instagram.com/fabiola.cotillon",FB="https://www.facebook.com/share/1Jv8Tf93nW/"; // pegá acá los links de tus perfiles
 var PHONE="5492613730222"; // WhatsApp con código de país, sin + ni espacios
 // OFERTAS: agregá una línea por oferta. Si la lista está vacía, la sección no se muestra.
-// Campos: t (título), d (descripción), p (precio, ej "$25.000"), off (etiqueta, ej "20% OFF"), until (vence, "AAAA-MM-DD"), img (foto, opcional)
+// Campos: t (título), d (descripción), p (precio, ej "$25.000"), off (etiqueta, ej "20% OFF"), from (empieza, "AAAA-MM-DD", opcional), until (vence, "AAAA-MM-DD"), img (foto, opcional)
 var OFFERS=[
   // {t:"Combo cumple", d:"Piñata + centro de mesa", p:"$25.000", off:"20% OFF", until:"2026-12-31", img:""}
 
@@ -4846,7 +4846,7 @@ var oLive=[];
 function renderOffers(){
   var today=new Date();today.setHours(0,0,0,0);
   (typeof OFFERS!=="undefined"?OFFERS:[]).forEach(function(o){if(o&&o.ref&&!o.img){var pr=PRODUCTS.filter(function(x){return x.n===o.ref;})[0];if(pr)o.img=pr.img;}});
-  oLive=(typeof OFFERS!=="undefined"?OFFERS:[]).filter(function(o){if(!o||!o.t)return false;if(o.until){var d=new Date(o.until+"T23:59:59");if(!isNaN(d)&&d<today)return false;}return true;});
+  oLive=(typeof OFFERS!=="undefined"?OFFERS:[]).filter(function(o){if(!o||!o.t)return false;if(o.until){var d=new Date(o.until+"T23:59:59");if(!isNaN(d)&&d<today)return false;}if(o.from){var f=new Date(o.from+"T00:00:00");if(!isNaN(f)&&f>today)return false;}return true;});
   for(var i=oLive.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=oLive[i];oLive[i]=oLive[j];oLive[j]=x;}
   if(!oLive.length){oEl.hidden=true;return;}
   oEl.hidden=false;
