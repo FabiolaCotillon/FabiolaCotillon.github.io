@@ -407,7 +407,7 @@ async function adjDraw(){
 
 /* ===== estado de pantallas ===== */
 const R={screen:"home",pend:[],ok:"",items:[],cur:0,step:1,edit:null,q:"",cat:"",err:"",done:null,del:false,openBk:null};
-function go(s,extra){Object.assign(R,{screen:s,err:"",ok:""},extra||{});render();window.scrollTo(0,0)}
+function go(s,extra){Object.assign(R,{screen:s,err:"",ok:"",mk:null},extra||{});render();window.scrollTo(0,0)}
 const catName=id=>{const c=S.C.find(c=>c.id===id);return c?c.name:id};
 function subsOf(id){const c=S.C.find(c=>c.id===id);if(c&&c.subs&&c.subs.length)return c.subs;const seen={};prods().forEach(e=>{if(e.o.c===id&&e.o.s)seen[e.o.s]=1});
  return Object.keys(seen).map(k=>({id:k,name:S.CN[k]||(k==="otros"?"Otros":k)})).sort((a,b)=>a.name.localeCompare(b.name,"es"))}
@@ -498,6 +498,10 @@ function vAdd1(){
  ${R.items.length?`<b style="color:var(--mut);font-size:14px">${R.items.length} foto${R.items.length>1?"s":""} elegida${R.items.length>1?"s":""}</b><div class="grid3">${R.items.map((it,i)=>`<div class="th" style="background-image:url(${it.url})"><button data-a="rmimg" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}</div>`:""}
  <div class="sp"></div><button class="btn" data-a="to2" ${R.items.length?"":"disabled"}>Seguir</button></div>`}
 
+function mkBox(o){const f=R.fx||{},bx=(t,ph,v)=>`<div class="card"><b>${t}</b><input type="text" data-x="mkn" placeholder="${ph}" value="${esc(f.mkn||"")}" style="margin-top:8px"><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="mkno" style="flex:1;padding:11px">Cancelar</button><button class="btn" data-a="mkyes" style="flex:1;padding:11px">Crear</button></div></div>`;
+ if(R.mk==="cat")return bx("Categoría nueva","Ej: Souvenirs");
+ if(R.mk==="sub")return bx("Subcategoría nueva","Ej: Princesas rosa");
+ return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px"><button class="chip" data-a="mkcat" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:8px 10px">${ic("plus",15)}Categoría nueva</button>${o.c?`<button class="chip" data-a="mksub" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:8px 10px">${ic("plus",15)}Subcategoría nueva</button>`:""}</div>`}
 function vAdd2(){
  const it=R.items[R.cur],n=R.items.length,subs=subsOf(it.c);
  return hdr("Foto "+(R.cur+1)+" de "+n,"back1")+`<div class="pad">${vDots(2)}
@@ -507,6 +511,7 @@ function vAdd2(){
  <label class="f"><span>Nombre</span><input type="text" data-k="n" value="${esc(it.n)}" placeholder="Ej: Piñata de Bluey"></label>
  <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,it.c,"Elegir…")}</select></label>
  <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,it.s,"Ninguna")}</select></label></div>
+ ${mkBox(it)}
  <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",it.zOn)}</div><input type="text" data-k="z" value="${esc(it.z)}" placeholder="Ej: 50 cm" ${it.zOn?"":"disabled"}></div>
  <div><div class="sw"><span>Precio</span>${tg("pOn",it.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(it.p)}" placeholder="Ej: 12000" ${it.pOn?"":"disabled"}></div></div>
  <div class="note" style="margin-top:-4px">Lo que dejes oculto no se ve en la tarjeta. Sin precio, el cliente consulta por WhatsApp.</div>
@@ -576,6 +581,7 @@ function vEdit(){
  <label class="f"><span>Nombre</span><input type="text" data-k="n" value="${esc(w.n)}"></label>
  <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,w.c)}</select></label>
  <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,w.s,"Ninguna")}</select></label></div>
+ ${mkBox(w)}
  <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",w.zOn)}</div><input type="text" data-k="z" value="${esc(w.z)}" placeholder="Ej: 50 cm" ${w.zOn?"":"disabled"}></div>
  <div><div class="sw"><span>Precio</span>${tg("pOn",w.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(w.p)}" placeholder="Ej: 12000" ${w.pOn?"":"disabled"}></div></div>
  <div><div class="lbl">Estado en el sitio</div><div class="seg">${[["vis","Visible"],["so","Agotado"],["hide","Oculto"]].map(a=>`<button class="${w.st===a[0]?"on":""}" data-a="st" data-v="${a[0]}">${a[1]}</button>`).join("")}</div></div>
@@ -1036,6 +1042,18 @@ document.addEventListener("click",async ev=>{
   case"pend":R.ok="";go("pend");break;
   case"cats":R.ok="";go("cats");break;
   case"catopen":R.cc=el.dataset.c;R.ren=null;R.fx={};R.ok="";go("cat1");break;
+  case"mkcat":R.mk="cat";R.fx={};R.err="";render();setTimeout(()=>{const i=$("[data-x=mkn]");i&&i.focus()},30);break;
+  case"mksub":R.mk="sub";R.fx={};R.err="";render();setTimeout(()=>{const i=$("[data-x=mkn]");i&&i.focus()},30);break;
+  case"mkno":R.mk=null;R.fx={};R.err="";render();break;
+  case"mkyes":{const o=R.screen==="edit"?R.edit:R.items[R.cur],nm=((R.fx&&R.fx.mkn)||"").trim();
+   if(!nm){R.err="Escribí el nombre.";render();return}if(nm.length>40){R.err="El nombre es muy largo.";render();return}
+   if(R.mk==="cat"){
+    if(S.C.some(x=>norm(x.name)===norm(nm))){R.err="Ya hay una categoría con ese nombre. Elegila en la lista.";render();return}
+    let id=slug(nm),n=2;const used=new Set([...S.C.map(x=>x.id),"personalizados"]);while(used.has(id)){id=slug(nm,18)+n++}
+    await doCat("Creaste la categoría “"+nm+"”",[{k:"newcat",id,name:nm,sub:"Productos de "+nm+"."}],()=>{o.c=id;o.s="";R.mk=null;R.fx={};R.err="";saveDraft();render();toast("Categoría creada y elegida: “"+nm+"”.")});break}
+   const cid=o.c,subs=subsOf(cid);if(subs.some(x=>norm(x.name)===norm(nm))){R.err="Ya existe esa subcategoría. Elegila en la lista.";render();return}
+   let id=slug(nm),n=2;const used=new Set([...subs.map(x=>x.id),...Object.keys(S.CN||{})]);while(used.has(id)){id=slug(nm,18)+n++}
+   await doCat("Agregaste la subcategoría “"+nm+"”",[{k:"addsub",c:cid,id,name:nm}],()=>{o.c=cid;o.s=id;R.mk=null;R.fx={};R.err="";saveDraft();render();toast("Subcategoría creada y elegida: “"+nm+"”.")});break}
   case"catnewgo":R.fx={};go("catnew");break;
   case"catrensave":{const c=S.C.find(x=>x.id===R.cc),nm=(R.fx.catname!==undefined?R.fx.catname:c.name).trim();
    if(!nm){R.err="Falta el nombre.";render();return}if(nm.length>40){R.err="El nombre es muy largo.";render();return}
