@@ -1169,7 +1169,7 @@ async function doAdd(){
   const h=await shaName(it.file),{thumb,big}=await procImage(it.file,it.sq,it);
   imgs.push(["img/"+h+".jpg",thumb],["img/hd/"+h+".jpg",big]);
   const o={c:it.c};if(it.s)o.s=it.s;const g=modeG(it.c);if(g)o.g=g;o.n=it.n.trim();if(it.sq)o.sq=1;if(usesM(it.c))o.m=lowFirst(o.n);
-  o.d=modeD(it.c);o.p=it.pOn?parseInt(it.p,10):null;if(it.zOn&&it.z.trim())o.z=it.z.trim();if(it.nov)o.ad=today();o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";
+  o.d=modeD(it.c);o.p=it.pOn?parseInt(it.p,10):null;if(it.zOn&&it.z.trim())o.z=it.z.trim();if(it.nov)o.ad=today();o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";o.nw=1;
   newEntries.push({it,o})}
  const nN=newEntries.length,nE=ed.length;
  const label=[nN?"Agregaste "+nN+" producto"+(nN>1?"s":""):"",nE?"Editaste "+nE+" producto"+(nE>1?"s":""):""].filter(Boolean).join(" y ");
@@ -1223,7 +1223,7 @@ function applyEdit(w,e,h,xph){
  if(w.zOn&&w.z.trim())o.z=w.z.trim();else delete o.z;
  o.p=w.pOn?parseInt(w.p,10):null;
  delete o.so;delete o.hide;if(w.st==="so")o.so=1;if(w.st==="hide")o.hide=1;
- if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(w.sq)o.sq=1;else delete o.sq}
+ if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";o.nw=1;if(w.sq)o.sq=1;else delete o.sq}
  {const ph=[...(w.ph||[]),...(xph||[])];if(ph.length)o.ph=ph;else delete o.ph}
  if(w.nov&&!(o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5))o.ad=today();
  if(!w.nov&&o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5)delete o.ad;
