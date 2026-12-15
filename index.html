@@ -3351,6 +3351,9 @@ var PRODUCTS=[
   {c:"figuras",s:"mar",g:"el",n:"Coral amarillo",m:"coral amarillo",d:"Coral de telgopor con base, en degradé amarillo con brillo. Consultá colores, tamaño y tiempo de entrega.",p:null,ad:"2026-12-13",img:"img/f76f6682b4.jpg",big:"img/hd/f76f6682b4.jpg"},
 ];
 PRODUCTS=PRODUCTS.filter(function(p){return !p.hide;}); // hide:1 = oculto (lo maneja la herramienta de carga)
+var HIDSUB={}; // subcategorías ocultas, ej {"deco/lila":1} (lo maneja la herramienta de carga)
+PRODUCTS=PRODUCTS.filter(function(p){return !HIDSUB[p.c+"/"+p.s];});
+var AVISO={on:0,id:"",txt:"",desde:"",hasta:""}; // cartel del sitio (lo maneja la herramienta de carga)
 var CHAR_NAMES={tortugasninja:"Tortugas Ninja",vaquita:"Vaca Lola",minnie:"Minnie",stitch:"Stitch",mario:"Mario Bros",frozen:"Frozen",sanrio:"Sanrio",superheroes:"Superhéroes",vehiculos:"Vehículos",animalitos:"Animalitos",pawpatrol:"Paw Patrol",toystory:"Toy Story",campanita:"Campanita",espacio:"Espacio",futbol:"Fútbol",princesas:"Princesas",mariposas:"Mariposas",kpopdh:"KPop Demon Hunters",cars:"Cars",arcoiris:"Arcoíris",nick:"Nick (Zootopia)",caballito:"Caballito",granja:"La Granja",pollita:"Pollita rosa",rodete:"Chica con rodete",sonic:"Sonic",mickey:"Mickey",bluey:"Bluey",goku:"Goku",kuromi:"Kuromi",minecraft:"Minecraft",deadpool:"Deadpool",gabby:"Gabby’s Dollhouse",plimplim:"Plim Plim",unicornios:"Unicornios",dinosaurios:"Dinosaurios",bobesponja:"Bob Esponja",bossbaby:"Jefe en pañales",pooh:"Winnie Pooh",up:"Up",sailormoon:"Sailor Moon",frutillita:"Frutillita",reyleon:"El Rey León",demonslayer:"Demon Slayer",looney:"Looney Tunes",dragon:"Cómo entrenar a tu dragón",onepiece:"One Piece",transformers:"Transformers",monsters:"Monsters Inc."};
 // ====== FIN DATOS ======
 
@@ -5690,6 +5693,18 @@ html.lbo.lbo body .lb.lb .lb-more #lbmt[hidden]~#lbst,html.lbo.lbo body .lb.lb .
 .lb:not([hidden]) .lb-more>*{flex:none}
 html.lbo{overflow:hidden;overscroll-behavior:none}}
 @media (min-width:1024px) and (max-height:900px){.lb:not([hidden]) .lb-thumbs button{width:60px;height:75px}.lb:not([hidden]) .lb-more{gap:8px;padding:16px 20px 18px}}
+/* ===== cartel de aviso del sitio (lo carga Fabiola desde la herramienta) ===== */
+.avbar{position:fixed;z-index:70;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;margin:0 auto;max-width:460px;display:flex;align-items:flex-start;gap:12px;padding:13px 12px 13px 14px;border-radius:22px;background:linear-gradient(120deg,#F1E6FA 0%,#FBF1E2 100%);color:#46345B;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 14px 30px rgba(98,64,128,.24),0 2px 6px rgba(98,64,128,.12);opacity:0;transform:translateY(-14px);transition:opacity .3s ease,transform .3s ease}
+.avbar.on{opacity:1;transform:none}
+.avbar[hidden]{display:none}
+.avbar .av-ic{flex:none;width:38px;height:38px;border-radius:50%;background:#B68FC4;color:#46345B;display:grid;place-items:center}
+.avbar .av-ic svg{width:20px;height:20px}
+.avbar .av-tx{flex:1;min-width:0;font:600 .95rem/1.35 "Fredoka",system-ui,sans-serif;overflow-wrap:anywhere;padding-top:1px}
+.avbar .av-x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:rgba(70,52,91,.1);color:#46345B;display:grid;place-items:center;cursor:pointer;margin:-2px 0 0}
+.avbar .av-x svg{width:16px;height:16px}
+@media (min-width:1024px){.avbar{top:84px;max-width:520px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .avbar{background:linear-gradient(120deg,#41304F 0%,#33263F 100%);color:#F5EFF9;border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.5)}:root:not([data-theme="light"]) .avbar .av-ic{background:#C3A0D2;color:#2E1B45}:root:not([data-theme="light"]) .avbar .av-x{background:rgba(255,255,255,.14);color:#F5EFF9}}
+:root[data-theme="dark"] .avbar{background:linear-gradient(120deg,#41304F 0%,#33263F 100%);color:#F5EFF9;border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.5)}:root[data-theme="dark"] .avbar .av-ic{background:#C3A0D2;color:#2E1B45}:root[data-theme="dark"] .avbar .av-x{background:rgba(255,255,255,.14);color:#F5EFF9}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
@@ -5760,6 +5775,23 @@ html.lbo{overflow:hidden;overscroll-behavior:none}}
   scan(document);
   try{new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1)return;if(n.matches&&n.matches(SEL))place(n);else scan(n);});if(m.type==="attributes")place(m.target);});}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});}catch(e){}
   var rt=null;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){scan(document);},200);});
+})();
+
+/* ===== cartel de aviso del sitio ===== */
+(function(){
+  try{
+    var A=typeof AVISO!=="undefined"?AVISO:null;if(!A||!A.on||!A.txt)return;
+    var d=new Date(),pad=function(n){return(n<10?"0":"")+n;},hoy=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    if(A.desde&&hoy<A.desde)return;if(A.hasta&&hoy>A.hasta)return;
+    var key="fcAv"+(A.id||"x"),seen=false;try{seen=localStorage.getItem(key)==="1";}catch(e){}
+    if(seen)return;
+    var b=document.createElement("div");b.className="avbar";b.id="avbar";b.setAttribute("role","status");b.hidden=true;
+    b.innerHTML='<span class="av-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="av-tx"></span><button type="button" class="av-x" aria-label="Cerrar aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    b.querySelector(".av-tx").textContent=A.txt;
+    b.querySelector(".av-x").addEventListener("click",function(){b.classList.remove("on");setTimeout(function(){b.hidden=true;},320);try{localStorage.setItem(key,"1");}catch(e){}});
+    document.body.appendChild(b);
+    setTimeout(function(){b.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add("on");});});},1200);
+  }catch(e){}
 })();
 </script>
 </body>

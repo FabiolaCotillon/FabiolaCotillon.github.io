@@ -29,6 +29,11 @@ h1,h2{font-family:Poppins,"Fredoka",system-ui,sans-serif;margin:0}
 label.f{display:block}
 .f>span,.lbl{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
 input[type=text],input[type=password],select,input[type=search]{width:100%;background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px 14px;font-weight:600;font-size:16px;font-family:inherit;color:var(--ink)}
+textarea{width:100%;background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px 14px;font-weight:600;font-size:16px;font-family:inherit;color:var(--ink);resize:vertical;min-height:84px;box-sizing:border-box}
+input[type=date]{width:100%;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:600;font-size:16px;font-family:inherit;color:var(--ink);box-sizing:border-box;min-height:50px}
+.lnkb{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.avp{background:linear-gradient(120deg,#F1E6FA,#FBF1E2);border-radius:20px;padding:13px 14px;display:flex;gap:12px;align-items:flex-start;color:#46345B;font-weight:600;line-height:1.35}
+.avp .ic2{flex:none;width:36px;height:36px;border-radius:50%;background:#B68FC4;display:grid;place-items:center}
 input:disabled{background:#F0E7F4;color:#A592B0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sw{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:22px}
@@ -84,6 +89,7 @@ a.lnk{color:var(--pri);font-weight:700;cursor:pointer;background:none;border:0;f
 <div id="app"></div>
 <input type="file" id="fimg" accept="image/*" multiple hidden>
 <input type="file" id="fone" accept="image/*" hidden>
+<input type="file" id="foff" accept="image/*" hidden>
 <input type="file" id="fsite" accept=".html,.js" multiple hidden>
 <script>
 "use strict";
@@ -188,6 +194,9 @@ function load(idx,sw){
  S.C=(new Function("return ["+idx.slice(cr.a,cr.b)+"\n]"))();
  const cn=idx.match(/var CHAR_NAMES=(\{[^;]*\});/);S.CN={};try{if(cn)S.CN=(new Function("return "+cn[1]))()}catch(e){}
  const gm=idx.match(/var GROUPS=/);
+ S.AV={on:0,id:"",txt:"",desde:"",hasta:""};try{const m=idx.match(/^var AVISO=(\{.*\});/m);if(m)S.AV={...S.AV,...(new Function("return "+m[1]))()}}catch(e){}
+ S.HS={};S.hasHS=/^var HIDSUB=/m.test(idx);try{const m=idx.match(/^var HIDSUB=(\{.*?\});/m);if(m)S.HS=(new Function("return "+m[1]))()}catch(e){}
+ S.X={};
  if(!S.P.some(e=>e.o))throw new Error("No encontré productos en el archivo")}
 const prods=()=>S.P.filter(e=>e.o&&!e.del);
 function buildIndex(){
@@ -198,20 +207,60 @@ function buildIndex(){
  const first=S.pr.a>S.or.a;
  const parts=first?[[S.pr,mk(S.P)],[S.or,mkO(S.O)]]:[[S.or,mkO(S.O)],[S.pr,mk(S.P)]];
  for(const [r,body] of parts)t=t.slice(0,r.a)+body+t.slice(r.b);
- return t}
+ return applyX(t)}
 const OK=["t","ref","d","p","off","until","img","r","sq","msg"];
 const offSer=o=>"{"+[...OK.filter(k=>o[k]!==undefined&&o[k]!==false),...Object.keys(o).filter(k=>!OK.includes(k)&&o[k]!==undefined&&o[k]!==false)].map(k=>k+":"+JSON.stringify(o[k])).join(",")+"}";
 function checkIndex(t){
  const a=region(t,"var PRODUCTS=["),b=region(t,"var OFFERS=[");
  const P=(new Function("return ["+t.slice(a.a,a.b)+"\n]"))(),O=(new Function("return ["+t.slice(b.a,b.b)+"\n]"))();
  if(!P.length)throw new Error("La lista de productos quedó vacía");
+ {const c=region(t,"var CATS=[");const C=(new Function("return ["+t.slice(c.a,c.b)+"\n]"))();if(!C.length)throw new Error("La lista de categorías quedó vacía");if(!/^var NAV_ORDER=\[.*\];/m.test(t))throw new Error("No encuentro el orden del menú");if(/^var AVISO=/m.test(t)){const m=t.match(/^var AVISO=(\{.*\});/m);if(!m)throw new Error("El aviso quedó mal escrito");(new Function("return "+m[1]))()}}
  return {P,O}}
 function bumpSw(sw){const m=sw.match(/\bV="fabiola-v(\d+)"/);if(!m)throw new Error("No encuentro la versión en sw.js");return sw.replace(m[0],'V="fabiola-v'+(+m[1]+1)+'"')}
+
+
+/* ===== cambios de categorías, subcategorías y aviso (se aplican sobre el texto del sitio) ===== */
+const jsonS=o=>JSON.stringify(o).replace(/</g,"\\u003c");
+function matchEnd(t,i,open,close){let d=0,q=null;for(let k=i;k<t.length;k++){const c=t[k];if(q){if(c==="\\")k++;else if(c===q)q=null;continue}
+ if(c==='"'||c==="'"){q=c;continue}if(c===open)d++;else if(c===close){d--;if(!d)return k}}throw new Error("El archivo del sitio tiene una parte que no entiendo (llaves sin cerrar).")}
+function catSpan(t,id){const r=region(t,"var CATS=[");const s=t.indexOf('\n  {id:"'+id+'",',r.a-1);if(s<0||s>r.b)throw new Error("No encuentro la categoría “"+id+"” en el sitio.");const a=s+1;return [a,matchEnd(t,a,"{","}")+1]}
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function cnSet(t,id,name){const m=t.match(/var CHAR_NAMES=\{/);if(!m)throw new Error("No encuentro la lista de nombres de personajes.");
+ const re=new RegExp('([{,]\\s*)'+rx(id)+':"(?:[^"\\\\]|\\\\.)*"');
+ if(re.test(t))return t.replace(re,(a,p)=>p+id+":"+JSON.stringify(name));
+ const i=m.index+m[0].length;return t.slice(0,i)+id+":"+JSON.stringify(name)+","+t.slice(i)}
+function catOp(t,op){
+ if(op.k==="addsub"){
+  if(op.c==="pinatas")return cnSet(t,op.id,op.name);
+  const [a,b]=catSpan(t,op.c),e=t.slice(a,b),sub="{id:"+JSON.stringify(op.id)+",name:"+JSON.stringify(op.name)+"}",si=e.indexOf("subs:[");
+  let ne;if(si<0)ne=e.slice(0,-1)+",subs:["+sub+"]}";else{const o=si+5,c=matchEnd(e,o,"[","]"),inner=e.slice(o+1,c).trim();ne=e.slice(0,c)+(inner&&!/,$/.test(inner)?",":"")+sub+e.slice(c)}
+  return t.slice(0,a)+ne+t.slice(b)}
+ if(op.k==="rensub"){
+  if(op.c!=="pinatas"){const [a,b]=catSpan(t,op.c),e=t.slice(a,b),re=new RegExp('(\\{id:'+rx(JSON.stringify(op.id))+',name:)"(?:[^"\\\\]|\\\\.)*"');
+   if(re.test(e))return t.slice(0,a)+e.replace(re,(m,p)=>p+JSON.stringify(op.name))+t.slice(b)}
+  return cnSet(t,op.id,op.name)}
+ if(op.k==="rencat"){const [a,b]=catSpan(t,op.id);let e=t.slice(a,b);
+  e=e.replace(/(\bname:)"(?:[^"\\]|\\.)*"/,(m,p)=>p+JSON.stringify(op.name));e=e.replace(/(\bshort:)"(?:[^"\\]|\\.)*"/,(m,p)=>p+JSON.stringify(op.name));
+  return t.slice(0,a)+e+t.slice(b)}
+ if(op.k==="newcat"){const r=region(t,"var CATS=[");
+  const ent="{id:"+JSON.stringify(op.id)+",name:"+JSON.stringify(op.name)+",short:"+JSON.stringify(op.name)+",sub:"+JSON.stringify(op.sub)+",subs:[]}";
+  t=t.slice(0,r.b)+",\n  "+ent+t.slice(r.b);
+  const m=t.match(/^var NAV_ORDER=\[(.*)\];/m);if(!m)throw new Error("No encuentro el orden del menú.");
+  const at=m.index+m[0].length-2;return t.slice(0,at)+","+JSON.stringify(op.id)+t.slice(at)}
+ return t}
+function applyX(t){
+ const X=S.X||{};
+ if(X.av){const line="var AVISO="+jsonS(X.av)+"; // cartel del sitio (lo maneja la herramienta de carga)";
+  if(/^var AVISO=.*$/m.test(t))t=t.replace(/^var AVISO=.*$/m,()=>line);else t=t.replace("var OFFERS=[",()=>line+"\nvar OFFERS=[")}
+ if(X.hs){if(!/^var HIDSUB=.*$/m.test(t))throw new Error("Este sitio todavía no sabe ocultar subcategorías. Pedime que lo actualice.");
+  t=t.replace(/^var HIDSUB=.*$/m,()=>"var HIDSUB="+jsonS(X.hs)+"; // subcategorías ocultas (lo maneja la herramienta de carga)")}
+ for(const op of X.cats||[])t=catOp(t,op);
+ return t}
 
 /* ===== guardar ===== */
 async function commit(label,imgs,mutate){
  /* mutate() cambia S.P / S.O; si algo falla antes de escribir, se deshace */
- const snapP=S.P.map(e=>({...e,o:e.o?{...e.o}:null})),snapO=S.O.map(e=>({...e,o:e.o?{...e.o}:null}));
+ const snapP=S.P.map(e=>({...e,o:e.o?{...e.o}:null})),snapO=S.O.map(e=>({...e,o:e.o?{...e.o}:null})),snapX=JSON.parse(JSON.stringify(S.X||{}));
  try{
   mutate();
   const nidx=buildIndex();checkIndex(nidx);
@@ -222,7 +271,7 @@ async function commit(label,imgs,mutate){
   await FS.flush("Herramienta: "+label);
   load(nidx,nsw);
   return {files:[["index.html","actualizado"],["sw.js","versión "+nsw.match(/fabiola-v(\d+)/)[1]],...(imgs.length?[["img/ y img/hd/",imgs.length+" fotos"]]:[])]}
- }catch(e){S.P=snapP;S.O=snapO;FS.pend.clear();throw e}}
+ }catch(e){S.P=snapP;S.O=snapO;S.X=snapX;FS.pend.clear();throw e}}
 
 /* ===== fotos ===== */
 async function shaName(file){const buf=await file.arrayBuffer();
@@ -318,9 +367,9 @@ function vHome(){
  <button class="mc" data-a="add"><span class="ic">${ic("plus",24)}</span><span style="flex:1"><b>Agregar productos</b><small>Subí fotos y completá los datos.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="list"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Editar productos</b><small>Precio, foto, agotado u ocultar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="bk"><span class="ic">${ic("undo",24)}</span><span style="flex:1"><b>Respaldos y deshacer</b><small>Volver a una versión anterior.</small></span>${ic("chev",20)}</button>
- <div class="mc off"><span class="ic">${ic("grid",24)}</span><span style="flex:1"><b>Categorías y subcategorías</b><small>Próximamente</small></span></div>
- <div class="mc off"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Ofertas</b><small>Próximamente</small></span></div>
- <div class="mc off"><span class="ic">${ic("bell",24)}</span><span style="flex:1"><b>Aviso del sitio</b><small>Próximamente</small></span></div>
+ <button class="mc" data-a="cats"><span class="ic">${ic("grid",24)}</span><span style="flex:1"><b>Categorías y subcategorías</b><small>Agregar, renombrar u ocultar.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="offers"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Ofertas</b><small>Descuentos y listas para retirar.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="aviso"><span class="ic">${ic("bell",24)}</span><span style="flex:1"><b>Aviso del sitio</b><small>Cartel en la página y notificación.</small></span>${ic("chev",20)}</button>
  <div class="note" style="margin-top:4px">Sitio cargado: ${prods().length} productos · ${FS.mode==="zip"?"modo sin carpeta (te doy un zip al final)":FS.mode==="gh"?"conectado a GitHub ("+esc(FS.gh.owner)+"/"+esc(FS.gh.repo)+"): lo que guardes se publica solo":"escribe directo en tu carpeta"}.</div>
  ${FS.mode==="gh"?`<div class="note">Si después cargás desde la compu, primero tocá “Fetch origin” y “Pull” en GitHub Desktop. <a class="lnk" data-a="ghout">Desconectar</a></div>`:""}</div>`}
 
@@ -454,7 +503,9 @@ async function render(){
   if(!S.P.length)h=R.screen==="ghsetup"?vGhSetup():vConnect();
   else switch(R.screen){
    case"home":h=vHome();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
-   case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;default:h=vHome()}
+   case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
+   case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
+   case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
  app.innerHTML=h;hydrate();adjDraw()}
 async function hydrate(){for(const el of [...document.querySelectorAll("[data-img]")]){const u=FS.imgUrl(el.dataset.img)||await FS.blobUrl(el.dataset.img);if(u)el.style.backgroundImage="url('"+u+"')"}}
@@ -491,6 +542,129 @@ async function connectGh(cfg,save){
 async function init(){
  try{R.last=await kvGet("dir");R.ghSaved=await kvGet("gh")}catch(e){}
  render()}
+
+
+/* ===== categorías y subcategorías ===== */
+const nSub=(c,s)=>prods().filter(e=>e.o.c===c&&(e.o.s||"")===s).length;
+const nCat=c=>prods().filter(e=>e.o.c===c).length;
+const slug=(s,max=22)=>norm(s).replace(/ /g,"").slice(0,max)||"nueva";
+function vCats(){
+ return hdr("Categorías","home")+`<div class="pad">
+ ${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <button class="btn" data-a="catnewgo">${ic("plus",20)}Crear categoría nueva</button>
+ <div class="lbl" style="letter-spacing:.04em">TOCÁ UNA PARA VER Y CAMBIAR SUS SUBCATEGORÍAS</div>
+ ${S.C.map(c=>`<button class="row" data-a="catopen" data-c="${esc(c.id)}" style="margin-bottom:10px"><span style="flex:1;min-width:0"><b>${esc(c.name)}</b><small>${nCat(c.id)} producto${nCat(c.id)===1?"":"s"} · ${subsOf(c.id).length} subcategoría${subsOf(c.id).length===1?"":"s"}</small></span>${ic("chev",20)}</button>`).join("")}</div>`}
+function vCat1(){
+ const c=S.C.find(x=>x.id===R.cc);if(!c)return vCats();
+ const subs=subsOf(c.id),f=R.fx||{};
+ return hdr(esc(c.name),"cats")+`<div class="pad">
+ ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="card"><label class="f"><span>Nombre de la categoría</span><input type="text" data-x="catname" value="${esc(f.catname!==undefined?f.catname:c.name)}"></label>
+ <button class="btn out" data-a="catrensave" style="margin-top:10px">Guardar nombre</button></div>
+ <div class="lbl" style="letter-spacing:.04em">SUBCATEGORÍAS</div>
+ ${subs.length?subs.map(s=>{const hid=!!S.HS[c.id+"/"+s.id],n=nSub(c.id,s.id);
+  return `<div class="card"><div class="pr"><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(s.name)}</b><div class="note" style="padding:0;margin-top:2px">${n} producto${n===1?"":"s"}${hid?" · <b>Oculta en el sitio</b>":""}</div></div></div>
+  ${R.ren&&R.ren.id===s.id?`<div style="margin-top:10px"><input type="text" data-x="ren" value="${esc(f.ren!==undefined?f.ren:s.name)}"><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="subrenno" style="flex:1;padding:11px">Cancelar</button><button class="btn" data-a="subrensave" data-s="${esc(s.id)}" style="flex:1;padding:11px">Guardar</button></div></div>`
+  :`<div style="display:flex;gap:10px;margin-top:10px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="subren" data-s="${esc(s.id)}">Renombrar</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="subhide" data-s="${esc(s.id)}">${hid?"Mostrar en el sitio":"Ocultar del sitio"}</button></div>`}</div>`}).join(""):'<div class="note">Esta categoría todavía no tiene subcategorías.</div>'}
+ <div class="card"><b>Agregar subcategoría</b><div class="note" style="padding:0;margin:4px 0 8px">Aparece en el sitio cuando le cargues el primer producto${c.id==="pinatas"?" (en piñatas, con 3 fotos o más tiene su propio lugar; con menos va a “Otros”)":""}.</div>
+ <input type="text" data-x="newsub" placeholder="Ej: Princesas rosa" value="${esc(f.newsub||"")}"><button class="btn" data-a="subadd" style="margin-top:10px">${ic("plus",20)}Agregar</button></div>
+ <div class="note">Ocultar saca la subcategoría y todos sus productos del sitio, sin borrarlos. Los podés volver a mostrar cuando quieras.</div></div>`}
+function vCatNew(){const f=R.fx||{};
+ return hdr("Categoría nueva","cats")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Nombre</span><input type="text" data-x="cname" placeholder="Ej: Souvenirs" value="${esc(f.cname||"")}"></label>
+ <label class="f"><span>Frase corta (debajo del título)</span><input type="text" data-x="csub" placeholder="Ej: Recuerdos para tus invitados." value="${esc(f.csub||"")}"></label>
+ <button class="btn" data-a="catcreate">Crear categoría</button>
+ <div class="note">La categoría aparece en el menú del sitio cuando le cargues productos (elegila en “Agregar productos”).</div></div>`}
+async function doCat(label,ops,after){
+ busy("Guardando…");
+ try{const res=await commit(label,[],()=>{S.X.cats=[...(S.X.cats||[]),...ops]});busy();after&&after(res)}catch(e){busy();throw e}}
+const okGo=(s,msg)=>{go(s,{ok:msg});toast(msg)};
+
+/* ===== ofertas ===== */
+const dmy=u=>{const p=(u||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""};
+const offImg=o=>o.img||(o.ref?((prods().find(e=>e.o.n===o.ref)||{o:{}}).o.img||""):"");
+function vOffers(){
+ const L=S.O.map((e,i)=>({e,i})).filter(x=>x.e.o&&!x.e.del&&x.e.o.t);
+ const td=today();
+ return hdr("Ofertas","home")+`<div class="pad">
+ ${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <button class="btn" data-a="ofnew">${ic("plus",20)}Nueva oferta</button>
+ <div class="lbl" style="letter-spacing:.04em">AHORA EN EL SITIO (${L.length})</div>
+ ${L.length?L.map(({e,i})=>{const o=e.o,old=o.until&&o.until<td;
+  return `<button class="row" data-a="ofedit" data-i="${i}" style="margin-bottom:10px"><span class="pr ${old?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(offImg(o))}"></span><span style="min-width:0"><b>${esc(o.t)}</b><small>${esc([o.off?"Oferta · "+o.off:"Lista para retirar",o.p||"",o.until?(old?"Venció el ":"Hasta el ")+dmy(o.until):""].filter(Boolean).join(" · "))}</small></span></span>${ic("chev",20)}</button>`}).join(""):'<div class="note">No hay ofertas cargadas.</div>'}
+ <div class="note">Las que tienen fecha vencida dejan de mostrarse solas. Para una “lista para retirar” de un producto, también podés usar el interruptor en Editar productos.</div></div>`}
+function openOffer(i){
+ const o=i>=0?S.O[i].o:{};
+ R.of={i,ref:o.ref||"",t:o.t||"",d:o.d||"",p:o.p||"",off:o.off||"",until:o.until||"",file:null,url:null,img:o.img||""};R.fx={};R.del=false;go("offer")}
+function vOffer(){
+ const f=R.of,prod=prods().find(e=>norm(e.o.n)===norm(f.ref)),edit=f.i>=0;
+ const im=f.url||(prod?"":""),pimg=prod?prod.o.img:(f.img||"");
+ return hdr(edit?"Editar oferta":"Nueva oferta","offers")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Producto del sitio (opcional)</span><input type="text" data-x="ref" list="oprod" placeholder="Escribí para buscar…" value="${esc(f.ref)}" autocomplete="off"></label>
+ <datalist id="oprod">${prods().map(e=>`<option value="${esc(e.o.n)}"></option>`).join("")}</datalist>
+ <div class="note" style="padding:0">${prod?"Va a usar la foto de ese producto.":"Si no elegís un producto, escribí el título y subí una foto."}</div>
+ <label class="f"><span>Título</span><input type="text" data-x="t" placeholder="Ej: Combo cumple" value="${esc(f.t)}"></label>
+ <label class="f"><span>Descripción</span><input type="text" data-x="d" placeholder="Ej: Piñata + centro de mesa" value="${esc(f.d)}"></label>
+ <div class="two"><label class="f"><span>Precio</span><input type="text" data-x="p" inputmode="decimal" placeholder="Ej: 25000" value="${esc(f.p)}"></label>
+ <label class="f"><span>Descuento</span><input type="text" data-x="off" placeholder="Ej: 20% OFF" value="${esc(f.off)}"></label></div>
+ <label class="f"><span>Válida hasta (opcional)</span><input type="date" data-x="until" value="${esc(f.until)}"></label>
+ ${prod?"":`<div><div class="lbl">Foto</div><div class="pv"><div class="im" ${im?`style="background-image:url('${esc(im)}')"`:`data-img="${esc(pimg)}"`}></div><div style="flex:1"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="ofpickimg">${im||pimg?"Cambiar foto":"Elegir foto"}</button></div></div></div>`}
+ <div class="sp"></div><button class="btn" data-a="ofsave">Guardar y publicar ahora</button>
+ ${edit?(R.del?`<div class="card" style="text-align:center"><b>¿Sacar esta oferta del sitio?</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="ofdelno" style="flex:1">No</button><button class="btn bad" data-a="ofdelyes" style="flex:1">Sí, sacar</button></div></div>`:`<button class="btn bad" data-a="ofdel">${ic("trash",18)}Sacar esta oferta</button>`):""}
+ <div class="note">Cuando hay descuento, la tarjeta muestra la etiqueta de oferta. Quienes la ven la piden por WhatsApp.</div></div>`}
+async function doOffer(){
+ const f=R.of,prod=prods().find(e=>norm(e.o.n)===norm(f.ref));
+ const t=(f.t||"").trim()||(prod?prod.o.n:"");
+ if(!t){R.err="Falta el título.";render();return}
+ if(f.until&&!/^\d{4}-\d{2}-\d{2}$/.test(f.until)){R.err="La fecha no es válida.";render();return}
+ busy("Guardando…");
+ const imgs=[];let h;
+ if(!prod&&f.file){h=await shaName(f.file);const r=await procImage(f.file,false,{});imgs.push(["img/"+h+".jpg",r.thumb])}
+ let pr=(f.p||"").trim();if(/^\d+([.,]\d+)?$/.test(pr))pr="$"+Number(pr.replace(",",".")).toLocaleString("es-AR");
+ const label=(f.i>=0?"Cambiaste la oferta “":"Agregaste la oferta “")+t+"”";
+ try{await commit(label,imgs,()=>{
+  const prev=f.i>=0?{...S.O[f.i].o}:{},o={...prev};
+  o.t=t;if(prod){o.ref=prod.o.n;if(prod.o.sq)o.sq=1;else delete o.sq;delete o.img}else{delete o.ref;if(h)o.img="img/"+h+".jpg"}
+  const set=(k,v)=>{if(v)o[k]=v;else delete o[k]};
+  set("d",(f.d||"").trim());set("p",pr);set("off",(f.off||"").trim());set("until",f.until);
+  if(o.off)o.chip="Oferta";else if(o.chip==="Oferta")delete o.chip;
+  const nm=lowFirst(t);
+  o.msg=prod&&!o.off?"¡Hola Fabiola! Quiero retirar "+(prod.o.g||"la")+" "+lowFirst(prod.o.n)+". ¿Está disponible?":"¡Hola Fabiola! Quiero aprovechar la oferta de "+nm+(o.off?" ("+o.off+")":"")+". ¿Está disponible?";
+  if(f.i>=0){S.O[f.i].o=o;S.O[f.i].dirty=true}else{let last=-1;S.O.forEach((e,i)=>{if(e.o)last=i});S.O.splice(last+1,0,{raw:"",o,dirty:true,del:false})}})}
+ catch(e){busy();throw e}
+ busy();if(R.of.url)URL.revokeObjectURL(R.of.url);R.of=null;okGo("offers","Oferta publicada: “"+t+"”.")}
+async function doOfferDel(){
+ const e=S.O[R.of.i],t=e.o.t;busy("Sacando…");
+ try{await commit("Sacaste la oferta “"+t+"”",[],()=>{e.del=true})}catch(x){busy();throw x}
+ busy();R.of=null;okGo("offers","Oferta sacada: “"+t+"”.")}
+
+/* ===== aviso del sitio ===== */
+function openAviso(){const a=S.AV;R.fx={avTxt:a.txt||"",avDesde:a.desde||"",avHasta:a.hasta||"",avPush:""};go("aviso")}
+function avState(){const a=S.AV,td=today();if(!a.on||!a.txt)return["Sin aviso en el sitio",""];if(a.hasta&&a.hasta<td)return["El aviso venció el "+dmy(a.hasta),""];if(a.desde&&a.desde>td)return["Se mostrará desde el "+dmy(a.desde),"ok"];return["Mostrándose ahora en el sitio","ok"]}
+function vAviso(){
+ const f=R.fx,[st,k]=avState(),txt=f.avTxt||"";
+ return hdr("Aviso del sitio","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="card"><b>Cartel en la página</b><div style="margin-top:6px"><span class="pill ${k?"":"off"}">${esc(st)}</span></div>
+ <label class="f" style="margin-top:12px"><span>Mensaje (corto)</span><textarea data-x="avTxt" maxlength="160" placeholder="Ej: El sábado 26 cerramos. ¡Felices fiestas!">${esc(txt)}</textarea></label>
+ <div class="two" style="margin-top:10px"><label class="f"><span>Mostrar desde</span><input type="date" data-x="avDesde" value="${esc(f.avDesde)}"></label><label class="f"><span>Hasta</span><input type="date" data-x="avHasta" value="${esc(f.avHasta)}"></label></div>
+ <div class="note" style="padding:0;margin:6px 0 10px">Las fechas son opcionales. Sin “hasta”, se queda hasta que lo saques.</div>
+ <div class="lbl">Así se ve</div><div class="avp"><span class="ic2">${ic("bell",18)}</span><span id="avprev">${esc(txt)||"Tu mensaje va a aparecer acá."}</span></div>
+ <button class="btn" data-a="avsave" style="margin-top:12px">Publicar el cartel</button>
+ ${S.AV.on?`<button class="btn out" data-a="avoff" style="margin-top:10px">Sacar el cartel</button>`:""}</div>
+ <div class="card"><b>Notificación al celular</b><div class="note" style="padding:0;margin:4px 0 8px">Les llega a quienes activaron los avisos. Por seguridad no se envía desde acá: copiá el texto, abrí OneSignal y pegalo en “Nuevo mensaje push”.</div>
+ <textarea data-x="avPush" maxlength="120" placeholder="Ej: ¡Nuevas piñatas! Entrá a verlas.">${esc(f.avPush||"")}</textarea>
+ <button class="btn out" data-a="avcopy" style="margin-top:10px">Copiar texto</button>
+ <a class="btn lnkb" href="https://dashboard.onesignal.com/apps" target="_blank" rel="noopener" style="margin-top:10px">Abrir OneSignal</a></div>
+ </div>`}
+async function doAviso(on){
+ const f=R.fx,txt=(f.avTxt||"").trim();
+ if(on&&!txt){R.err="Escribí el mensaje del cartel.";render();return}
+ if(on&&f.avDesde&&f.avHasta&&f.avHasta<f.avDesde){R.err="La fecha “hasta” es anterior a “desde”.";render();return}
+ busy("Guardando…");
+ try{await commit(on?"Publicaste el aviso del sitio":"Sacaste el aviso del sitio",[],()=>{
+  S.X.av=on?{on:1,id:String(Date.now()),txt,desde:f.avDesde||"",hasta:f.avHasta||""}:{...S.AV,on:0}})}
+ catch(e){busy();throw e}
+ busy();okGo("aviso",on?"Aviso publicado.":"Aviso sacado del sitio.");R.fx={avTxt:S.AV.txt||"",avDesde:S.AV.desde||"",avHasta:S.AV.hasta||"",avPush:f.avPush||""};render()}
 
 /* ===== eventos ===== */
 document.addEventListener("click",async ev=>{
@@ -540,21 +714,65 @@ document.addEventListener("click",async ev=>{
   case"discall":await kvDel("draft");await kvDel("pend");R.draft=null;R.pend=[];render();break;
   case"del":R.del=true;render();break;case"delno":R.del=false;render();break;
   case"delyes":await doDel();break;
+  case"cats":R.ok="";go("cats");break;
+  case"catopen":R.cc=el.dataset.c;R.ren=null;R.fx={};R.ok="";go("cat1");break;
+  case"catnewgo":R.fx={};go("catnew");break;
+  case"catrensave":{const c=S.C.find(x=>x.id===R.cc),nm=(R.fx.catname!==undefined?R.fx.catname:c.name).trim();
+   if(!nm){R.err="Falta el nombre.";render();return}if(nm.length>40){R.err="El nombre es muy largo.";render();return}
+   if(S.C.some(x=>x.id!==c.id&&norm(x.name)===norm(nm))){R.err="Ya hay otra categoría con ese nombre.";render();return}
+   if(nm===c.name){R.err="";R.ok="";render();toast("El nombre es el mismo.");return}
+   await doCat("Cambiaste el nombre de la categoría “"+c.name+"”",[{k:"rencat",id:c.id,name:nm}],()=>{R.fx={};okGo("cat1","Nombre cambiado: “"+nm+"”.")});break}
+  case"subren":{const s=subsOf(R.cc).find(x=>x.id===el.dataset.s);R.ren={id:s.id};R.fx={ren:s.name};R.err="";render();break}
+  case"subrenno":R.ren=null;R.fx={};R.err="";render();break;
+  case"subrensave":{const sid=el.dataset.s,s=subsOf(R.cc).find(x=>x.id===sid),nm=(R.fx.ren||"").trim();
+   if(!nm){R.err="Falta el nombre.";render();return}if(nm.length>40){R.err="El nombre es muy largo.";render();return}
+   if(subsOf(R.cc).some(x=>x.id!==sid&&norm(x.name)===norm(nm))){R.err="Ya hay otra subcategoría con ese nombre en esta categoría.";render();return}
+   await doCat("Renombraste la subcategoría “"+s.name+"”",[{k:"rensub",c:R.cc,id:sid,name:nm}],()=>{R.ren=null;R.fx={};okGo("cat1","Nombre cambiado: “"+nm+"”.")});break}
+  case"subhide":{const sid=el.dataset.s,key=R.cc+"/"+sid,s=subsOf(R.cc).find(x=>x.id===sid),hs={...S.HS};if(hs[key])delete hs[key];else hs[key]=1;
+   const hid=!!hs[key];busy("Guardando…");
+   try{await commit((hid?"Ocultaste":"Mostraste")+" la subcategoría “"+s.name+"”",[],()=>{S.X.hs=hs})}catch(e){busy();throw e}
+   busy();okGo("cat1",hid?"Oculta en el sitio: “"+s.name+"”.":"Visible de nuevo: “"+s.name+"”.");break}
+  case"subadd":{const nm=(R.fx.newsub||"").trim();
+   if(!nm){R.err="Escribí el nombre de la subcategoría.";render();return}if(nm.length>40){R.err="El nombre es muy largo.";render();return}
+   const subs=subsOf(R.cc);if(subs.some(x=>norm(x.name)===norm(nm))){R.err="Ya existe esa subcategoría.";render();return}
+   let id=slug(nm),n=2;const used=new Set([...subs.map(x=>x.id),...Object.keys(S.CN||{})]);while(used.has(id)){id=slug(nm,18)+n++}
+   await doCat("Agregaste la subcategoría “"+nm+"”",[{k:"addsub",c:R.cc,id,name:nm}],()=>{R.fx={};okGo("cat1","Subcategoría agregada: “"+nm+"”.")});break}
+  case"catcreate":{const nm=(R.fx.cname||"").trim(),sb=(R.fx.csub||"").trim();
+   if(!nm){R.err="Falta el nombre.";render();return}if(nm.length>40){R.err="El nombre es muy largo.";render();return}
+   if(S.C.some(x=>norm(x.name)===norm(nm))){R.err="Ya hay una categoría con ese nombre.";render();return}
+   let id=slug(nm),n=2;const used=new Set([...S.C.map(x=>x.id),"personalizados"]);while(used.has(id)){id=slug(nm,18)+n++}
+   await doCat("Creaste la categoría “"+nm+"”",[{k:"newcat",id,name:nm,sub:sb||"Productos de "+nm+"."}],()=>{R.cc=id;R.fx={};okGo("cat1","Categoría creada: “"+nm+"”.")});break}
+  case"offers":R.ok="";go("offers");break;
+  case"ofnew":openOffer(-1);break;
+  case"ofedit":openOffer(+el.dataset.i);break;
+  case"ofpickimg":$("#foff").click();break;
+  case"ofsave":await doOffer();break;
+  case"ofdel":R.del=true;render();break;case"ofdelno":R.del=false;render();break;
+  case"ofdelyes":await doOfferDel();break;
+  case"aviso":R.ok="";openAviso();break;
+  case"avsave":await doAviso(true);break;
+  case"avoff":await doAviso(false);break;
+  case"avcopy":{const tx=(R.fx.avPush||"").trim();if(!tx){toast("Escribí el texto primero.");return}
+   try{await navigator.clipboard.writeText(tx);toast("Texto copiado.")}catch(e){const ta=document.querySelector('[data-x="avPush"]');if(ta){ta.focus();ta.select()}toast("Seleccioná el texto y copialo.")}break}
   case"bk":R.openBk=null;go("bk");break;
   case"bkask":R.openBk=+el.dataset.i;render();break;case"bkno":R.openBk=null;render();break;
   case"bkyes":await doRestore(+el.dataset.i);break;
  }}catch(e){busy();R.err=e.message||String(e);render()}});
 document.addEventListener("input",ev=>{
- const el=ev.target;if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
+ const el=ev.target;
+ if(el.dataset&&el.dataset.x!==undefined){R.fx=R.fx||{};R.of&&R.screen==="offer"?(R.of[el.dataset.x]=el.value):(R.fx[el.dataset.x]=el.value);if(el.dataset.x==="avTxt"){const pv=document.getElementById("avprev");if(pv)pv.textContent=el.value||"Tu mensaje va a aparecer acá."}return}if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
  if(el.dataset.g){R.gh[el.dataset.g]=el.value;const b=document.querySelector("[data-a=ghgo]");if(b)b.disabled=!R.gh.token.trim();return}
  const k=el.dataset.k;if(!k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];
  if(k==="p")o.p=el.value.replace(/\D/g,"");else o[k]=el.value;
  if(R.screen==="add2"){saveDraft();const pv=$(".pv b");if(pv&&k==="n")pv.textContent=o.n||"Nombre del producto"}});
 document.addEventListener("change",ev=>{
- const el=ev.target;if(el.tagName!=="SELECT"||!el.dataset.k)return;
+ const el=ev.target;
+ if(el.dataset&&el.dataset.x==="ref"&&R.of){const pr=prods().find(e=>norm(e.o.n)===norm(el.value));if(pr){R.of.ref=pr.o.n;if(!R.of.t)R.of.t=pr.o.n;if(!R.of.d&&pr.o.z)R.of.d=pr.o.z}else R.of.ref=el.value;render();return}
+ if(el.tagName!=="SELECT"||!el.dataset.k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];o[el.dataset.k]=el.value;if(el.dataset.k==="c")o.s="";saveDraft();render()});
 $("#fimg").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";let prev=R.items[R.items.length-1];fs.forEach(f=>{const it=newItem(f,prev);R.items.push(it);prev=it});saveDraft();render()});
+$("#foff").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f||!R.of)return;if(R.of.url)URL.revokeObjectURL(R.of.url);R.of.file=f;R.of.url=URL.createObjectURL(f);render()});
 $("#fone").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(R.edit.newUrl)URL.revokeObjectURL(R.edit.newUrl);R.edit.newFile=f;R.edit.newUrl=URL.createObjectURL(f);render()});
 $("#fsite").addEventListener("change",async e=>{
  const fs=[...e.target.files];e.target.value="";const src={};
