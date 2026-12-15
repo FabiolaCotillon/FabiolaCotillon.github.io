@@ -2639,6 +2639,7 @@ html.lbo.lbo body .lb.lb img#lbimg,html.lbo.lbo body .lb.lb .lb-bar,html.lbo.lbo
 </div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
   <button type="button" class="lb-x" id="lbx" aria-label="Cerrar foto"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="lb-ph" id="lbph" hidden aria-label="Ver otra foto de este producto"></button>
   <span class="lb-count" id="lbcount" hidden></span>
   <button type="button" class="lb-nav lb-prev" id="lbprev" aria-label="Foto anterior" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <img id="lbimg" alt="">
@@ -3354,6 +3355,8 @@ PRODUCTS=PRODUCTS.filter(function(p){return !p.hide;}); // hide:1 = oculto (lo m
 var HIDSUB={}; // subcategorías ocultas, ej {"deco/lila":1} (lo maneja la herramienta de carga)
 PRODUCTS=PRODUCTS.filter(function(p){return !HIDSUB[p.c+"/"+p.s];});
 var AVISO={on:0,id:"",txt:"",desde:"",hasta:""}; // cartel del sitio (lo maneja la herramienta de carga)
+var SITXT={head:"",note:""}; // frase y nota de Navidad en el inicio (vacío = las de siempre; lo maneja la herramienta de carga)
+var FAQ=[]; // preguntas frecuentes (vacío = las que están escritas en la página; lo maneja la herramienta de carga)
 var CHAR_NAMES={tortugasninja:"Tortugas Ninja",vaquita:"Vaca Lola",minnie:"Minnie",stitch:"Stitch",mario:"Mario Bros",frozen:"Frozen",sanrio:"Sanrio",superheroes:"Superhéroes",vehiculos:"Vehículos",animalitos:"Animalitos",pawpatrol:"Paw Patrol",toystory:"Toy Story",campanita:"Campanita",espacio:"Espacio",futbol:"Fútbol",princesas:"Princesas",mariposas:"Mariposas",kpopdh:"KPop Demon Hunters",cars:"Cars",arcoiris:"Arcoíris",nick:"Nick (Zootopia)",caballito:"Caballito",granja:"La Granja",pollita:"Pollita rosa",rodete:"Chica con rodete",sonic:"Sonic",mickey:"Mickey",bluey:"Bluey",goku:"Goku",kuromi:"Kuromi",minecraft:"Minecraft",deadpool:"Deadpool",gabby:"Gabby’s Dollhouse",plimplim:"Plim Plim",unicornios:"Unicornios",dinosaurios:"Dinosaurios",bobesponja:"Bob Esponja",bossbaby:"Jefe en pañales",pooh:"Winnie Pooh",up:"Up",sailormoon:"Sailor Moon",frutillita:"Frutillita",reyleon:"El Rey León",demonslayer:"Demon Slayer",looney:"Looney Tunes",dragon:"Cómo entrenar a tu dragón",onepiece:"One Piece",transformers:"Transformers",monsters:"Monsters Inc."};
 // ====== FIN DATOS ======
 
@@ -4668,13 +4671,18 @@ function lbShow(src,name,href,group,idx){lbSugMode=false;lbAnc=null;lbAncSug=[];
   lbGroup=group&&group.length>1?group:[];lbIdx=idx||0;lbNavUi();
   lbSwap(src);document.getElementById("lbimg").alt=name;
   document.getElementById("lbcap").textContent=name;document.getElementById("lbwa").href=href;lbName=name;lbBtn(src,href);
-  lbMore(src);
+  lbMore(src);lbPhInit(src);
   fabTrack("foto/"+name,"Foto: "+name);
   if(!lbOpen)lbPrev=document.activeElement;
   if(window.lbDragReset)window.lbDragReset();lbEl.hidden=false;lbOpen=true;document.documentElement.classList.add("lbo");document.body.style.overflow="hidden";
   try{document.getElementById("lbx").focus({preventScroll:true});}catch(e){}
   try{history.pushState({v:1,i:hIdx,a:active,s:sub,t:term,lb:1},"");}catch(e){}
 }
+var lbPhL=[],lbPhI=0;
+/* varias fotos por producto: p.ph = fotos extra en alta calidad; el botón de arriba las recorre */
+function lbPhInit(src){var b=document.getElementById("lbph");lbPhL=[];lbPhI=0;if(!b)return;var p=lbFind(src);
+  if(p&&p.ph&&p.ph.length){lbPhL=[src].concat(p.ph);b.textContent="1/"+lbPhL.length;b.hidden=false;}else b.hidden=true;}
+(function(){var b=document.getElementById("lbph");if(!b)return;b.addEventListener("click",function(e){e.stopPropagation();if(lbPhL.length<2)return;lbPhI=(lbPhI+1)%lbPhL.length;b.textContent=(lbPhI+1)+"/"+lbPhL.length;lbSwap(lbPhL[lbPhI]);});})();
 function lbBtn(src,href){var a=document.getElementById("lbwa"),p=lbFind(src),t=a.querySelector("span");
   if(p&&p.c!=="deco"&&p.c!=="logos"){var id=pid(p);a.setAttribute("data-pid",id);a.removeAttribute("target");a.href="#";var q=CART[id]||0;t.textContent=q?"Ver carrito":"Agregar al carrito";}
   else{a.removeAttribute("data-pid");a.target="_blank";t.textContent="Pedir";if(href)a.href=href;}}
@@ -5705,6 +5713,10 @@ html.lbo{overflow:hidden;overscroll-behavior:none}}
 @media (min-width:1024px){.avbar{top:84px;max-width:520px}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .avbar{background:linear-gradient(120deg,#41304F 0%,#33263F 100%);color:#F5EFF9;border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.5)}:root:not([data-theme="light"]) .avbar .av-ic{background:#C3A0D2;color:#2E1B45}:root:not([data-theme="light"]) .avbar .av-x{background:rgba(255,255,255,.14);color:#F5EFF9}}
 :root[data-theme="dark"] .avbar{background:linear-gradient(120deg,#41304F 0%,#33263F 100%);color:#F5EFF9;border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.5)}:root[data-theme="dark"] .avbar .av-ic{background:#C3A0D2;color:#2E1B45}:root[data-theme="dark"] .avbar .av-x{background:rgba(255,255,255,.14);color:#F5EFF9}
+
+.lb-ph{position:absolute;z-index:11;top:max(10px,calc(env(safe-area-inset-top,0px) + 6px));right:max(64px,calc(env(safe-area-inset-right,0px) + 62px));height:42px;min-width:54px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;font:800 .85rem/1 system-ui,sans-serif;letter-spacing:.03em;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
+.lb-ph[hidden]{display:none}
+@media (min-width:1024px){.lb:not([hidden]) .lb-ph{top:22px;right:80px;height:46px}}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
@@ -5791,6 +5803,25 @@ html.lbo{overflow:hidden;overscroll-behavior:none}}
     b.querySelector(".av-x").addEventListener("click",function(){b.classList.remove("on");setTimeout(function(){b.hidden=true;},320);try{localStorage.setItem(key,"1");}catch(e){}});
     document.body.appendChild(b);
     setTimeout(function(){b.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add("on");});});},1200);
+  }catch(e){}
+})();
+
+/* textos del sitio y preguntas frecuentes (los carga Fabiola desde la herramienta) */
+(function(){
+  try{
+    if(SITXT&&SITXT.head){var xm=document.querySelector(".xmsg");if(xm){for(var i=0;i<xm.childNodes.length;i++){if(xm.childNodes[i].nodeType===3&&xm.childNodes[i].nodeValue.trim()){xm.childNodes[i].nodeValue=SITXT.head;break;}}}}
+    if(SITXT&&SITXT.note){var xs=document.querySelector(".xnote span");if(xs)xs.textContent=SITXT.note;}
+    if(FAQ&&FAQ.length){
+      var L=document.querySelector(".faq-list");if(!L)return;
+      var sv=L.querySelector("summary svg"),svg=sv?sv.outerHTML:"",ld=[];
+      L.textContent="";
+      FAQ.forEach(function(f){if(!f||!f.q||!f.a)return;
+        var d=document.createElement("details"),s=document.createElement("summary"),sp=document.createElement("span"),p=document.createElement("p");
+        sp.textContent=f.q;s.appendChild(sp);s.insertAdjacentHTML("beforeend",svg);p.textContent=f.a;d.appendChild(s);d.appendChild(p);L.appendChild(d);
+        ld.push({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}});});
+      var scs=document.querySelectorAll('script[type="application/ld+json"]');
+      for(var k=0;k<scs.length;k++){if(scs[k].textContent.indexOf('"FAQPage"')>-1){scs[k].textContent=JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":ld});break;}}
+    }
   }catch(e){}
 })();
 </script>

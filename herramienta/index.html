@@ -34,6 +34,7 @@ input[type=date]{width:100%;background:#fff;border:2px solid var(--line);border-
 .lnkb{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 .avp{background:linear-gradient(120deg,#F1E6FA,#FBF1E2);border-radius:20px;padding:13px 14px;display:flex;gap:12px;align-items:flex-start;color:#46345B;font-weight:600;line-height:1.35}
 .avp .ic2{flex:none;width:36px;height:36px;border-radius:50%;background:#B68FC4;display:grid;place-items:center}
+.row.sel{outline:3px solid var(--pri);background:var(--soft)}
 input:disabled{background:#F0E7F4;color:#A592B0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sw{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:22px}
@@ -90,6 +91,7 @@ a.lnk{color:var(--pri);font-weight:700;cursor:pointer;background:none;border:0;f
 <input type="file" id="fimg" accept="image/*" multiple hidden>
 <input type="file" id="fone" accept="image/*" hidden>
 <input type="file" id="foff" accept="image/*" hidden>
+<input type="file" id="fph" accept="image/*" hidden>
 <input type="file" id="fsite" accept=".html,.js" multiple hidden>
 <script>
 "use strict";
@@ -196,6 +198,13 @@ function load(idx,sw){
  const gm=idx.match(/var GROUPS=/);
  S.AV={on:0,id:"",txt:"",desde:"",hasta:""};try{const m=idx.match(/^var AVISO=(\{.*\});/m);if(m)S.AV={...S.AV,...(new Function("return "+m[1]))()}}catch(e){}
  S.HS={};S.hasHS=/^var HIDSUB=/m.test(idx);try{const m=idx.match(/^var HIDSUB=(\{.*?\});/m);if(m)S.HS=(new Function("return "+m[1]))()}catch(e){}
+ S.SITXT={head:"",note:""};S.FAQ=[];S.COVERS={};S.PIN=[];S.NAV=[];S.GN={};
+ const pj=(re,def)=>{try{const m=idx.match(re);return m?(new Function("return "+m[1]))():def}catch(e){return def}};
+ S.SITXT={...S.SITXT,...pj(/^var SITXT=(\{.*?\});/m,{})};S.FAQ=pj(/^var FAQ=(\[.*\]);/m,[]);S.COVERS=pj(/^var COVERS=(\{[^\n]*?\});/m,{});
+ S.PIN=pj(/^var PIN_ORDER=(\[.*?\]);/m,[]);S.NAV=pj(/^var NAV_ORDER=(\[.*?\]);/m,[]);
+ S.GM={};for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:"[^"]*",sub:"[^"]*",members:\[([^\]]*)\]/g)){S.GN[g[1]]=g[2];S.GM[g[1]]=[...g[3].matchAll(/"([^"]+)"/g)].map(m=>m[1])}
+ for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:/g))S.GN[g[1]]=S.GN[g[1]]||g[2];
+ if(!S.FAQ.length){try{const d=new DOMParser().parseFromString((idx.match(/<div class="faq-list">([\s\S]*?)<\/section>/)||["",""])[1],"text/html");S.FAQ=[...d.querySelectorAll("details")].map(x=>({q:(x.querySelector("summary span")||{}).textContent||"",a:(x.querySelector("p")||{}).textContent||""})).filter(x=>x.q&&x.a)}catch(e){}}
  S.X={};
  if(!S.P.some(e=>e.o))throw new Error("No encontré productos en el archivo")}
 const prods=()=>S.P.filter(e=>e.o&&!e.del);
@@ -220,7 +229,7 @@ function bumpSw(sw){const m=sw.match(/\bV="fabiola-v(\d+)"/);if(!m)throw new Err
 
 
 /* ===== cambios de categorías, subcategorías y aviso (se aplican sobre el texto del sitio) ===== */
-const jsonS=o=>JSON.stringify(o).replace(/</g,"\\u003c");
+const jsonS=o=>JSON.stringify(o).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
 function matchEnd(t,i,open,close){let d=0,q=null;for(let k=i;k<t.length;k++){const c=t[k];if(q){if(c==="\\")k++;else if(c===q)q=null;continue}
  if(c==='"'||c==="'"){q=c;continue}if(c===open)d++;else if(c===close){d--;if(!d)return k}}throw new Error("El archivo del sitio tiene una parte que no entiendo (llaves sin cerrar).")}
 function catSpan(t,id){const r=region(t,"var CATS=[");const s=t.indexOf('\n  {id:"'+id+'",',r.a-1);if(s<0||s>r.b)throw new Error("No encuentro la categoría “"+id+"” en el sitio.");const a=s+1;return [a,matchEnd(t,a,"{","}")+1]}
@@ -254,6 +263,12 @@ function applyX(t){
   if(/^var AVISO=.*$/m.test(t))t=t.replace(/^var AVISO=.*$/m,()=>line);else t=t.replace("var OFFERS=[",()=>line+"\nvar OFFERS=[")}
  if(X.hs){if(!/^var HIDSUB=.*$/m.test(t))throw new Error("Este sitio todavía no sabe ocultar subcategorías. Pedime que lo actualice.");
   t=t.replace(/^var HIDSUB=.*$/m,()=>"var HIDSUB="+jsonS(X.hs)+"; // subcategorías ocultas (lo maneja la herramienta de carga)")}
+ const L=(name,val,cm)=>{const re=new RegExp("^var "+name+"=.*$","m");if(!re.test(t))throw new Error("Este sitio todavía no sabe usar “"+name+"”. Pedime que lo actualice.");const line="var "+name+"="+jsonS(val)+";"+(cm?" // "+cm:"");t=t.replace(re,()=>line)};
+ if(X.site)L("SITXT",X.site,"frase y nota de Navidad en el inicio (lo maneja la herramienta de carga)");
+ if(X.faq)L("FAQ",X.faq,"preguntas frecuentes (lo maneja la herramienta de carga)");
+ if(X.covers)L("COVERS",X.covers,"foto de portada a mano (lo maneja la herramienta de carga)");
+ if(X.pin)L("PIN_ORDER",X.pin);
+ if(X.nav)L("NAV_ORDER",X.nav);
  for(const op of X.cats||[])t=catOp(t,op);
  return t}
 
@@ -385,6 +400,10 @@ function vHome(){
  <button class="mc" data-a="list"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Editar productos</b><small>Precio, foto, agotado u ocultar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="bk"><span class="ic">${ic("undo",24)}</span><span style="flex:1"><b>Respaldos y deshacer</b><small>Volver a una versión anterior.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="pend"><span class="ic">${ic("alert",24)}</span><span style="flex:1"><b>Pendientes</b><small>${(()=>{const n=pendCount();return n?n+" cosa"+(n>1?"s":"")+" para revisar.":"Todo en orden."})()}</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="texts"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Textos y preguntas</b><small>Frase de fiestas y preguntas frecuentes.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="menu"><span class="ic">${ic("up",24)}</span><span style="flex:1"><b>Orden y portadas</b><small>Menú, personajes y fotos de portada.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="price"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Precios en masa</b><small>Subir o bajar precios por porcentaje.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="check"><span class="ic">${ic("search",24)}</span><span style="flex:1"><b>Revisión del sitio</b><small>Busca fotos rotas y datos que faltan.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="cats"><span class="ic">${ic("grid",24)}</span><span style="flex:1"><b>Categorías y subcategorías</b><small>Agregar, renombrar u ocultar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="offers"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Ofertas</b><small>Descuentos y listas para retirar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="aviso"><span class="ic">${ic("bell",24)}</span><span style="flex:1"><b>Aviso del sitio</b><small>Cartel en la página y notificación.</small></span>${ic("chev",20)}</button>
@@ -421,6 +440,7 @@ function vGhSetup(){
 function vDots(n){return `<div class="dots">${[1,2,3,4].map(i=>`<i class="${i===n?"on":""}"></i>`).join("")}</div>`}
 function vAdd1(){
  return hdr("Cargar productos","home")+`<div class="pad">${vDots(1)}<h2 style="text-align:center;font-size:22px">Elegí las fotos nuevas</h2>
+ ${R.tpl?`<div class="ban"><span style="color:var(--warnt)">${ic("alert",26)}</span><div><b>Copia de “${esc(R.tpl.n)}”</b><div class="note" style="padding:0">Elegí la foto nueva. Se copian categoría, tamaño y precio. Después cambiale el nombre.</div></div></div>`:""}
  <div class="drop" data-a="pickimg">${ic("up",44)}<b>Tocá para elegir fotos</b><small>De tu galería o tus archivos. Podés elegir varias.</small></div>
  ${R.items.length?`<b style="color:var(--mut);font-size:14px">${R.items.length} foto${R.items.length>1?"s":""} elegida${R.items.length>1?"s":""}</b><div class="grid3">${R.items.map((it,i)=>`<div class="th" style="background-image:url(${it.url})"><button data-a="rmimg" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}</div>`:""}
  <div class="sp"></div><button class="btn" data-a="to2" ${R.items.length?"":"disabled"}>Seguir</button></div>`}
@@ -484,12 +504,14 @@ function vList(){
  return hdr("Editar productos","home")+`<div class="pad"><input type="search" id="q" placeholder="Buscar producto" value="${esc(R.q)}">
  <div class="chips"><button class="chip ${R.cat?"":"on"}" data-a="cat" data-v="">Todos</button>${cats.map(c=>`<button class="chip ${R.cat===c?"on":""}" data-a="cat" data-v="${esc(c)}">${esc(catName(c))}</button>`).join("")}</div>
  ${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ ${R.selMode?`<div class="card" style="background:var(--soft)"><b>${R.sel.size} elegido${R.sel.size===1?"":"s"}</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="selall" style="flex:1;padding:11px">Todos los de abajo</button><button class="btn" data-a="selgo" style="flex:1;padding:11px" ${R.sel.size?"":"disabled"}>Seguir</button></div><button class="btn out" data-a="seloff" style="margin-top:8px;padding:10px">Cancelar</button></div>`:`<button class="btn out" data-a="selon" style="padding:10px">Elegir varios a la vez</button>`}
  <div id="plist">${L.map(e=>rowP(e)).join("")||'<div class="note">No encontré productos.</div>'}</div>
  ${F.length>L.length?`<div class="note" style="text-align:center">Mostrando ${L.length} de ${F.length}</div><button class="btn out" data-a="more">Ver más productos</button>`:""}
  <div class="note">Tocá un producto para cambiarlo. "Agotado" lo deja visible pero avisa que no hay; "Oculto" lo saca del sitio sin borrarlo.</div></div>`}
 function rowP(e){const o=e.o,[t,k]=stOf(o);const idx=S.P.indexOf(e);
- return `<button class="row" data-a="edit" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span>${R.pend.some(p=>p.key===o.n)?` <span class="pill" style="margin-top:6px;background:var(--soft)">En el lote</span>`:""}</span></span>${ic("edit",20)}</button>`}
+ return `<button class="row ${R.selMode&&R.sel.has(idx)?"sel":""}" data-a="${R.selMode?"selt":"edit"}" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span>${R.pend.some(p=>p.key===o.n)?` <span class="pill" style="margin-top:6px;background:var(--soft)">En el lote</span>`:""}</span></span>${ic("edit",20)}</button>`}
 
+const phUrl=(()=>{const m=new WeakMap();return f=>{let u=m.get(f);if(!u){u=URL.createObjectURL(f);m.set(f,u)}return u}})();
 function vEdit(){
  const w=R.edit,subs=subsOf(w.c);
  const im=w.newUrl;
@@ -503,17 +525,21 @@ function vEdit(){
  <div><div class="sw"><span>Precio</span>${tg("pOn",w.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(w.p)}" placeholder="Ej: 12000" ${w.pOn?"":"disabled"}></div></div>
  <div><div class="lbl">Estado en el sitio</div><div class="seg">${[["vis","Visible"],["so","Agotado"],["hide","Oculto"]].map(a=>`<button class="${w.st===a[0]?"on":""}" data-a="st" data-v="${a[0]}">${a[1]}</button>`).join("")}</div></div>
  ${w.newFile?`<div><div class="lbl">Encuadre de la foto nueva</div><div class="seg"><button class="${w.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${w.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>${adjHtml(w)}`:""}
+ <div><div class="lbl">Más fotos de este producto</div><div class="grid3">${(w.ph||[]).map((u,i)=>`<div class="th" data-img="${esc(u)}"><button data-a="phrm" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}${(w.addPh||[]).map((f,i)=>`<div class="th" style="background-image:url('${esc(phUrl(f))}')"><button data-a="phrmn" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}</div>
+ <button class="btn out" data-a="phadd" style="margin-top:8px;padding:11px">${ic("plus",18)}Agregar otra foto</button><div class="note">En el sitio aparece un botón con el número de fotos para pasar de una a otra. La primera sigue siendo la portada.</div></div>
  ${bigtg("ret",w.ret,"Lista para retirar",'Aparece en "Listas para retirar"')}
  ${bigtg("nov",w.nov,"Mostrar en Novedades","Los primeros 5 días desde hoy")}
- <div class="sp"></div><button class="btn" data-a="lote">Sumar al lote (publicar después)</button><button class="btn out" data-a="save">Guardar y publicar ahora</button>
+ <div class="sp"></div><button class="btn out" data-a="dup">Duplicar (otro color o forma)</button><button class="btn" data-a="lote">Sumar al lote (publicar después)</button><button class="btn out" data-a="save">Guardar y publicar ahora</button>
  ${R.del?`<div class="card" style="text-align:center"><b>¿Borrar “${esc(S.P[w.i].o.n)}”?</b><div class="note">Se saca del sitio. Podés volver atrás desde Respaldos.</div><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="delno" style="flex:1">No</button><button class="btn bad" data-a="delyes" style="flex:1">Sí, borrar</button></div></div>`:`<button class="btn bad" data-a="del">${ic("trash",20)}Borrar producto</button>`}</div>`}
 
 async function vBk(){
- const L=await bkAll();
+ const L=await bkAll();let HG="";
+ if(FS.mode==="gh"){try{const cm=await ghApi("/commits?per_page=30");HG=`<div class="lbl" style="letter-spacing:.04em">HISTORIAL EN GITHUB</div>`+cm.map(c=>`<div class="card"><div class="pr"><span style="color:var(--pri)">${ic("check",22)}</span><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(String(c.commit.message).split("\n")[0].replace(/^Herramienta: /,""))}</b><div class="note" style="padding:0;margin-top:2px">${new Date(c.commit.author.date).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div></div></div>`).join("")}catch(e){}}
  return hdr("Respaldos","home")+`<div class="pad"><div class="card" style="background:var(--soft);display:flex;gap:12px"><span style="color:var(--pri)">${ic("undo",26)}</span><div style="font-size:13.5px;line-height:1.4"><b>Se guarda una copia sola</b> antes de cada cambio. Si algo sale mal, volvés a como estaba.</div></div>
  <div class="lbl" style="letter-spacing:.04em">ÚLTIMOS CAMBIOS</div>
  ${L.length?L.map((b,i)=>`<div class="card"><div class="pr"><span style="color:var(--pri)">${ic("clock",24)}</span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(b.label)}</b><div class="note" style="padding:0;margin-top:2px">${new Date(b.at).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div><button class="sm" data-a="bkask" data-i="${b.id}">${i===0?"Deshacer":"Volver a esta"}</button></div>
  ${R.openBk===b.id?`<div style="margin-top:10px"><div class="note" style="padding:0 0 8px">El sitio vuelve a como estaba antes de “${esc(b.label)}”. ¿Seguimos?</div><div style="display:flex;gap:10px"><button class="btn out" data-a="bkno" style="flex:1;padding:11px">No</button><button class="btn" data-a="bkyes" data-i="${b.id}" style="flex:1;padding:11px">Sí, volver</button></div></div>`:""}</div>`).join(""):'<div class="note">Todavía no hay respaldos. Se crean cuando hagas el primer cambio.</div>'}
+ ${HG}
  <div class="note">Se guardan los últimos 10. Quedan en este navegador de esta compu.</div></div>`}
 
 async function render(){
@@ -523,7 +549,7 @@ async function render(){
   else switch(R.screen){
    case"home":h=vHome();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
-   case"pend":h=vPend();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
+   case"pend":h=vPend();break;case"texts":h=vTexts();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
  app.innerHTML=h;hydrate();adjDraw()}
@@ -584,6 +610,128 @@ function vPend(){
  ${sec("PRODUCTOS OCULTOS",d.hide.length,d.hide.slice(0,30).map(rowP).join("")+(d.hide.length>30?'<div class="note">Y '+(d.hide.length-30)+' más en Editar productos.</div>':""))}
  ${sec("SUBCATEGORÍAS OCULTAS",d.hs.length,d.hs.map(k=>{const [c,s]=k.split("/");const sn=(subsOf(c).find(x=>x.id===s)||{}).name||s;return `<button class="row" data-a="catopen" data-c="${esc(c)}" style="margin-bottom:10px"><span style="flex:1;min-width:0"><b>${esc(sn)}</b><small>${esc(catName(c))}</small></span>${ic("chev",20)}</button>`}).join(""))}
  </div>`}
+
+
+/* ===== textos del sitio y preguntas frecuentes ===== */
+function vTexts(){
+ const f=R.fx;
+ return hdr("Textos del sitio","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="card"><b>Frase de fiestas del inicio</b><div class="note" style="padding:0;margin:4px 0 8px">Se ve arriba del buscador entre el 25/11 y el 25/12 (época de Navidad). Dejala vacía para que quede la de siempre. Para avisos de otras épocas usá “Aviso del sitio”.</div>
+ <label class="f"><span>Frase</span><input type="text" data-x="head" maxlength="40" placeholder="Felices fiestas" value="${esc(f.head||"")}"></label>
+ <label class="f"><span>Nota de abajo</span><input type="text" data-x="note" maxlength="90" placeholder="Pedidos de Navidad hasta el 23 de diciembre" value="${esc(f.note||"")}"></label>
+ <button class="btn" data-a="textsave" style="margin-top:10px">Guardar y publicar ahora</button></div>
+ <button class="mc" data-a="faq"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Preguntas frecuentes</b><small>${S.FAQ.length} pregunta${S.FAQ.length===1?"":"s"} en el sitio.</small></span>${ic("chev",20)}</button></div>`}
+function vFaq(){
+ return hdr("Preguntas frecuentes","texts")+`<div class="pad">${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <button class="btn" data-a="faqnew">${ic("plus",20)}Nueva pregunta</button>
+ ${S.FAQ.map((q,i)=>`<button class="row" data-a="faqedit" data-i="${i}" style="margin-bottom:10px"><span style="flex:1;min-width:0"><b>${esc(q.q)}</b><small>${esc(q.a.slice(0,70))}${q.a.length>70?"…":""}</small></span>${ic("chev",20)}</button>`).join("")}</div>`}
+function vFaq1(){
+ const f=R.fx,n=S.FAQ.length;
+ return hdr(R.fi>=0?"Editar pregunta":"Nueva pregunta","faq")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Pregunta</span><input type="text" data-x="fq" maxlength="120" value="${esc(f.fq||"")}"></label>
+ <label class="f"><span>Respuesta</span><textarea data-x="fa" maxlength="700" style="min-height:130px">${esc(f.fa||"")}</textarea></label>
+ <button class="btn" data-a="faqsave">Guardar y publicar ahora</button>
+ ${R.fi>=0?`<div style="display:flex;gap:10px"><button class="btn out" data-a="faqup" style="flex:1" ${R.fi===0?"disabled":""}>Subir</button><button class="btn out" data-a="faqdn" style="flex:1" ${R.fi>=n-1?"disabled":""}>Bajar</button></div>
+ ${R.del?`<div class="card" style="text-align:center"><b>¿Borrar esta pregunta?</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="faqdelno" style="flex:1">No</button><button class="btn bad" data-a="faqdelyes" style="flex:1">Sí, borrar</button></div></div>`:`<button class="btn bad" data-a="faqdel">${ic("trash",18)}Borrar pregunta</button>`}`:""}</div>`}
+async function doSite(label,key,val,after){
+ busy("Guardando…");
+ try{await commit(label,[],()=>{S.X[key]=val})}catch(e){busy();throw e}
+ busy();after&&after()}
+
+/* ===== orden del menú, personajes y portadas ===== */
+const navName=id=>(S.C.find(c=>c.id===id)||{}).name||S.GN[id]||id;
+function pinSubs(){const ids=[...new Set(prods().filter(e=>e.o.c==="pinatas").map(e=>e.o.s||"otros"))];
+ const known=R.pin||S.PIN;const ordered=known.filter(x=>ids.includes(x));return [...ordered,...ids.filter(x=>!ordered.includes(x))]}
+function vMenu(){
+ if(!R.nav)R.nav=[...S.NAV];if(!R.pin)R.pin=pinSubs();
+ const arrows=(k,i,n)=>`<span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="${k}" data-i="${i}" data-d="-1" ${i===0?"disabled":""} aria-label="Subir">▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="${k}" data-i="${i}" data-d="1" ${i>=n-1?"disabled":""} aria-label="Bajar">▼</button></span>`;
+ const same=a=>JSON.stringify(a);const chg=same(R.nav)!==same(S.NAV)||same(R.pin)!==same(S.PIN.filter(x=>pinSubs().includes(x)).concat(pinSubs().filter(x=>!S.PIN.includes(x))));
+ const pn=id=>(S.CN&&S.CN[id])||(subsOf("pinatas").find(x=>x.id===id)||{}).name||(id==="otros"?"Otros":id);
+ return hdr("Orden y portadas","home")+`<div class="pad">${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="lbl" style="letter-spacing:.04em">ORDEN DEL MENÚ</div>
+ ${R.nav.map((id,i)=>`<div class="card"><div class="pr"><b style="flex:1;min-width:0">${esc(navName(id))}</b>${arrows("nav",i,R.nav.length)}</div></div>`).join("")}
+ <div class="lbl" style="letter-spacing:.04em">PERSONAJES DE PIÑATAS</div>
+ ${R.pin.map((id,i)=>`<div class="card"><div class="pr"><b style="flex:1;min-width:0">${esc(pn(id))}</b>${arrows("pin",i,R.pin.length)}</div></div>`).join("")}
+ <div class="note">Los de arriba aparecen primero. Los personajes que no estén en la lista se ordenan solos por popularidad, después de estos.</div>
+ <button class="btn" data-a="menusave" ${chg?"":"disabled"}>Guardar orden y publicar</button>
+ <button class="mc" data-a="covers"><span class="ic">${ic("grid",24)}</span><span style="flex:1"><b>Foto de portada de cada categoría</b><small>Elegí qué producto la representa.</small></span>${ic("chev",20)}</button></div>`}
+function covKeys(){const k=[];for(const id of R.nav||S.NAV){const c=S.C.find(x=>x.id===id);if(c){k.push([id,c.name]);for(const s of subsOf(id))if(nSub(id,s.id))k.push([id+"/"+s.id,c.name+" › "+s.name])}else if(S.GN[id])k.push([id,S.GN[id]])}
+ return k}
+function vCovers(){
+ return hdr("Portadas","menu")+`<div class="pad">${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="note" style="padding:0">Tocá una para elegir su foto. Si no elegís, el sitio usa una automática.</div>
+ ${covKeys().map(([k,n])=>{const cv=S.COVERS[k];return `<button class="row" data-a="covpick" data-k="${esc(k)}" style="margin-bottom:8px"><span style="flex:1;min-width:0"><b>${esc(n)}</b><small>${cv?esc(cv):"Automática"}</small></span>${ic("chev",20)}</button>`}).join("")}</div>`}
+function vCovPick(){
+ const [c,s]=R.ck.split("/"),q=norm(R.fx.cq||"");
+ const mem=S.C.find(x=>x.id===c)?[c]:(S.GM[c]||[]);
+ const L=prods().filter(e=>mem.includes(e.o.c)&&(!s||(e.o.s||"")===s)&&e.o.img&&(!q||norm(e.o.n).includes(q))).slice(0,60);
+ return hdr("Elegir portada","covers")+`<div class="pad"><div class="note" style="padding:0"><b>${esc(R.ck)}</b></div>
+ <input type="search" data-x="cq" placeholder="Buscar producto" value="${esc(R.fx.cq||"")}">
+ <button class="btn out" data-a="covauto">Que sea automática</button>
+ ${L.map(e=>`<button class="row" data-a="covset" data-n="${esc(e.o.n)}" style="margin-bottom:8px"><span class="pr" style="flex:1;min-width:0"><span class="im" data-img="${esc(e.o.img)}"></span><span style="min-width:0"><b>${esc(e.o.n)}</b></span></span>${S.COVERS[R.ck]===e.o.n?ic("check",20):ic("chev",20)}</button>`).join("")||'<div class="note">No hay productos.</div>'}</div>`}
+
+
+/* ===== acciones sobre varios productos ===== */
+function vBulk(){
+ const f=R.fx,n=R.sel.size,subs=f.bc?subsOf(f.bc):[];
+ return hdr(n+" producto"+(n===1?"":"s")+" elegido"+(n===1?"":"s"),"list")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <div class="card"><b>Estado en el sitio</b><div class="seg" style="margin-top:8px">${[["vis","Visible"],["so","Agotado"],["hide","Oculto"]].map(a=>`<button data-a="bst" data-v="${a[0]}">${a[1]}</button>`).join("")}</div></div>
+ <div class="card"><b>Mover a otra categoría</b>
+ <div class="two" style="margin-top:8px"><label class="f"><span>Categoría</span><select data-x="bc" data-rr="1"><option value="">Elegir…</option>${S.C.map(c=>`<option value="${esc(c.id)}" ${f.bc===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
+ <label class="f"><span>Subcategoría</span><select data-x="bs" ${subs.length?"":"disabled"}><option value="">Ninguna</option>${subs.map(s=>`<option value="${esc(s.id)}" ${f.bs===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label></div>
+ <button class="btn" data-a="bmove" style="margin-top:10px" ${f.bc?"":"disabled"}>Mover</button></div>
+ <button class="mc" data-a="bprice"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Cambiar sus precios</b><small>Subir o bajar por porcentaje.</small></span>${ic("chev",20)}</button></div>`}
+async function doBulk(label,fn,msg){
+ const es=[...R.sel].map(i=>S.P[i]).filter(e=>e&&e.o&&!e.del);busy("Guardando…");
+ try{await commit(label+" ("+es.length+")",[],()=>{es.forEach(e=>{fn(e.o,e);e.dirty=true})})}catch(e){busy();throw e}
+ busy();R.sel=new Set();R.selMode=false;backList(msg+" ("+es.length+").")}
+
+/* ===== precios en masa ===== */
+const rnd=(v,st)=>Math.round(v/st)*st;
+function priceScope(){const f=R.fx;if(R.sel&&R.sel.size)return [...R.sel].map(i=>S.P[i]).filter(e=>e&&e.o&&!e.del);
+ return prods().filter(e=>(!f.pc||e.o.c===f.pc)&&(!f.ps||(e.o.s||"")===f.ps))}
+function priceCalc(){const f=R.fx,pct=parseFloat(String(f.pct||"").replace(",","."))||0,st=+(f.pr||100);
+ return priceScope().filter(e=>typeof e.o.p==="number").map(e=>({e,a:e.o.p,b:Math.max(0,rnd(e.o.p*(1+pct/100),st))})).filter(x=>x.b>0&&x.b!==x.a)}
+function vPrice(){
+ const f=R.fx,pct=parseFloat(String(f.pct||"").replace(",","."))||0,sel=R.sel&&R.sel.size,ch=pct?priceCalc():[];
+ return hdr("Precios en masa","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ ${sel?`<div class="note" style="padding:0"><b>Se aplica a los ${R.sel.size} productos que elegiste.</b></div>`:`<div class="two"><label class="f"><span>Categoría</span><select data-x="pc" data-rr="1"><option value="">Todas</option>${S.C.map(c=>`<option value="${esc(c.id)}" ${f.pc===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
+ <label class="f"><span>Subcategoría</span><select data-x="ps" data-rr="1" ${f.pc?"":"disabled"}><option value="">Todas</option>${f.pc?subsOf(f.pc).map(s=>`<option value="${esc(s.id)}" ${f.ps===s.id?"selected":""}>${esc(s.name)}</option>`).join(""):""}</select></label></div>`}
+ <div class="two"><label class="f"><span>Cambio en %</span><input type="text" data-x="pct" inputmode="decimal" placeholder="Ej: 15 o -10" value="${esc(f.pct||"")}"></label>
+ <label class="f"><span>Redondear a</span><select data-x="pr" data-rr="1">${[[1,"$1"],[100,"$100"],[500,"$500"],[1000,"$1.000"]].map(([v,n])=>`<option value="${v}" ${+(f.pr||100)===v?"selected":""}>${n}</option>`).join("")}</select></label></div>
+ <button class="btn out" data-a="pricecalc">Ver cómo quedan</button>
+ ${pct?`<div class="card"><b>${ch.length} precio${ch.length===1?"":"s"} cambia${ch.length===1?"":"n"}</b><div class="note" style="padding:0;margin:3px 0 6px">Solo productos con precio cargado. Los que consultan por WhatsApp no cambian.</div>${ch.slice(0,8).map(x=>`<div class="fl"><b>${esc(x.e.o.n)}</b><span>${money(x.a)} → ${money(x.b)}</span></div>`).join("")}${ch.length>8?`<div class="note" style="padding:0">y ${ch.length-8} más…</div>`:""}</div>
+ <button class="btn" data-a="priceok" ${ch.length?"":"disabled"}>Aplicar y publicar ahora</button>`:""}
+ <div class="note">Antes de cambiar se guarda un respaldo: podés volver atrás desde “Respaldos y deshacer”.</div></div>`}
+
+/* ===== revisión del sitio ===== */
+function chkData(){
+ const out=[],names={},cids=new Set(S.C.map(c=>c.id)),td=today();
+ prods().forEach(e=>{const o=e.o,i=S.P.indexOf(e),k=norm(o.n);
+  if(names[k])out.push({t:o.n,s:"Nombre repetido",i});names[k]=1;
+  if(!cids.has(o.c))out.push({t:o.n,s:"Categoría que no existe: “"+o.c+"”",i});
+  else if(o.s&&o.s!=="otros"&&o.c!=="pinatas"&&!subsOf(o.c).some(x=>x.id===o.s))out.push({t:o.n,s:"Subcategoría que no existe: “"+o.s+"”",i});
+  if(!o.img)out.push({t:o.n,s:"Sin foto",i});else if(!o.big)out.push({t:o.n,s:"Sin foto grande (HD)",i});
+  if(typeof o.p==="number"&&o.p<=0)out.push({t:o.n,s:"Precio en cero",i})});
+ S.O.forEach((e,i)=>{if(!e.o||e.del)return;const o=e.o;if(o.ref&&!prods().some(x=>x.o.n===o.ref))out.push({t:o.t,s:"Oferta de un producto que ya no existe",of:i});
+  if(o.until&&o.until<td)out.push({t:o.t,s:"Oferta vencida",of:i})});
+ return out}
+function vCheck(){
+ const d=R.chk,rows=x=>`<button class="row" data-a="${x.of!==undefined?"ofedit":"edit"}" data-i="${x.of!==undefined?x.of:x.i}" style="margin-bottom:8px"><span style="flex:1;min-width:0"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${ic("chev",20)}</button>`;
+ return hdr("Revisión del sitio","home")+`<div class="pad">${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <button class="btn" data-a="chkgo">${d?"Revisar de nuevo":"Revisar ahora"}</button>
+ ${R.chkBusy?`<div class="note">Mirando las fotos… ${R.chkBusy}</div>`:""}
+ ${d?(d.data.length+d.photos.length?`<div class="lbl" style="letter-spacing:.04em">PARA ARREGLAR (${d.data.length+d.photos.length})</div>${[...d.data,...d.photos].slice(0,60).map(rows).join("")}${d.data.length+d.photos.length>60?'<div class="note">Mostrando 60.</div>':""}`:`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>Todo en orden</b></div>`):""}
+ ${d&&d.photoNote?`<div class="note">${esc(d.photoNote)}</div>`:""}
+ <div class="note">Mira nombres repetidos, categorías o subcategorías que no existen, productos sin foto, precios en cero y ofertas viejas${FS.mode==="gh"?", y comprueba que cada foto se abra en el sitio":""}.</div></div>`}
+async function doCheck(){
+ R.chk={data:chkData(),photos:[],photoNote:""};R.chkBusy="";render();
+ if(FS.mode!=="gh"){R.chk.photoNote="La revisión de fotos funciona cuando la herramienta está conectada a GitHub.";render();return}
+ const list=[];prods().forEach(e=>{[e.o.img,e.o.big,...(e.o.ph||[])].filter(Boolean).forEach(u=>list.push([e,u]))});
+ let n=0,bad=[];const worker=async()=>{while(list.length){const [e,u]=list.pop();try{const r=await fetch("../"+u,{method:"HEAD",cache:"no-store"});if(!r.ok)bad.push({t:e.o.n,s:"No se abre la foto: "+u,i:S.P.indexOf(e)})}catch(x){}
+  if(++n%100===0){R.chkBusy=n+" fotos revisadas";if(R.screen==="check")render()}}};
+ await Promise.all(Array.from({length:6},worker));
+ R.chk.photos=bad;R.chkBusy="";R.chk.photoNote="Se revisaron "+n+" fotos.";render()}
 
 /* ===== categorías y subcategorías ===== */
 const nSub=(c,s)=>prods().filter(e=>e.o.c===c&&(e.o.s||"")===s).length;
@@ -723,7 +871,7 @@ document.addEventListener("click",async ev=>{
   case"ghgo":{const g=R.gh;busy("Conectando con GitHub…");try{await connectGh({token:g.token.trim(),owner:g.owner.trim(),repo:g.repo.trim()||"FabiolaCotillon.github.io"},true)}finally{busy()}break}
   case"ghreuse":{busy("Conectando con GitHub…");try{await connectGh({...R.ghSaved},false)}finally{busy()}break}
   case"ghout":await kvDel("gh");R.ghSaved=null;R.gh=null;S.P=[];FS.mode=null;FS.gh=null;go("home");break;
-  case"add":R.items=[];R.cur=0;go("add1");break;
+  case"add":R.items=[];R.cur=0;R.tpl=null;go("add1");break;
   case"draftgo":{const d=R.draft;R.items=d.items.map(i=>({...newItem(i.blob),n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov,fx:i.fx,fy:i.fy,zm:i.zm}));R.cur=Math.min(d.cur||0,R.items.length-1);go("add2");break}
   case"draftdel":await kvDel("draft");R.draft=null;render();break;
   case"pickimg":$("#fimg").click();break;
@@ -787,6 +935,42 @@ document.addEventListener("click",async ev=>{
    if(S.C.some(x=>norm(x.name)===norm(nm))){R.err="Ya hay una categoría con ese nombre.";render();return}
    let id=slug(nm),n=2;const used=new Set([...S.C.map(x=>x.id),"personalizados"]);while(used.has(id)){id=slug(nm,18)+n++}
    await doCat("Creaste la categoría “"+nm+"”",[{k:"newcat",id,name:nm,sub:sb||"Productos de "+nm+"."}],()=>{R.cc=id;R.fx={};okGo("cat1","Categoría creada: “"+nm+"”.")});break}
+  case"texts":R.fx={head:S.SITXT.head||"",note:S.SITXT.note||""};R.ok=R.screen==="texts"?R.ok:"";go("texts");break;
+  case"textsave":{const h=(R.fx.head||"").trim(),n=(R.fx.note||"").trim();await doSite("Textos del sitio","site",{head:h,note:n},()=>okGo("texts","Textos publicados."));break}
+  case"faq":R.ok=R.screen==="faq1"||R.screen==="faq"?R.ok:"";go("faq");break;
+  case"faqnew":R.fi=-1;R.fx={fq:"",fa:""};R.del=false;go("faq1");break;
+  case"faqedit":{const i=+el.dataset.i;R.fi=i;R.fx={fq:S.FAQ[i].q,fa:S.FAQ[i].a};R.del=false;go("faq1");break}
+  case"faqsave":{const q=(R.fx.fq||"").trim(),a=(R.fx.fa||"").trim();if(!q||!a){R.err="Falta la pregunta o la respuesta.";render();return}
+   const L=S.FAQ.map(x=>({...x}));if(R.fi>=0)L[R.fi]={q,a};else L.push({q,a});await doSite("Pregunta frecuente: "+q.slice(0,40),"faq",L,()=>okGo("faq","Pregunta publicada."));break}
+  case"faqup":case"faqdn":{const i=R.fi,j=a==="faqup"?i-1:i+1,L=S.FAQ.map(x=>({...x}));[L[i],L[j]]=[L[j],L[i]];R.fi=j;await doSite("Orden de preguntas frecuentes","faq",L,()=>{R.fx={fq:L[j].q,fa:L[j].a};render()});break}
+  case"faqdel":R.del=true;render();break;case"faqdelno":R.del=false;render();break;
+  case"faqdelyes":{const L=S.FAQ.filter((x,i)=>i!==R.fi);if(!L.length){R.err="Tiene que quedar al menos una pregunta.";R.del=false;render();return}await doSite("Borraste una pregunta frecuente","faq",L,()=>{R.del=false;okGo("faq","Pregunta borrada.")});break}
+  case"menu":R.nav=null;R.pin=null;R.ok=R.screen==="covers"?R.ok:"";go("menu");break;
+  case"mv":{const k=el.dataset.k,i=+el.dataset.i,d=+el.dataset.d,L=R[k],j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];render();break}
+  case"menusave":{const nv=[...R.nav],pn=[...R.pin];busy("Guardando…");try{await commit("Orden del menú y de los personajes",[],()=>{S.X.nav=nv;S.X.pin=pn})}catch(e){busy();throw e}busy();R.nav=null;R.pin=null;okGo("menu","Orden publicado.");break}
+  case"covers":R.ok=R.screen==="covpick"?R.ok:"";go("covers");break;
+  case"covpick":R.ck=el.dataset.k;R.fx={};go("covpick");break;
+  case"covset":{const c={...S.COVERS,[R.ck]:el.dataset.n};await doSite("Portada de “"+R.ck+"”","covers",c,()=>okGo("covers","Portada elegida."));break}
+  case"covauto":{const c={...S.COVERS};delete c[R.ck];await doSite("Portada automática de “"+R.ck+"”","covers",c,()=>okGo("covers","Portada automática."));break}
+  case"price":R.fx={pr:"100"};R.err="";go("price");break;
+  case"pricecalc":render();break;
+  case"priceok":{const ch=priceCalc();if(!ch.length)return;const pct=R.fx.pct;busy("Guardando…");
+   try{await commit("Precios "+(parseFloat(String(pct).replace(",","."))>0?"+":"")+pct+"% ("+ch.length+" productos)",[],()=>{ch.forEach(x=>{x.e.o={...x.e.o,p:x.b};x.e.dirty=true})})}catch(e){busy();throw e}
+   busy();R.sel=new Set();R.selMode=false;R.fx={pr:"100"};okGo("home",ch.length+" precios cambiados.");break}
+  case"check":R.chk=null;R.ok="";go("check");break;
+  case"chkgo":await doCheck();break;
+  case"selon":R.selMode=true;R.sel=new Set();render();break;
+  case"seloff":R.selMode=false;R.sel=new Set();render();break;
+  case"selt":{const i=+el.dataset.i;if(R.sel.has(i))R.sel.delete(i);else R.sel.add(i);const y=window.scrollY;render();setTimeout(()=>window.scrollTo(0,y),30);break}
+  case"selall":{const q=norm(R.q);prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!q||norm(e.o.n).includes(q))).forEach(e=>R.sel.add(S.P.indexOf(e)));render();break}
+  case"selgo":R.fx={};R.err="";go("bulk");break;
+  case"bst":{const v=el.dataset.v;await doBulk("Estado: "+(v==="vis"?"visible":v==="so"?"agotado":"oculto"),o=>{delete o.so;delete o.hide;if(v==="so")o.so=1;if(v==="hide")o.hide=1},"Estado cambiado");break}
+  case"bmove":{const c=R.fx.bc,s=R.fx.bs||"";await doBulk("Movidos a "+catName(c),o=>{o.c=c;if(s)o.s=s;else delete o.s},"Productos movidos");break}
+  case"bprice":R.fx={pr:"100"};go("price");break;
+  case"phadd":$("#fph").click();break;
+  case"phrm":R.edit.ph.splice(+el.dataset.i,1);render();break;
+  case"phrmn":R.edit.addPh.splice(+el.dataset.i,1);render();break;
+  case"dup":{const w=R.edit;R.tpl={n:w.n,c:w.c,s:w.s,z:w.z,zOn:w.zOn,p:w.p,pOn:w.pOn,sq:w.sq};R.items=[];R.cur=0;R.edit=null;go("add1");break}
   case"offers":R.ok="";go("offers");break;
   case"ofnew":openOffer(-1);break;
   case"ofedit":openOffer(+el.dataset.i);break;
@@ -805,7 +989,7 @@ document.addEventListener("click",async ev=>{
  }}catch(e){busy();R.err=e.message||String(e);render()}});
 document.addEventListener("input",ev=>{
  const el=ev.target;
- if(el.dataset&&el.dataset.x!==undefined){R.fx=R.fx||{};R.of&&R.screen==="offer"?(R.of[el.dataset.x]=el.value):(R.fx[el.dataset.x]=el.value);if(el.dataset.x==="avTxt"){const pv=document.getElementById("avprev");if(pv)pv.textContent=el.value||"Tu mensaje va a aparecer acá."}return}if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
+ if(el.dataset&&el.dataset.x!==undefined){R.fx=R.fx||{};R.of&&R.screen==="offer"?(R.of[el.dataset.x]=el.value):(R.fx[el.dataset.x]=el.value);if(el.dataset.x==="pc")R.fx.ps="";if(el.dataset.x==="bc")R.fx.bs="";if(el.dataset.rr){render();return}if(el.dataset.x==="avTxt"){const pv=document.getElementById("avprev");if(pv)pv.textContent=el.value||"Tu mensaje va a aparecer acá."}return}if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
  if(el.dataset.g){R.gh[el.dataset.g]=el.value;const b=document.querySelector("[data-a=ghgo]");if(b)b.disabled=!R.gh.token.trim();return}
  const k=el.dataset.k;if(!k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];
@@ -816,7 +1000,8 @@ document.addEventListener("change",ev=>{
  if(el.dataset&&el.dataset.x==="ref"&&R.of){const pr=prods().find(e=>norm(e.o.n)===norm(el.value));if(pr){R.of.ref=pr.o.n;if(!R.of.t)R.of.t=pr.o.n;if(!R.of.d&&pr.o.z)R.of.d=pr.o.z}else R.of.ref=el.value;render();return}
  if(el.tagName!=="SELECT"||!el.dataset.k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];o[el.dataset.k]=el.value;if(el.dataset.k==="c")o.s="";saveDraft();render()});
-$("#fimg").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";let prev=R.items[R.items.length-1];fs.forEach(f=>{const it=newItem(f,prev);R.items.push(it);prev=it});saveDraft();render()});
+$("#fimg").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";let prev=R.items[R.items.length-1];fs.forEach(f=>{const it=newItem(f,prev);if(R.tpl)Object.assign(it,{c:R.tpl.c,s:R.tpl.s,z:R.tpl.z,zOn:R.tpl.zOn,p:R.tpl.p,pOn:R.tpl.pOn,sq:R.tpl.sq,n:R.tpl.n});R.items.push(it);prev=it});R.tpl=null;saveDraft();render()});
+$("#fph").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(!R.edit)return;fs.forEach(f=>R.edit.addPh.push(f));render()});
 $("#foff").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f||!R.of)return;if(R.of.url)URL.revokeObjectURL(R.of.url);R.of.file=f;R.of.url=URL.createObjectURL(f);render()});
 $("#fone").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(R.edit.newUrl)URL.revokeObjectURL(R.edit.newUrl);R.edit.newFile=f;R.edit.newUrl=URL.createObjectURL(f);render()});
 $("#fsite").addEventListener("change",async e=>{
@@ -876,7 +1061,7 @@ function toast(t){const d=document.createElement("div");d.textContent=t;d.style.
 function backList(msg){go("list",{ok:msg||""});if(msg)toast(msg);const y=R.sy||0;setTimeout(()=>window.scrollTo(0,y),60);setTimeout(()=>window.scrollTo(0,y),400)}
 function openEdit(i){if(R.screen==="list")R.sy=window.scrollY;
  const o=S.P[i].o;
- R.edit={i,n:o.n,c:o.c,s:o.s||"",z:o.z||"",zOn:true,p:typeof o.p==="number"?String(o.p):"",pOn:typeof o.p==="number",st:o.hide?"hide":o.so?"so":"vis",ret:hasRet(o.n),nov:!!o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5,sq:!!o.sq,newFile:null,newUrl:null};
+ R.edit={i,n:o.n,c:o.c,s:o.s||"",z:o.z||"",zOn:true,p:typeof o.p==="number"?String(o.p):"",pOn:typeof o.p==="number",st:o.hide?"hide":o.so?"so":"vis",ret:hasRet(o.n),nov:!!o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5,sq:!!o.sq,newFile:null,newUrl:null,ph:[...(o.ph||[])],addPh:[]};
  const pe=R.pend.find(p=>p.key===o.n);if(pe){R.edit={...R.edit,...pe.w,i,newUrl:pe.w.newFile?URL.createObjectURL(pe.w.newFile):null}}
  R.del=false;go("edit")}
 function editErr(w,e){const old=e.o,nm=w.n.trim();
@@ -885,13 +1070,14 @@ function editErr(w,e){const old=e.o,nm=w.n.trim();
  if(w.pOn&&!(parseInt(w.p,10)>0))return "Pusiste “Mostrar” en precio pero está vacío.";
  if(norm(nm)!==norm(old.n)&&prods().some(x=>x!==e&&norm(x.o.n)===norm(nm)))return "Ya hay otro producto con ese nombre.";
  return ""}
-function applyEdit(w,e,h){
+function applyEdit(w,e,h,xph){
  const old=e.o,nm=w.n.trim(),o={...old},was=hasRet(old.n);
  o.n=nm;o.c=w.c;if(w.s)o.s=w.s;else delete o.s;
  if(w.zOn&&w.z.trim())o.z=w.z.trim();else delete o.z;
  o.p=w.pOn?parseInt(w.p,10):null;
  delete o.so;delete o.hide;if(w.st==="so")o.so=1;if(w.st==="hide")o.hide=1;
  if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(w.sq)o.sq=1;else delete o.sq}
+ {const ph=[...(w.ph||[]),...(xph||[])];if(ph.length)o.ph=ph;else delete o.ph}
  if(w.nov&&!(o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5))o.ad=today();
  if(!w.nov&&o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5)delete o.ad;
  if(w.ret!==was||norm(old.n)!==norm(nm))setRet(o,w.ret,old.n);
@@ -902,7 +1088,8 @@ async function doSave(){
  busy("Guardando…");
  const imgs=[];let h;
  if(w.newFile){h=await shaName(w.newFile);const r=await procImage(w.newFile,w.sq,w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}
- const res=await commit("Cambiaste “"+old.n+"”",imgs,()=>applyEdit(w,e,h));
+ const xph=[];for(const f of (w.addPh||[])){const hh=await shaName(f),r=await procImage(f,false,{});imgs.push(["img/hd/"+hh+".jpg",r.big]);xph.push("img/hd/"+hh+".jpg")}
+ const res=await commit("Cambiaste “"+old.n+"”",imgs,()=>applyEdit(w,e,h,xph));
  R.pend=R.pend.filter(p=>p.key!==old.n);await savePend();
  busy();if(FS.mode==="zip")go("done",{done:{title:"Cambios guardados",files:res.files}});else backList("Guardado y publicado: “"+w.n.trim()+"”.")}
 async function doLote(){
