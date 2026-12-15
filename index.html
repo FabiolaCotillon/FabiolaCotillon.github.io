@@ -2701,6 +2701,9 @@ var CATS=[
 ];
 var GROUPS={personalizados:{id:"personalizados",name:"Personalizados",short:"Personalizados",sub:"Nombres, carteles, logos y señaladores hechos a tu medida.",members:["nombres","carteles","logos","senaladores"]}};
 var NAV_ORDER=["pinatas","deco","personalizados","centros","figuras","globos","tortas","efectos","manualidades","disfraces","selfies","relieve"];
+var SEASONS=[]; // temporadas programadas: {id,n,desde:"AAAA-MM-DD",hasta:"AAAA-MM-DD",av:"texto del cartel",nav:["ids del menú"]} (lo maneja la herramienta de carga)
+var ACTSEAS=null;
+(function(){try{var d=new Date(),k=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);for(var i=0;i<SEASONS.length;i++){var s=SEASONS[i];if(s&&s.desde&&s.desde<=k&&(!s.hasta||k<=s.hasta)){ACTSEAS=s;break;}}if(ACTSEAS&&ACTSEAS.nav&&ACTSEAS.nav.length)NAV_ORDER=ACTSEAS.nav.slice();}catch(e){}})();
 function grpOf(id){for(var g in GROUPS){if(GROUPS[g].members.indexOf(id)>-1)return g;}return null;}
 function navList(){var out=[],used={};
   function addCat(c){if(c&&!used[c.id]&&PRODUCTS.some(function(p){return p.c===c.id;})){used[c.id]=1;out.push(c);}}
@@ -3356,6 +3359,7 @@ var HIDSUB={}; // subcategorías ocultas, ej {"deco/lila":1} (lo maneja la herra
 PRODUCTS=PRODUCTS.filter(function(p){return !HIDSUB[p.c+"/"+p.s];});
 var AVISO={on:0,id:"",txt:"",desde:"",hasta:""}; // cartel del sitio (lo maneja la herramienta de carga)
 var SITXT={head:"",note:""}; // frase y nota de Navidad en el inicio (vacío = las de siempre; lo maneja la herramienta de carga)
+var DEST=[]; // productos destacados que van primero en el inicio, por nombre exacto (lo maneja la herramienta de carga)
 var FAQ=[]; // preguntas frecuentes (vacío = las que están escritas en la página; lo maneja la herramienta de carga)
 var CHAR_NAMES={tortugasninja:"Tortugas Ninja",vaquita:"Vaca Lola",minnie:"Minnie",stitch:"Stitch",mario:"Mario Bros",frozen:"Frozen",sanrio:"Sanrio",superheroes:"Superhéroes",vehiculos:"Vehículos",animalitos:"Animalitos",pawpatrol:"Paw Patrol",toystory:"Toy Story",campanita:"Campanita",espacio:"Espacio",futbol:"Fútbol",princesas:"Princesas",mariposas:"Mariposas",kpopdh:"KPop Demon Hunters",cars:"Cars",arcoiris:"Arcoíris",nick:"Nick (Zootopia)",caballito:"Caballito",granja:"La Granja",pollita:"Pollita rosa",rodete:"Chica con rodete",sonic:"Sonic",mickey:"Mickey",bluey:"Bluey",goku:"Goku",kuromi:"Kuromi",minecraft:"Minecraft",deadpool:"Deadpool",gabby:"Gabby’s Dollhouse",plimplim:"Plim Plim",unicornios:"Unicornios",dinosaurios:"Dinosaurios",bobesponja:"Bob Esponja",bossbaby:"Jefe en pañales",pooh:"Winnie Pooh",up:"Up",sailormoon:"Sailor Moon",frutillita:"Frutillita",reyleon:"El Rey León",demonslayer:"Demon Slayer",looney:"Looney Tunes",dragon:"Cómo entrenar a tu dragón",onepiece:"One Piece",transformers:"Transformers",monsters:"Monsters Inc."};
 // ====== FIN DATOS ======
@@ -4941,6 +4945,7 @@ requestAnimationFrame(oTick);
   var wideNov=!!(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches); // en escritorio se muestran más fotos para poder correr con las flechas
   var ncats=Object.keys(recent.reduce(function(o,p){o[p.c]=1;return o;},{})).length;
   var items=shuf(recent.length?byCat(recent,function(c){return (ncats>1&&!wideNov)?1:(c==="pinatas"?4:3);}):byCat(PRODUCTS.filter(function(p){return p.img;}),function(){return 1;}));
+  try{if(DEST&&DEST.length){var dp=DEST.map(function(n){return PRODUCTS.filter(function(p){return p.n===n&&p.img;})[0];}).filter(Boolean);if(dp.length){items=dp.concat(items.filter(function(p){return dp.indexOf(p)<0;}));var hh=nEl.querySelector("h2");if(hh)hh.textContent="Destacados y novedades";}}}catch(e){}
   if(!items.length)return;
   nl.innerHTML=items.map(function(p,i){return '<button type="button" class="ncard'+(p.sq?' sq':'')+'" data-i="'+i+'"><img decoding="async" loading="lazy"'+imf(p.img)+' alt="'+esc(p.n)+'">'+(isNew(p)?'<em class="nbadge">Nuevo</em>':'')+'<b class="nbody">'+(ncat(p)?'<small class="ncat">'+esc(ncat(p))+'</small>':'')+'<strong class="nn">'+esc(p.n.replace(/^Piñata (de |del )?/,""))+'</strong>'+(p.z?'<small class="nsz">'+esc(p.z)+'</small>':'')+'<i class="npd" aria-hidden="true">'+WAI+'Pedir</i></b></button>';}).join("");
   nEl.hidden=false;
@@ -5792,7 +5797,8 @@ html.lbo{overflow:hidden;overscroll-behavior:none}}
 /* ===== cartel de aviso del sitio ===== */
 (function(){
   try{
-    var A=typeof AVISO!=="undefined"?AVISO:null;if(!A||!A.on||!A.txt)return;
+    var A=typeof AVISO!=="undefined"?AVISO:null;if((!A||!A.on||!A.txt)&&typeof ACTSEAS!=="undefined"&&ACTSEAS&&ACTSEAS.av)A={on:1,id:"s"+(ACTSEAS.id||ACTSEAS.n||"x"),txt:ACTSEAS.av,desde:"",hasta:""};
+    if(!A||!A.on||!A.txt)return;
     var d=new Date(),pad=function(n){return(n<10?"0":"")+n;},hoy=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
     if(A.desde&&hoy<A.desde)return;if(A.hasta&&hoy>A.hasta)return;
     var key="fcAv"+(A.id||"x"),seen=false;try{seen=localStorage.getItem(key)==="1";}catch(e){}

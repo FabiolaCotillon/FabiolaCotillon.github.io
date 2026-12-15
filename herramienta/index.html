@@ -35,6 +35,7 @@ input[type=date]{width:100%;background:#fff;border:2px solid var(--line);border-
 .avp{background:linear-gradient(120deg,#F1E6FA,#FBF1E2);border-radius:20px;padding:13px 14px;display:flex;gap:12px;align-items:flex-start;color:#46345B;font-weight:600;line-height:1.35}
 .avp .ic2{flex:none;width:36px;height:36px;border-radius:50%;background:#B68FC4;display:grid;place-items:center}
 .row.sel{outline:3px solid var(--pri);background:var(--soft)}
+.rw{position:relative;margin-bottom:10px}.rw .row{margin-bottom:0;padding-right:120px}.qk{position:absolute;right:44px;top:50%;transform:translateY(-50%);border:2px solid var(--dash);background:#fff;color:var(--ink);border-radius:999px;padding:7px 12px;font:700 12.5px inherit;font-family:inherit;cursor:pointer}
 input:disabled{background:#F0E7F4;color:#A592B0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sw{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:22px}
@@ -92,6 +93,7 @@ a.lnk{color:var(--pri);font-weight:700;cursor:pointer;background:none;border:0;f
 <input type="file" id="fone" accept="image/*" hidden>
 <input type="file" id="foff" accept="image/*" hidden>
 <input type="file" id="fph" accept="image/*" hidden>
+<input type="file" id="fcam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fsite" accept=".html,.js" multiple hidden>
 <script>
 "use strict";
@@ -205,6 +207,7 @@ function load(idx,sw){
  S.GM={};for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:"[^"]*",sub:"[^"]*",members:\[([^\]]*)\]/g)){S.GN[g[1]]=g[2];S.GM[g[1]]=[...g[3].matchAll(/"([^"]+)"/g)].map(m=>m[1])}
  for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:/g))S.GN[g[1]]=S.GN[g[1]]||g[2];
  if(!S.FAQ.length){try{const d=new DOMParser().parseFromString((idx.match(/<div class="faq-list">([\s\S]*?)<\/section>/)||["",""])[1],"text/html");S.FAQ=[...d.querySelectorAll("details")].map(x=>({q:(x.querySelector("summary span")||{}).textContent||"",a:(x.querySelector("p")||{}).textContent||""})).filter(x=>x.q&&x.a)}catch(e){}}
+ S.DEST=pj(/^var DEST=(\[.*\]);/m,[]);S.SEAS=pj(/^var SEASONS=(\[.*\]);/m,[]);
  S.X={};
  if(!S.P.some(e=>e.o))throw new Error("No encontré productos en el archivo")}
 const prods=()=>S.P.filter(e=>e.o&&!e.del);
@@ -269,6 +272,8 @@ function applyX(t){
  if(X.covers)L("COVERS",X.covers,"foto de portada a mano (lo maneja la herramienta de carga)");
  if(X.pin)L("PIN_ORDER",X.pin);
  if(X.nav)L("NAV_ORDER",X.nav);
+ if(X.dest)L("DEST",X.dest,"productos destacados del inicio (lo maneja la herramienta de carga)");
+ if(X.seas)L("SEASONS",X.seas,"temporadas programadas (lo maneja la herramienta de carga)");
  for(const op of X.cats||[])t=catOp(t,op);
  return t}
 
@@ -387,12 +392,13 @@ const hasRet=n=>S.O.some(e=>e.o&&!e.del&&norm(e.o.ref||e.o.t)===norm(n));
 /* ===== vistas ===== */
 const hdr=(t,back)=>`<div class="top">${back?`<button class="bk" data-a="${back}" aria-label="Volver">${ic("back")}</button>`:'<div style="width:40px"></div>'}<h1>${t}</h1></div>`;
 function tg(k,on,l1="Mostrar",l0="Oculto"){return `<button type="button" class="tg ${on?"on":""}" data-a="tog" data-k="${k}">${on?l1:l0}<span class="knob"></span></button>`}
+const bigtgA=(a,on,t,h)=>`<button type="button" class="row ${on?"on":""}" data-a="${a}"><span><b>${t}</b><small>${h}</small></span><span class="knob"></span></button>`;
 function bigtg(k,on,t,h){return `<button type="button" class="row ${on?"on":""}" data-a="tog" data-k="${k}"><span><b>${t}</b><small>${h}</small></span><span class="knob"></span></button>`}
 function opts(list,sel,ph){return (ph!=null?`<option value="">${ph}</option>`:"")+list.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?"selected":""}>${esc(x.name)}</option>`).join("")}
 
 function vHome(){
  return `<div class="top"><div style="width:40px"></div><h1>Herramienta de carga</h1></div><div class="pad">`+
- (R.err?`<div class="msg">${esc(R.err)}</div>`:"")+
+ (R.err?`<div class="msg">${esc(R.err)}</div>`:"")+remindHtml()+
  (R.draft||R.pend.length?(()=>{const nd=R.draft?R.draft.items.length:0,ne=R.pend.length;return `<div class="ban"><span style="color:var(--warnt)">${ic("clock",26)}</span><div style="flex:1"><b>Tenés cambios para publicar juntos</b><div class="note" style="padding:0">${[nd?nd+" producto"+(nd>1?"s":"")+" nuevo"+(nd>1?"s":""):"",ne?ne+" editado"+(ne>1?"s":""):""].filter(Boolean).join(" · ")}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="sm" data-a="puball">Publicar todo junto</button>${nd?`<button class="sm out" data-a="draftgo">Seguir cargando</button>`:""}<button class="sm out" data-a="discall">Descartar</button></div></div></div>`})():"")+
 
  `<h2 style="font-size:20px;margin-top:2px">¿Qué querés hacer?</h2>
@@ -400,6 +406,11 @@ function vHome(){
  <button class="mc" data-a="list"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Editar productos</b><small>Precio, foto, agotado u ocultar.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="bk"><span class="ic">${ic("undo",24)}</span><span style="flex:1"><b>Respaldos y deshacer</b><small>Volver a una versión anterior.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="pend"><span class="ic">${ic("alert",24)}</span><span style="flex:1"><b>Pendientes</b><small>${(()=>{const n=pendCount();return n?n+" cosa"+(n>1?"s":"")+" para revisar.":"Todo en orden."})()}</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="dest"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Destacados del inicio</b><small>Productos que van primero en la portada.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="seas"><span class="ic">${ic("clock",24)}</span><span style="flex:1"><b>Temporadas</b><small>Cartel y menú programados por fechas.</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="trash"><span class="ic">${ic("trash",24)}</span><span style="flex:1"><b>Papelera</b><small>${R.trash&&R.trash.length?R.trash.length+" producto"+(R.trash.length>1?"s":"")+" para recuperar.":"Productos borrados (30 días)."}</small></span>${ic("chev",20)}</button>
+ <button class="mc" data-a="export"><span class="ic">${ic("folder",24)}</span><span style="flex:1"><b>Exportar catálogo</b><small>Descarga la lista como planilla.</small></span>${ic("chev",20)}</button>
+ <a class="mc" href="https://fabiola.goatcounter.com" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ic">${ic("search",24)}</span><span style="flex:1"><b>Estadísticas de visitas</b><small>Qué se mira más (GoatCounter).</small></span>${ic("chev",20)}</a>
  <button class="mc" data-a="texts"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Textos y preguntas</b><small>Frase de fiestas y preguntas frecuentes.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="menu"><span class="ic">${ic("up",24)}</span><span style="flex:1"><b>Orden y portadas</b><small>Menú, personajes y fotos de portada.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="price"><span class="ic">${ic("gift",24)}</span><span style="flex:1"><b>Precios en masa</b><small>Subir o bajar precios por porcentaje.</small></span>${ic("chev",20)}</button>
@@ -441,6 +452,7 @@ function vDots(n){return `<div class="dots">${[1,2,3,4].map(i=>`<i class="${i===
 function vAdd1(){
  return hdr("Cargar productos","home")+`<div class="pad">${vDots(1)}<h2 style="text-align:center;font-size:22px">Elegí las fotos nuevas</h2>
  ${R.tpl?`<div class="ban"><span style="color:var(--warnt)">${ic("alert",26)}</span><div><b>Copia de “${esc(R.tpl.n)}”</b><div class="note" style="padding:0">Elegí la foto nueva. Se copian categoría, tamaño y precio. Después cambiale el nombre.</div></div></div>`:""}
+ <button class="btn out" data-a="cam" style="margin-bottom:10px">Sacar foto ahora con la cámara</button>
  <div class="drop" data-a="pickimg">${ic("up",44)}<b>Tocá para elegir fotos</b><small>De tu galería o tus archivos. Podés elegir varias.</small></div>
  ${R.items.length?`<b style="color:var(--mut);font-size:14px">${R.items.length} foto${R.items.length>1?"s":""} elegida${R.items.length>1?"s":""}</b><div class="grid3">${R.items.map((it,i)=>`<div class="th" style="background-image:url(${it.url})"><button data-a="rmimg" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}</div>`:""}
  <div class="sp"></div><button class="btn" data-a="to2" ${R.items.length?"":"disabled"}>Seguir</button></div>`}
@@ -450,6 +462,7 @@ function vAdd2(){
  return hdr("Foto "+(R.cur+1)+" de "+n,"back1")+`<div class="pad">${vDots(2)}
  <div class="pv"><div class="im ${it.sq?"sq":""}" style="background-image:url(${it.url})"></div><div style="flex:1;min-width:0"><div class="lbl" style="letter-spacing:.04em;font-size:12px">VISTA PREVIA</div><b>${esc(it.n||"Nombre del producto")}</b><div class="note" style="padding:0;margin-top:3px">${[it.c?catName(it.c):"",it.zOn&&it.z?it.z:"",it.pOn&&it.p?money(it.p):""].filter(Boolean).join(" · ")||"Completá los datos"}</div></div></div>
  ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ ${(R.tpls&&R.tpls.length)?`<div><div class="lbl">Plantillas</div><div class="chips">${R.tpls.map((x,i)=>`<span style="display:inline-flex;gap:2px"><button class="chip" data-a="tpluse" data-i="${i}">${esc(x.name)}</button><button class="chip" data-a="tpldel" data-i="${i}" aria-label="Borrar plantilla" style="padding:10px 10px">×</button></span>`).join("")}</div></div>`:""}
  <label class="f"><span>Nombre</span><input type="text" data-k="n" value="${esc(it.n)}" placeholder="Ej: Piñata de Bluey"></label>
  <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,it.c,"Elegir…")}</select></label>
  <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,it.s,"Ninguna")}</select></label></div>
@@ -459,6 +472,7 @@ function vAdd2(){
  ${n>1?`<button class="btn out" data-a="applyall" style="padding:11px">Usar estos datos en las otras ${n-1} foto${n>2?"s":""}</button><div class="note" style="margin-top:-4px">Copia categoría, subcategoría, tamaño, precio y opciones. El nombre y el encuadre de cada foto quedan como están.</div>`:""}
  <div><div class="lbl">Encuadre de la foto</div><div class="seg"><button class="${it.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${it.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>
  ${adjHtml(it)}
+ <div class="card"><b>Guardar estos datos como plantilla</b><div class="note" style="padding:0;margin:3px 0 8px">Categoría, tamaño, precio y opciones, para aplicarlos con un toque en otras fotos.</div><input type="text" data-x="tplname" placeholder="Ej: Piñata 50 cm" value="${esc((R.fx&&R.fx.tplname)||"")}"><button class="btn out" data-a="tplsave" style="margin-top:8px;padding:11px">Guardar plantilla</button></div>
  ${bigtg("ret",it.ret,"Lista para retirar",'Aparece en "Listas para retirar"')}
  ${bigtg("nov",it.nov,"Mostrar en Novedades","Los primeros 5 días")}
  <div class="sp"></div><div style="display:flex;gap:10px">${R.cur>0?`<button class="btn out" data-a="prev" style="flex:1">Anterior</button>`:""}<button class="btn" data-a="next" style="flex:2">${R.cur<n-1?"Siguiente foto":"Revisar"}</button></div></div>`}
@@ -509,7 +523,7 @@ function vList(){
  ${F.length>L.length?`<div class="note" style="text-align:center">Mostrando ${L.length} de ${F.length}</div><button class="btn out" data-a="more">Ver más productos</button>`:""}
  <div class="note">Tocá un producto para cambiarlo. "Agotado" lo deja visible pero avisa que no hay; "Oculto" lo saca del sitio sin borrarlo.</div></div>`}
 function rowP(e){const o=e.o,[t,k]=stOf(o);const idx=S.P.indexOf(e);
- return `<button class="row ${R.selMode&&R.sel.has(idx)?"sel":""}" data-a="${R.selMode?"selt":"edit"}" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span>${R.pend.some(p=>p.key===o.n)?` <span class="pill" style="margin-top:6px;background:var(--soft)">En el lote</span>`:""}</span></span>${ic("edit",20)}</button>`}
+ return `<div class="rw"><button class="row ${R.selMode&&R.sel.has(idx)?"sel":""}" data-a="${R.selMode?"selt":"edit"}" data-i="${idx}" style="margin-bottom:10px"><span class="pr ${o.hide||o.so?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(o.img||"")}"></span><span style="min-width:0"><b>${esc(o.n)}</b><small>${esc([catName(o.c),o.z,typeof o.p==="number"?money(o.p):""].filter(Boolean).join(" · "))}</small><span class="pill ${k}" style="margin-top:6px">${t}</span>${R.pend.some(p=>p.key===o.n)?` <span class="pill" style="margin-top:6px;background:var(--soft)">En el lote</span>`:""}</span></span>${ic("edit",20)}</button>${R.selMode?"":`<button class="qk" data-a="qso" data-i="${idx}">${o.so?"Hay stock":"Agotar"}</button>`}</div>`}
 
 const phUrl=(()=>{const m=new WeakMap();return f=>{let u=m.get(f);if(!u){u=URL.createObjectURL(f);m.set(f,u)}return u}})();
 function vEdit(){
@@ -549,7 +563,7 @@ async function render(){
   else switch(R.screen){
    case"home":h=vHome();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
-   case"pend":h=vPend();break;case"texts":h=vTexts();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
+   case"pend":h=vPend();break;case"texts":h=vTexts();break;case"dest":h=vDest();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
  app.innerHTML=h;hydrate();adjDraw()}
@@ -557,7 +571,7 @@ async function hydrate(){for(const el of [...document.querySelectorAll("[data-im
 
 /* ===== borrador ===== */
 let dTimer;
-async function loadLote(){R.draft=await kvGet("draft");R.pend=(await kvGet("pend"))||[]}
+async function loadLote(){R.draft=await kvGet("draft");R.pend=(await kvGet("pend"))||[];R.tpls=(await kvGet("tpls"))||[];try{await trashLoad()}catch(e){R.trash=[]}}
 async function savePend(){if(R.pend.length)await kvSet("pend",R.pend);else await kvDel("pend")}
 function saveDraft(){clearTimeout(dTimer);dTimer=setTimeout(async()=>{if(!R.items.length){await kvDel("draft");return}
  await draftSet()},600)}
@@ -588,6 +602,62 @@ async function init(){
  try{R.last=await kvGet("dir");R.ghSaved=await kvGet("gh")}catch(e){}
  render()}
 
+
+
+/* ===== recordatorios ===== */
+function remind(){
+ const L=[],td=today(),tm=new Date(Date.now()+864e5),tms=tm.getFullYear()+"-"+String(tm.getMonth()+1).padStart(2,"0")+"-"+String(tm.getDate()).padStart(2,"0");
+ const ads=prods().map(e=>e.o.ad).filter(Boolean).sort();const last=ads[ads.length-1];
+ if(last){const d=Math.floor((Date.now()-new Date(last+"T00:00:00").getTime())/864e5);if(d>=30)L.push("Hace "+d+" días que no cargás productos nuevos.")}
+ S.O.forEach(e=>{if(!e.o||e.del||!e.o.until)return;if(e.o.until===td)L.push("La oferta “"+e.o.t+"” vence hoy.");else if(e.o.until===tms)L.push("La oferta “"+e.o.t+"” vence mañana.")});
+ if(S.AV.on&&S.AV.hasta){if(S.AV.hasta===td)L.push("El aviso del sitio termina hoy.");else if(S.AV.hasta===tms)L.push("El aviso del sitio termina mañana.")}
+ if(R.pend&&R.pend.length)L.push("Tenés "+R.pend.length+" producto"+(R.pend.length>1?"s":"")+" esperando en el lote.");
+ return L}
+function remindHtml(){const L=remind();return L.length?`<div class="ban"><span style="color:var(--warnt)">${ic("bell",26)}</span><div><b>Para tener en cuenta</b>${L.map(x=>`<div class="note" style="padding:0;margin-top:3px">${esc(x)}</div>`).join("")}</div></div>`:""}
+
+/* ===== destacados ===== */
+function vDest(){
+ const f=R.fx,q=norm(f.dq||""),sel=R.dest;
+ const res=q?prods().filter(e=>e.o.img&&!sel.includes(e.o.n)&&norm(e.o.n).includes(q)).slice(0,10):[];
+ return hdr("Destacados del inicio","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="note" style="padding:0">Hasta 8 productos que aparecen primero en “Novedades” del inicio, en este orden. Si no elegís ninguno, queda como siempre.</div>
+ ${sel.map((n,i)=>`<div class="card"><div class="pr"><b style="flex:1;min-width:0">${esc(n)}</b><span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="dest" data-i="${i}" data-d="-1" ${i===0?"disabled":""}>▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="dest" data-i="${i}" data-d="1" ${i>=sel.length-1?"disabled":""}>▼</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="destrm" data-i="${i}">×</button></span></div></div>`).join("")}
+ ${sel.length<8?`<input type="search" data-x="dq" data-live="1" placeholder="Buscar producto para sumar" value="${esc(f.dq||"")}">${res.map(e=>`<button class="row" data-a="destadd" data-n="${esc(e.o.n)}" style="margin-bottom:8px"><span class="pr" style="flex:1;min-width:0"><span class="im" data-img="${esc(e.o.img)}"></span><span style="min-width:0"><b>${esc(e.o.n)}</b></span></span>${ic("plus",20)}</button>`).join("")}`:""}
+ <button class="btn" data-a="destsave">Guardar y publicar ahora</button></div>`}
+
+/* ===== temporadas ===== */
+function seasState(s){const td=today();return s.desde>td?["Empieza el "+dmy(s.desde),""]:(!s.hasta||s.hasta>=td?["Activa ahora","ok"]:["Terminó el "+dmy(s.hasta),""])}
+function vSeas(){
+ return hdr("Temporadas","home")+`<div class="pad">${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="note" style="padding:0">Una temporada cambia sola entre dos fechas: muestra un cartel y, si querés, pone otro orden en el menú (por ejemplo egresados primero). Si hay un “Aviso del sitio” activo, ese tiene prioridad.</div>
+ <button class="btn" data-a="seasnew">${ic("plus",20)}Nueva temporada</button>
+ ${S.SEAS.map((s,i)=>{const [st,k]=seasState(s);return `<button class="row" data-a="seasedit" data-i="${i}" style="margin-bottom:10px"><span style="flex:1;min-width:0"><b>${esc(s.n)}</b><small>${esc(st)}${s.hasta?" · hasta el "+dmy(s.hasta):""}${s.nav?" · menú propio":""}</small></span>${ic("chev",20)}</button>`}).join("")}</div>`}
+function vSeas1(){
+ const f=R.fx;
+ return hdr(R.si>=0?"Editar temporada":"Nueva temporada","seas")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Nombre</span><input type="text" data-x="sn" maxlength="40" placeholder="Ej: Día del Niño" value="${esc(f.sn||"")}"></label>
+ <div class="two"><label class="f"><span>Empieza</span><input type="date" data-x="sd" value="${esc(f.sd||"")}"></label><label class="f"><span>Termina</span><input type="date" data-x="sh" value="${esc(f.sh||"")}"></label></div>
+ <label class="f"><span>Cartel (opcional)</span><textarea data-x="sa" maxlength="160" placeholder="Ej: ¡Semana del Niño! Piñatas con 10% OFF">${esc(f.sa||"")}</textarea></label>
+ ${bigtgA("snavOn",!!R.snavOn,"Ordenar el menú distinto","Las primeras categorías van arriba en esos días")}
+ ${R.snavOn?R.snav.map((id,i)=>`<div class="card"><div class="pr"><b style="flex:1;min-width:0">${esc(navName(id))}</b><span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="snav" data-i="${i}" data-d="-1" ${i===0?"disabled":""}>▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="snav" data-i="${i}" data-d="1" ${i>=R.snav.length-1?"disabled":""}>▼</button></span></div></div>`).join(""):""}
+ <button class="btn" data-a="seassave">Guardar y publicar ahora</button>
+ ${R.si>=0?(R.del?`<div class="card" style="text-align:center"><b>¿Borrar esta temporada?</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn out" data-a="seasdelno" style="flex:1">No</button><button class="btn bad" data-a="seasdelyes" style="flex:1">Sí, borrar</button></div></div>`:`<button class="btn bad" data-a="seasdel">${ic("trash",18)}Borrar temporada</button>`):""}</div>`}
+
+/* ===== papelera y exportar ===== */
+const TRASH_DAYS=30;
+async function trashLoad(){const L=((await kvGet("trash"))||[]).filter(x=>Date.now()-x.at<TRASH_DAYS*864e5);R.trash=L;return L}
+async function vTrash(){
+ const L=await trashLoad();
+ return hdr("Papelera","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="note" style="padding:0">Los productos que borrás se guardan acá ${TRASH_DAYS} días, en este dispositivo. Recuperarlo lo vuelve a poner en el sitio.</div>
+ ${L.length?L.map((x,i)=>`<div class="card"><div class="pr"><span class="im" data-img="${esc(x.o.img||"")}" style="width:54px;height:54px;border-radius:12px;flex:none"></span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(x.o.n)}</b><div class="note" style="padding:0;margin-top:2px">${esc(catName(x.o.c))} · borrado el ${new Date(x.at).toLocaleDateString("es-AR",{day:"numeric",month:"short"})}</div></div></div><button class="btn out" data-a="trashback" data-i="${i}" style="margin-top:10px;padding:11px">Recuperar</button></div>`).join(""):'<div class="note">La papelera está vacía.</div>'}</div>`}
+function doExport(){
+ const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+ const rows=[["Nombre","Categoría","Subcategoría","Tamaño","Precio","Estado","Fecha de alta","Foto"]];
+ prods().forEach(e=>{const o=e.o,sn=(subsOf(o.c).find(x=>x.id===o.s)||{}).name||(S.CN&&S.CN[o.s])||o.s||"";rows.push([o.n,catName(o.c),sn,o.z||"",typeof o.p==="number"?o.p:"",o.hide?"Oculto":o.so?"Agotado":"Visible",o.ad||"",o.img||""])});
+ const csv="﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="catalogo-fabiola-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ toast("Planilla descargada ("+(rows.length-1)+" productos).")}
 
 /* ===== pendientes ===== */
 function pendData(){
@@ -666,7 +736,7 @@ function vCovPick(){
  const mem=S.C.find(x=>x.id===c)?[c]:(S.GM[c]||[]);
  const L=prods().filter(e=>mem.includes(e.o.c)&&(!s||(e.o.s||"")===s)&&e.o.img&&(!q||norm(e.o.n).includes(q))).slice(0,60);
  return hdr("Elegir portada","covers")+`<div class="pad"><div class="note" style="padding:0"><b>${esc(R.ck)}</b></div>
- <input type="search" data-x="cq" placeholder="Buscar producto" value="${esc(R.fx.cq||"")}">
+ <input type="search" data-x="cq" data-live="1" placeholder="Buscar producto" value="${esc(R.fx.cq||"")}">
  <button class="btn out" data-a="covauto">Que sea automática</button>
  ${L.map(e=>`<button class="row" data-a="covset" data-n="${esc(e.o.n)}" style="margin-bottom:8px"><span class="pr" style="flex:1;min-width:0"><span class="im" data-img="${esc(e.o.img)}"></span><span style="min-width:0"><b>${esc(e.o.n)}</b></span></span>${S.COVERS[R.ck]===e.o.n?ic("check",20):ic("chev",20)}</button>`).join("")||'<div class="note">No hay productos.</div>'}</div>`}
 
@@ -778,6 +848,7 @@ function vOffers(){
  return hdr("Ofertas","home")+`<div class="pad">
  ${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
  <button class="btn" data-a="ofnew">${ic("plus",20)}Nueva oferta</button>
+ <button class="btn out" data-a="offlash">Oferta relámpago (24 horas)</button>
  <div class="lbl" style="letter-spacing:.04em">AHORA EN EL SITIO (${L.length})</div>
  ${L.length?L.map(({e,i})=>{const o=e.o,old=o.until&&o.until<td;
   return `<button class="row" data-a="ofedit" data-i="${i}" style="margin-bottom:10px"><span class="pr ${old?"dim":""}" style="flex:1;min-width:0"><span class="im" data-img="${esc(offImg(o))}"></span><span style="min-width:0"><b>${esc(o.t)}</b><small>${esc([o.off?"Oferta · "+o.off:"Lista para retirar",o.p||"",o.from&&o.from>td?"Empieza el "+dmy(o.from):"",o.until?(old?"Venció el ":"Hasta el ")+dmy(o.until):""].filter(Boolean).join(" · "))}</small></span></span>${ic("chev",20)}</button>`}).join(""):'<div class="note">No hay ofertas cargadas.</div>'}
@@ -797,6 +868,7 @@ function vOffer(){
  <div class="two"><label class="f"><span>Precio</span><input type="text" data-x="p" inputmode="decimal" placeholder="Ej: 25000" value="${esc(f.p)}"></label>
  <label class="f"><span>Descuento</span><input type="text" data-x="off" placeholder="Ej: 20% OFF" value="${esc(f.off)}"></label></div>
  <div class="two"><label class="f"><span>Empieza el (opcional)</span><input type="date" data-x="from" value="${esc(f.from||"")}"></label><label class="f"><span>Válida hasta (opcional)</span><input type="date" data-x="until" value="${esc(f.until)}"></label></div>
+ ${f.flash?bigtgA("ofcartel",!!f.cartel,"Avisar con el cartel del sitio","Publica un cartel hasta que termine la oferta"):""}
  <div class="note" style="padding:0">Con “Empieza el”, la oferta se publica ahora pero aparece sola ese día.</div>
  ${prod?"":`<div><div class="lbl">Foto</div><div class="pv"><div class="im" ${im?`style="background-image:url('${esc(im)}')"`:`data-img="${esc(pimg)}"`}></div><div style="flex:1"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="ofpickimg">${im||pimg?"Cambiar foto":"Elegir foto"}</button></div></div></div>`}
  <div class="sp"></div><button class="btn" data-a="ofsave">Guardar y publicar ahora</button>
@@ -821,6 +893,7 @@ async function doOffer(){
   if(o.off)o.chip="Oferta";else if(o.chip==="Oferta")delete o.chip;
   const nm=lowFirst(t);
   o.msg=prod&&!o.off?"¡Hola Fabiola! Quiero retirar "+(prod.o.g||"la")+" "+lowFirst(prod.o.n)+". ¿Está disponible?":"¡Hola Fabiola! Quiero aprovechar la oferta de "+nm+(o.off?" ("+o.off+")":"")+". ¿Está disponible?";
+  if(f.flash&&f.cartel)S.X.av={on:1,id:String(Date.now()),txt:"¡Oferta relámpago! "+t+(o.off?" ("+o.off+")":"")+(o.until?" hasta el "+dmy(o.until)+".":"."),desde:"",hasta:o.until||""};
   if(f.i>=0){S.O[f.i].o=o;S.O[f.i].dirty=true}else{let last=-1;S.O.forEach((e,i)=>{if(e.o)last=i});S.O.splice(last+1,0,{raw:"",o,dirty:true,del:false})}})}
  catch(e){busy();throw e}
  busy();if(R.of.url)URL.revokeObjectURL(R.of.url);R.of=null;okGo("offers","Oferta publicada: “"+t+"”.")}
@@ -971,6 +1044,38 @@ document.addEventListener("click",async ev=>{
   case"phrm":R.edit.ph.splice(+el.dataset.i,1);render();break;
   case"phrmn":R.edit.addPh.splice(+el.dataset.i,1);render();break;
   case"dup":{const w=R.edit;R.tpl={n:w.n,c:w.c,s:w.s,z:w.z,zOn:w.zOn,p:w.p,pOn:w.pOn,sq:w.sq};R.items=[];R.cur=0;R.edit=null;go("add1");break}
+  case"dest":R.dest=[...S.DEST];R.fx={};R.ok="";go("dest");break;
+  case"destadd":if(R.dest.length<8){R.dest.push(el.dataset.n);R.fx.dq="";render()}break;
+  case"destrm":R.dest.splice(+el.dataset.i,1);render();break;
+  case"destsave":{const L=[...R.dest];await doSite("Destacados del inicio","dest",L,()=>okGo("dest","Destacados publicados."));break}
+  case"seas":R.ok=R.screen==="seas1"?R.ok:"";go("seas");break;
+  case"seasnew":R.si=-1;R.fx={};R.snavOn=false;R.snav=[...S.NAV];R.del=false;go("seas1");break;
+  case"seasedit":{const i=+el.dataset.i,s=S.SEAS[i];R.si=i;R.fx={sn:s.n,sd:s.desde,sh:s.hasta||"",sa:s.av||""};R.snavOn=!!s.nav;R.snav=s.nav?[...s.nav,...S.NAV.filter(x=>!s.nav.includes(x))]:[...S.NAV];R.del=false;go("seas1");break}
+  case"snavOn":R.snavOn=!R.snavOn;render();break;
+  case"seassave":{const f=R.fx,n=(f.sn||"").trim();if(!n||!f.sd){R.err="Falta el nombre o la fecha de inicio.";render();return}
+   if(f.sh&&f.sh<f.sd){R.err="La fecha de fin es anterior a la de inicio.";render();return}
+   const av=(f.sa||"").trim();if(!av&&!R.snavOn){R.err="Poné un cartel o elegí ordenar el menú, si no la temporada no hace nada.";render();return}
+   const s={id:R.si>=0?S.SEAS[R.si].id:String(Date.now()),n,desde:f.sd};if(f.sh)s.hasta=f.sh;if(av)s.av=av;if(R.snavOn)s.nav=[...R.snav];
+   const L=S.SEAS.map(x=>({...x}));if(R.si>=0)L[R.si]=s;else L.push(s);L.sort((a,b)=>a.desde<b.desde?-1:1);
+   await doSite("Temporada: "+n,"seas",L,()=>okGo("seas","Temporada guardada."));break}
+  case"seasdel":R.del=true;render();break;case"seasdelno":R.del=false;render();break;
+  case"seasdelyes":{const L=S.SEAS.filter((x,i)=>i!==R.si);await doSite("Borraste una temporada","seas",L,()=>{R.del=false;okGo("seas","Temporada borrada.")});break}
+  case"trash":R.ok="";go("trash");break;
+  case"trashback":{const L=await trashLoad(),x=L[+el.dataset.i];if(!x)return;
+   if(prods().some(e=>norm(e.o.n)===norm(x.o.n))){R.err="Ya hay otro producto con el nombre “"+x.o.n+"”. Cambiale el nombre al otro primero.";render();return}
+   busy("Recuperando…");try{await commit("Recuperaste “"+x.o.n+"”",[],()=>{S.P.push({raw:"",o:{...x.o},dirty:true,del:false})})}catch(e){busy();throw e}
+   await kvSet("trash",L.filter((y,i)=>i!==+el.dataset.i));busy();okGo("trash","Recuperado: “"+x.o.n+"”.");break}
+  case"export":doExport();break;
+  case"cam":$("#fcam").click();break;
+  case"qso":{const i=+el.dataset.i,e=S.P[i],was=!!e.o.so,y=window.scrollY;busy("Guardando…");
+   try{await commit((was?"Disponible: ":"Agotado: ")+e.o.n,[],()=>{const o={...e.o};if(was)delete o.so;else o.so=1;e.o=o;e.dirty=true})}catch(x){busy();throw x}
+   busy();render();setTimeout(()=>window.scrollTo(0,y),40);toast(was?"Disponible de nuevo.":"Marcado como agotado.");break}
+  case"tplsave":{const nm=(R.fx.tplname||"").trim(),it=R.items[R.cur];if(!nm){toast("Escribí un nombre para la plantilla.");return}
+   const L=((await kvGet("tpls"))||[]).filter(x=>x.name!==nm);L.push({name:nm,c:it.c,s:it.s,z:it.z,zOn:it.zOn,p:it.p,pOn:it.pOn,sq:it.sq,ret:it.ret,nov:it.nov});await kvSet("tpls",L);R.tpls=L;R.fx.tplname="";render();toast("Plantilla guardada.");break}
+  case"tpluse":{const x=R.tpls[+el.dataset.i],it=R.items[R.cur];if(!x)return;Object.assign(it,{c:x.c,s:x.s,z:x.z,zOn:x.zOn,p:x.p,pOn:x.pOn,sq:x.sq,ret:x.ret,nov:x.nov});saveDraft();render();toast("Plantilla aplicada.");break}
+  case"tpldel":{const L=R.tpls.filter((x,i)=>i!==+el.dataset.i);await kvSet("tpls",L);R.tpls=L;render();break}
+  case"ofcartel":R.of.cartel=!R.of.cartel;render();break;
+  case"offlash":{openOffer(-1);const d=new Date(Date.now()+864e5);R.of.until=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");R.of.flash=true;R.of.cartel=true;render();break}
   case"offers":R.ok="";go("offers");break;
   case"ofnew":openOffer(-1);break;
   case"ofedit":openOffer(+el.dataset.i);break;
@@ -989,7 +1094,7 @@ document.addEventListener("click",async ev=>{
  }}catch(e){busy();R.err=e.message||String(e);render()}});
 document.addEventListener("input",ev=>{
  const el=ev.target;
- if(el.dataset&&el.dataset.x!==undefined){R.fx=R.fx||{};R.of&&R.screen==="offer"?(R.of[el.dataset.x]=el.value):(R.fx[el.dataset.x]=el.value);if(el.dataset.x==="pc")R.fx.ps="";if(el.dataset.x==="bc")R.fx.bs="";if(el.dataset.rr){render();return}if(el.dataset.x==="avTxt"){const pv=document.getElementById("avprev");if(pv)pv.textContent=el.value||"Tu mensaje va a aparecer acá."}return}if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
+ if(el.dataset&&el.dataset.x!==undefined){R.fx=R.fx||{};R.of&&R.screen==="offer"?(R.of[el.dataset.x]=el.value):(R.fx[el.dataset.x]=el.value);if(el.dataset.x==="pc")R.fx.ps="";if(el.dataset.x==="bc")R.fx.bs="";if(el.dataset.rr){render();return}if(el.dataset.live){const k=el.dataset.x,pos=el.selectionStart;render().then(()=>{const n=document.querySelector('[data-x="'+k+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});return}if(el.dataset.x==="avTxt"){const pv=document.getElementById("avprev");if(pv)pv.textContent=el.value||"Tu mensaje va a aparecer acá."}return}if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
  if(el.dataset.g){R.gh[el.dataset.g]=el.value;const b=document.querySelector("[data-a=ghgo]");if(b)b.disabled=!R.gh.token.trim();return}
  const k=el.dataset.k;if(!k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];
@@ -1001,6 +1106,7 @@ document.addEventListener("change",ev=>{
  if(el.tagName!=="SELECT"||!el.dataset.k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];o[el.dataset.k]=el.value;if(el.dataset.k==="c")o.s="";saveDraft();render()});
 $("#fimg").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";let prev=R.items[R.items.length-1];fs.forEach(f=>{const it=newItem(f,prev);if(R.tpl)Object.assign(it,{c:R.tpl.c,s:R.tpl.s,z:R.tpl.z,zOn:R.tpl.zOn,p:R.tpl.p,pOn:R.tpl.pOn,sq:R.tpl.sq,n:R.tpl.n});R.items.push(it);prev=it});R.tpl=null;saveDraft();render()});
+$("#fcam").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";let prev=R.items[R.items.length-1];fs.forEach(f=>{const it=newItem(f,prev);if(R.tpl)Object.assign(it,{c:R.tpl.c,s:R.tpl.s,z:R.tpl.z,zOn:R.tpl.zOn,p:R.tpl.p,pOn:R.tpl.pOn,sq:R.tpl.sq,n:R.tpl.n});R.items.push(it);prev=it});R.tpl=null;saveDraft();render()});
 $("#fph").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(!R.edit)return;fs.forEach(f=>R.edit.addPh.push(f));render()});
 $("#foff").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f||!R.of)return;if(R.of.url)URL.revokeObjectURL(R.of.url);R.of.file=f;R.of.url=URL.createObjectURL(f);render()});
 $("#fone").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(R.edit.newUrl)URL.revokeObjectURL(R.edit.newUrl);R.edit.newFile=f;R.edit.newUrl=URL.createObjectURL(f);render()});
@@ -1101,7 +1207,9 @@ async function doLote(){
  backList("“"+rest.n.trim()+"” quedó en el lote. Se publica con los demás.")}
 async function doDel(){
  const e=S.P[R.edit.i],nm=e.o.n;busy("Borrando…");
+ const gone={...e.o};
  const res=await commit("Borraste “"+nm+"”",[],()=>{setRet(e.o,false);e.del=true});
+ try{const tl=(await kvGet("trash"))||[];tl.push({o:gone,at:Date.now()});await kvSet("trash",tl.filter(x=>Date.now()-x.at<TRASH_DAYS*864e5));R.trash=tl}catch(x){}
  busy();if(FS.mode==="zip")go("done",{done:{title:"Producto borrado",files:res.files}});else backList("Producto borrado: “"+nm+"”.")}
 async function doRestore(id){
  const L=await bkAll(),b=L.find(x=>x.id===id);if(!b)return;busy("Volviendo atrás…");
