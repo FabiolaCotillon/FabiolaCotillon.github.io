@@ -708,7 +708,8 @@ function vBn(){
  <button class="row" data-a="bntx" style="margin-bottom:10px"><span style="flex:1"><b>Escena final</b><small>“¿Te gustó algo?” y botón de WhatsApp</small></span>${ic("chev",20)}</button>
  <button class="row" data-a="bnan" style="margin-bottom:14px"><span style="flex:1"><b>Animación</b><small>Estilo, velocidad y duración</small></span>${ic("chev",20)}</button>
  <button class="btn" data-a="bnsave">Guardar y publicar ahora</button></div>`}
-function bnFrame(it){const x=(typeof it.fx==="number"?it.fx:.5)*100+"%",y=(typeof it.fy==="number"?it.fy:.5)*100+"%";
+function bnFrame(it){return bnFrame0(it)+";height:"+(it.wm===0?100:112)+"%"}
+function bnFrame0(it){const x=(typeof it.fx==="number"?it.fx:.5)*100+"%",y=(typeof it.fy==="number"?it.fy:.5)*100+"%";
  return it.f?"background-size:contain;background-position:center":`background-position:${x} ${y};transform-origin:${x} ${y};transform:scale(${Math.min(3,Math.max(1,+it.zm||1))})`}
 function vBnX(s){
  return hdr("Escena de texto","bnback")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
@@ -737,10 +738,10 @@ function vBn1(){
  <div style="display:flex;gap:8px;margin-top:8px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnadj" data-j="${k}">${k===j?"Cerrar ajuste":"Ajustar / reencuadrar"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnirm" data-j="${k}">Quitar</button></div></div>`}).join("")||'<div class="note">Sumá fotos buscando el producto por nombre.</div>'}
  ${it&&pr?`<div class="card"><b>Reencuadrar la foto</b>
  <div class="bfr" id="bfr" data-j="${j}"><div class="bfi" id="bfi" data-img="${esc(pr.big||pr.img)}" style="${bnFrame(it)}"></div></div>
- <div class="note" style="padding:0;text-align:center">Acá ves la foto completa. Arrastrala para moverla; lo que queda dentro del marco es lo que se ve en el banner.</div>
+ <div class="note" style="padding:0;text-align:center">Con “Tapar marca de agua: Sí” se corta un poquito el borde de abajo de la foto; con “No” podés bajar hasta el final. Acá ves la foto completa. Arrastrala para moverla; lo que queda dentro del marco es lo que se ve en el banner.</div>
  <div class="lbl">Zoom</div><div class="bsl"><button type="button" class="sm out adjb" data-a="bnzm" data-d="-.1">−</button><input type="range" min="100" max="300" step="5" value="${Math.round((+it.zm||1)*100)}" data-bnf="zm" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}><button type="button" class="sm out adjb" data-a="bnzm" data-d=".1">+</button></div>
  <div class="two"><div><div class="lbl">Izquierda ↔ derecha</div><input type="range" min="0" max="100" value="${Math.round((typeof it.fx==="number"?it.fx:.5)*100)}" data-bnf="fx" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}></div><div><div class="lbl">Arriba ↔ abajo</div><input type="range" min="0" max="100" value="${Math.round((typeof it.fy==="number"?it.fy:.5)*100)}" data-bnf="fy" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}></div></div>
- <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnfit">${it.f?"Llenar el cuadro":"Mostrar entera"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnrs">Centrar</button></div></div>`:""}
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnfit">${it.f?"Llenar el cuadro":"Mostrar entera"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnrs">Centrar</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnwm">${it.wm===0?"Tapar marca de agua: No":"Tapar marca de agua: Sí"}</button></div></div>`:""}
  ${!s.k&&s.i.length<3?`<input type="search" data-x="bq" data-live="1" placeholder="Buscar producto para sumar" value="${esc(f.bq||"")}">${res.map(e=>`<button class="row" data-a="bnadd" data-n="${esc(e.o.n)}" style="margin-bottom:8px"><span class="pr" style="flex:1;min-width:0"><span class="im" data-img="${esc(e.o.img)}"></span><span style="min-width:0"><b>${esc(e.o.n)}</b></span></span>${ic("plus",20)}</button>`).join("")}`:""}
  <div class="note" style="padding:0">Si la foto que querés no está, primero cargala como producto y después la elegís acá.</div>
  <button class="btn" data-a="bnok">Listo</button>
@@ -1212,6 +1213,7 @@ document.addEventListener("click",async ev=>{
   case"bnadj":{const j=+el.dataset.j;R.bj=R.bj===j?-1:j;if(R.bj>=0)R.bn.slides[R.bi].i[R.bj].u=1;render();break}
   case"bnzm":{const it=R.bn.slides[R.bi].i[R.bj];if(it){it.zm=Math.round(Math.min(3,Math.max(1,(+it.zm||1)+(+el.dataset.d)))*100)/100;render()}break}
   case"bnfit":{const it=R.bn.slides[R.bi].i[R.bj];if(it){it.f=it.f?0:1;render()}break}
+  case"bnwm":{const it=R.bn.slides[R.bi].i[R.bj];if(it){if(it.wm===0)delete it.wm;else it.wm=0;render()}break}
   case"bnrs":{const it=R.bn.slides[R.bi].i[R.bj];if(it){it.zm=1;it.fx=.5;it.fy=.5;it.f=0;render()}break}
   case"bndel":{if(!R.bdel){R.bdel=true;render();break}R.bn.slides.splice(R.bi,1);R.bS=null;R.bnS=R.bn.slides;R.bdel=false;go("bn");break}
   case"bnanrs":R.bn.an={a:"up",s:2,d:4.4,z:1};R.bn.slides.forEach(s=>{delete s.a});render();break;
