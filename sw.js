@@ -1,11 +1,12 @@
 /* Service worker de Fabiola Cotillón: la página abre aunque falle la conexión y las fotos se guardan al verlas. */
 try{importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");}catch(e){}
-var PC=0,V="fabiola-v508",IM="fabiola-img-4",SHELL=["./","index.html","404.html","icon-192.png","icon-512.png"];
+var PC=0,V="fabiola-v509",IM="fabiola-img-4",SHELL=["./","index.html","404.html","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V&&k!==IM;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener("fetch",function(e){
   var r=e.request;if(r.method!=="GET")return;
   var u=new URL(r.url);if(u.origin!==location.origin)return;
+  if(u.pathname.indexOf("/video/")===0)return; // el video va directo, sin caché (Safari pide por tramos)
   if(u.pathname.indexOf("/herramienta")===0)return; // la herramienta de carga no pasa por el caché del sitio
   if(r.mode==="navigate"||u.pathname.endsWith("/index.html")){
     e.respondWith(new Promise(function(ok){

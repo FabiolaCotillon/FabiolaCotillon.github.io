@@ -367,6 +367,52 @@ body.incat .hero,body.incat .offers{display:none!important}.pedir-cat{max-width:
 .news .offers-in{max-width:820px;background:rgba(255,255,255,.62);border:2px dashed #B68FC4;border-radius:34px;padding:18px 14px 8px;box-shadow:0 10px 26px rgba(98,64,128,.14)}
 .news h2.pill{box-shadow:0 6px 14px rgba(98,64,128,.16)}
 .news .osub{margin-top:8px}
+.bnr{width:100%;margin:0 auto 34px;padding:0}
+.bst{position:absolute;inset:0;container-type:inline-size}
+.bn{--sp:1;position:relative;aspect-ratio:2/1;overflow:hidden;cursor:pointer;color:#46345B;background:repeating-linear-gradient(90deg,#EBDDF1 0 64px,#E2CFEA 64px 128px),#E6D6EE;box-shadow:0 6px 18px rgba(70,52,91,.18);-webkit-tap-highlight-color:transparent}
+.bs{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+.bs.on{opacity:1;visibility:visible;transition-delay:0s}
+.bh{text-transform:uppercase;letter-spacing:.06em;color:#46345B;position:absolute;left:50%;top:1.8cqw;transform:translateX(-50%);z-index:2;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:.4cqw solid #46345B;border-radius:99px;padding:1cqw 3.4cqw;font:600 4cqw/1 "Fredoka","Arial Rounded MT Bold",system-ui,sans-serif;white-space:nowrap;box-shadow:0 .6cqw 1.6cqw rgba(70,52,91,.22)}
+.bcs{position:absolute;left:5%;right:5%;top:11.6cqw;bottom:3.9cqw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6cqw}
+.bc{position:relative;border-radius:2.6cqw;background:#fff;border:.6cqw solid #fff;overflow:hidden;box-shadow:0 .9cqw 2.2cqw rgba(70,52,91,.28)}
+.bp{width:100%;height:100%;overflow:hidden;background:#fff}
+.bc img{display:block;width:100%;height:100%;object-fit:cover;background:#E6D6EE}
+.bs.on .bc{animation:bup calc(.6s*var(--sp)) cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.22s*var(--sp) + .1s)}
+.bs[data-a=side].on .bc{animation-name:bsd}.bs[data-a=side] .bc:nth-child(even){--dx:60%}
+.bs[data-a=zoom].on .bc{animation-name:bzm}
+.bs[data-a=pop].on .bc{animation-name:bpp;animation-timing-function:cubic-bezier(.3,1.5,.5,1)}
+.bs[data-a=fan].on .bc{animation-name:bfn}
+@keyframes bup{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+@keyframes bsd{from{opacity:0;transform:translateX(var(--dx,-60%))}to{opacity:1;transform:none}}
+@keyframes bzm{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes bpp{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
+@keyframes bfn{from{opacity:0;transform:translateY(30%) rotate(calc((var(--i) - 1)*14deg))}to{opacity:1;transform:none}}
+.bn[data-z="1"] .bs.on .bp{animation:bkb 6s linear both}
+@keyframes bkb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.bu{color:#46345B;position:absolute;right:3cqw;top:2.6cqw;z-index:2;background:#FAEDC3;border:.35cqw solid #46345B;border-radius:99px;padding:.8cqw 2.4cqw;font:500 3.2cqw/1.1 "Fredoka","Arial Rounded MT Bold",system-ui,sans-serif;white-space:nowrap;box-shadow:0 .5cqw 1.2cqw rgba(70,52,91,.2)}
+.bh2{color:#46345B;margin-top:2cqw;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:3.6cqw;padding:1.2cqw 4cqw;font-size:3.6cqw;line-height:1.25;white-space:pre-line;text-align:center;box-shadow:0 .6cqw 1.6cqw rgba(70,52,91,.18)}
+.cap{color:#46345B;position:absolute;left:50%;bottom:1.5cqw;transform:translateX(-50%);max-width:88%;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:.35cqw solid #46345B;border-radius:99px;padding:.7cqw 2cqw;font:500 3.5cqw/1.1 "Fredoka","Arial Rounded MT Bold",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw{color:#46345B;position:absolute;left:1.2cqw;top:1.2cqw;z-index:1;background:#FAEDC3;border:.35cqw solid #46345B;border-radius:99px;padding:.5cqw 1.8cqw;font:500 3cqw/1.1 "Fredoka","Arial Rounded MT Bold",system-ui,sans-serif}
+.bnn,.bz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:"Fredoka","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:500}
+.bnn h3,.bz h3{margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.bnn h3{font-size:5cqw;margin-bottom:2.2cqw}.bnt{font-size:3.6cqw!important;overflow-wrap:anywhere}
+.bns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6cqw;width:90%}
+.bnt{color:#46345B;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:3.4cqw;padding:2cqw 1.2cqw 2.4cqw;box-shadow:0 .9cqw 2.2cqw rgba(70,52,91,.22);font-size:3.6cqw;line-height:1.15}
+.bnt i{display:grid;place-items:center;width:7cqw;height:7cqw;border-radius:50%;background:#F1E6F7;margin:0 auto 1.2cqw}
+.bnt svg{width:4.2cqw;height:4.2cqw;fill:none;stroke:#46345B;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.bs.on .bnt{animation:bup calc(.6s*var(--sp)) cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.3s*var(--sp) + .2s)}
+.bz h3{font-size:6cqw}
+.bw{display:inline-block;margin-top:3cqw;background:#fff;border:.4cqw solid #46345B;border-radius:99px;padding:1.6cqw 5cqw;font-size:5cqw;font-weight:500;color:#46345B;text-decoration:none;box-shadow:0 .6cqw 1.6cqw rgba(70,52,91,.22)}
+.bz p{margin:2.4cqw 0 0;font-size:4cqw;color:#54406B}
+.bz svg{width:5cqw;height:5cqw;margin-top:1cqw;fill:none;stroke:#46345B;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:bbo 1.4s ease-in-out infinite}
+@keyframes bbo{50%{transform:translateY(1cqw)}}
+.bs.on .bz>*{animation:bup calc(.6s*var(--sp)) cubic-bezier(.2,.8,.2,1) both}
+.bd{position:absolute;left:0;right:0;bottom:1cqw;display:flex;justify-content:center;gap:.9cqw;z-index:3;pointer-events:none}
+.bd i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:rgba(70,52,91,.3)}.bd i.on{background:#46345B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bh,:root:not([data-theme="light"]) .cap,:root:not([data-theme="light"]) .bh2,:root:not([data-theme="light"]) .bnt{background:rgba(35,26,43,.6);color:#F5EFF9}:root:not([data-theme="light"]) .bd i{background:rgba(245,239,249,.35)}:root:not([data-theme="light"]) .bd i.on{background:#F5EFF9}:root:not([data-theme="light"]) .bn{background:repeating-linear-gradient(90deg,#1F1727 0 64px,#1B1422 64px 128px),#1B1422;color:#F5EFF9}:root:not([data-theme="light"]) .bz p{color:#D9CBE6}:root:not([data-theme="light"]) .bz svg{stroke:#F5EFF9}}
+:root[data-theme="dark"] .bh,:root[data-theme="dark"] .cap,:root[data-theme="dark"] .bh2,:root[data-theme="dark"] .bnt{background:rgba(35,26,43,.6);color:#F5EFF9}:root[data-theme="dark"] .bd i{background:rgba(245,239,249,.35)}:root[data-theme="dark"] .bd i.on{background:#F5EFF9}:root[data-theme="dark"] .bn{background:repeating-linear-gradient(90deg,#1F1727 0 64px,#1B1422 64px 128px),#1B1422;color:#F5EFF9}:root[data-theme="dark"] .bz p{color:#D9CBE6}:root[data-theme="dark"] .bz svg{stroke:#F5EFF9}
+@media (prefers-reduced-motion:reduce){.bs .bc,.bs .bnt,.bs .bz>*,.bz svg,.bn .bp{animation:none!important}}
+@media (min-width:1024px){.bnr{margin:18px 0 34px}.bn{aspect-ratio:auto;height:540px}.bst{left:50%;right:auto;width:1080px;transform:translateX(-50%)}}
 .catband{--bandc:rgba(205,176,218,.6);position:relative;z-index:3;background:var(--bandc);margin-top:34px;padding:0 0 10px}
 .catband:before{content:"";position:absolute;left:0;right:0;top:-13px;height:13px;background:radial-gradient(circle at 12px 13px,var(--bandc) 11.5px,transparent 12.5px) 0 0/24px 13px repeat-x}
 .catband:after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:13px;background:radial-gradient(circle at 12px 0,var(--bandc) 11.5px,transparent 12.5px) 0 0/24px 13px repeat-x}
@@ -2557,6 +2603,7 @@ html.lbo.lbo body .lb.lb img#lbimg,html.lbo.lbo body .lb.lb .lb-bar,html.lbo.lbo
     <div class="orow"><button type="button" class="oarr oprev" id="oprev" aria-label="Ver anteriores" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="olist" id="olist"></div><button type="button" class="oarr onext" id="onext" aria-label="Ver más" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </div>
 </section>
+<section class="bnr" id="bnr" aria-label="Información y categorías" hidden></section>
 <section class="offers news" id="novedades" hidden aria-label="Novedades">
   <div class="offers-in">
     <h2 class="disp pill">Novedades</h2>
@@ -3374,6 +3421,42 @@ PRODUCTS=PRODUCTS.filter(function(p){return !HIDSUB[p.c+"/"+p.s];});
 var AVISO={on:0,id:"",txt:"",desde:"",hasta:""}; // cartel del sitio (lo maneja la herramienta de carga)
 var SITXT={head:"",note:""}; // frase y nota de Navidad en el inicio (vacío = las de siempre; lo maneja la herramienta de carga)
 var DEST=[]; // productos destacados que van primero en el inicio, por nombre exacto (lo maneja la herramienta de carga)
+var BANNER={"on":1,"an":{"a":"up","s":2,"d":4.4,"z":1},"slides":[{"t":"Piñatas","i":[{"n":"Piñata de Mickey (cabeza)","c":"Mickey"},{"n":"Piñata unicornio pastel","c":"Unicornio"},{"n":"Piñata de Bluey","c":"Bluey"}]},{"x":1,"t":"Piñatas en stock","i":["Consultar stock","Retirá en el local","Listas para llevar"],"n":["chat","pin","bag"]},{"t":"Decoración","i":[{"n":"Decoración Mickey príncipe azul y dorado 1","c":"Mickey"},{"n":"Decoración Paw Patrol 1","c":"Paw Patrol"},{"n":"Decoración dinosaurios bebé 2","c":"Dinosaurios"}]},{"x":1,"t":"Pedidos a medida","i":["Pedila con 2 días","Diseños a tu gusto","Contanos tu idea por WhatsApp"],"n":["calendar","pencil","phone"]},{"t":"Marcos selfie","i":[{"n":"Marco selfie Técnica de Laboratorio (Harry Potter)","c":"Me recibí"},{"n":"Marco selfie Mickey príncipe cumple","c":"Cumple Mickey"},{"n":"Marco selfie Feliz Cumple rosa","c":"Feliz cumple"}]},{"x":1,"t":"Envíos y retiros","i":["Envíos locales","Retiro en el local","Consultá zona y costo"],"n":["truck","pin","chat"]},{"t":"Globos","i":[{"n":"Set de 9 globos dorados con corazón","c":"Ramo dorado"},{"n":"Set de 9 globos fucsia con corazón","c":"Ramo corazones"},{"n":"Globo metalizado número 2 arcoíris, 16 pulgadas","c":"Número arcoíris"}]},{"x":1,"t":"Todo para tu cumple","i":["Globos y velas","Pinches de torta","Adornos de torta"],"n":["balloon","cake","gift"]},{"t":"Pinches","i":[{"n":"Pinches redondos de Toy Story 5","c":"Toy Story"},{"n":"Pinches redondos de Masha y el Oso","c":"Masha y el Oso"},{"n":"Pinches redondos de Goku","c":"Goku"}]},{"x":1,"t":"Consultanos","i":["Escribinos por WhatsApp","Seguinos en Instagram","Entre Ríos 118, Mendoza"],"n":["phone","camera","pin"]},{"t":"Adornos de torta","i":[{"n":"Adorno de torta de Stitch","c":"Stitch"},{"n":"Adorno de torta de Dragon Ball Z","c":"Goku"},{"n":"Adorno de torta de Toy Story","c":"Toy Story"}]},{"t":"Y mucho más","i":[{"n":"Nombre Valen","c":"Nombres","f":1},{"n":"Cartel Mis 18 Años","c":"Carteles","f":1},{"n":"Centro de mesa de Masha y el Oso","c":"Centros de mesa"}]}],"cta":{"t":"¿Te gustó algo?","b":"Consultanos por WhatsApp","s":"Elegí una categoría acá abajo y mirá todo"}}; // banner del inicio (lo maneja la herramienta de carga)
+(function(){var B=window.BANNER,sec=document.getElementById("bnr");if(!sec||!B||!B.on||!B.slides||!B.slides.length)return;
+function init(){try{var M={};PRODUCTS.forEach(function(p){if(p&&p.n&&p.img&&!p.hide)M[p.n]=p;});
+var an=B.an||{},big=window.innerWidth>700,E=document.createElement.bind(document);
+function el(t,c,x){var e=E(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var bn=el("div","bn"),st=el("div","bst");bn.appendChild(st);bn.dataset.z=an.z===0?"0":"1";bn.style.setProperty("--sp",({1:1.5,2:1,3:.65})[an.s||2]||1);
+var S=[],dots=el("div","bd");dots.setAttribute("aria-hidden","true");
+function src(p){var u=big&&p.big?p.big:(p.nw?p.img:p.img.replace(/\.jpg$/,".webp"));return [u,p.big||p.img,p.img]}
+var IC={"check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.2 2\"/>", "truck": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"1.8\"/>", "pencil": "<path d=\"M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z\"/><path d=\"M14 7l3 3\"/>", "pin": "<path d=\"M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.4\"/>", "gift": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"2\"/><path d=\"M12 8v12M4 13h16M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "bag": "<path d=\"M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.2\"/>", "calendar": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>", "balloon": "<ellipse cx=\"12\" cy=\"9\" rx=\"5.5\" ry=\"6.5\"/><path d=\"M12 15.5v5M11 15.5h2\"/>", "cake": "<path d=\"M4 20h16v-7H4zM4 15c3 2 5-2 8 0s5 2 8 0M12 13V9\"/><path d=\"M12 9c-1-1.5 0-3 0-3s1 1.5 0 3z\"/>", "camera": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\"/><path d=\"M17 7h.01\"/>", "heart": "<path d=\"M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z\"/>", "phone": "<path d=\"M6 4h4l2 5-2.5 1.5a11 11 0 0 0 4.5 4.5L16 12.5l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z\"/>"};
+function txt(s,dur){var d=el("div","bs");d.dataset.dur=dur;var w=el("div","bnn");w.appendChild(el("h3","",s.t||""));var g=el("div","bns");
+ (s.i||[]).slice(0,3).forEach(function(x,i){var c=el("div","bnt");c.style.setProperty("--i",i);var ib=el("i");ib.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[(s.n||[])[i]]||IC.check)+'</svg>';c.appendChild(ib);c.appendChild(el("span","",x));g.appendChild(c)});
+ w.appendChild(g);if(s.h)w.appendChild(el("div","bh2",String(s.h).replace(" · ","\n")));d.appendChild(w);return d}
+var SL=[];(B.slides||[]).forEach(function(s){if(!s.k){SL.push(s);return}var o=[];try{(OFFERS||[]).forEach(function(f){var p=M[f.ref||f.t];if(p&&!p.so)o.push({n:p.n,c:String(f.t||p.n).replace(/^Piñata (de |del |de la )?/i,"").replace(/^./,function(c){return c.toUpperCase()}).slice(0,22)})})}catch(e){}
+ for(var q=0;q<o.length&&q<6;q+=3)SL.push({t:s.t,u:s.u,a:s.a,i:o.slice(q,q+3)})});
+SL.forEach(function(s){if(s.x){S.push(txt(s,(an.d||4.4)+.4));return}var its=(s.i||[]).map(function(x){var p=M[x.n];return p?{p:p,c:x.c,zm:+x.zm||1,fx:x.fx,fy:x.fy,f:x.f}:null}).filter(Boolean).slice(0,3);if(!its.length)return;
+ var d=el("div","bs");d.dataset.a=s.a||an.a||"up";d.dataset.dur=an.d||4.4;
+ d.appendChild(el("span","bh",s.t||""));if(s.u)d.appendChild(el("span","bu",s.u));var g=el("div","bcs");
+ its.forEach(function(x,i){var c=el("div","bc");c.style.setProperty("--i",i);var bp=el("div","bp"),im=E("img");im.alt=x.c||x.p.n;im.decoding="async";im._s=src(x.p);if(x.f){im.style.objectFit="contain"}else{var ox=(typeof x.fx==="number"?x.fx:.5)*100+"%",oy=(typeof x.fy==="number"?x.fy:.5)*100+"%";im.style.objectPosition=ox+" "+oy;if(x.zm>1){im.style.transformOrigin=ox+" "+oy;im.style.transform="scale("+Math.min(x.zm,3)+")"}}bp.appendChild(im);c.appendChild(bp);
+  if(s.nw)c.appendChild(el("span","nw","NUEVO"));var cp=x.c||x.p.n;c.appendChild(el("span","cap",cp));g.appendChild(c)});
+ d.appendChild(g);S.push(d)});
+var C=B.cta;if(C&&(C.t||C.b)){var d=el("div","bs");d.dataset.dur=(an.d||4.4)+.6;var w=el("div","bz");if(C.t)w.appendChild(el("h3","",C.t));
+ if(C.b){var a=el("a","bw",C.b);a.href="https://wa.me/5492613730222?text=%C2%A1Hola%20Fabiola!%20Quiero%20hacer%20una%20consulta.";a.target="_blank";a.rel="noopener";a.addEventListener("click",function(e){e.stopPropagation()});w.appendChild(a)}
+ if(C.s)w.appendChild(el("p","",C.s));var sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 24 24");sv.setAttribute("aria-hidden","true");sv.innerHTML='<path d="M12 4v15M6 13l6 6 6-6"/>';w.appendChild(sv);d.appendChild(w);S.push(d)}
+if(!S.length)return;
+S.forEach(function(d){st.appendChild(d);dots.appendChild(el("i"))});st.appendChild(dots);sec.appendChild(bn);sec.hidden=false;
+var cur=-1,tm=0,vis=false;
+function load(d){if(!d)return;Array.prototype.forEach.call(d.querySelectorAll("img"),function(im){if(im._s&&!im.src){var u=im._s,k=0;im.onerror=function(){k++;if(u[k])im.src=u[k]};im.src=u[0]}})}
+function go(n){n=(n+S.length)%S.length;if(cur>=0){S[cur].classList.remove("on");dots.children[cur].classList.remove("on")}cur=n;load(S[n]);load(S[(n+1)%S.length]);S[n].classList.add("on");dots.children[n].classList.add("on");sched()}
+function sched(){clearTimeout(tm);if(!vis||document.hidden)return;tm=setTimeout(function(){go(cur+1)},(+S[cur].dataset.dur||4.4)*1000*(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches?1.4:1))}
+bn.addEventListener("click",function(){go(cur+1)});
+document.addEventListener("visibilitychange",sched);
+go(0);
+if("IntersectionObserver" in window){new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)sched();else clearTimeout(tm)},{threshold:.3}).observe(bn)}else{vis=true;sched()}
+}catch(e){}}
+(window.requestIdleCallback||function(f){setTimeout(f,400)})(init);
+})();
 var FAQ=[]; // preguntas frecuentes (vacío = las que están escritas en la página; lo maneja la herramienta de carga)
 var CHAR_NAMES={tortugasninja:"Tortugas Ninja",vaquita:"Vaca Lola",minnie:"Minnie",stitch:"Stitch",mario:"Mario Bros",frozen:"Frozen",sanrio:"Sanrio",superheroes:"Superhéroes",vehiculos:"Vehículos",animalitos:"Animalitos",pawpatrol:"Paw Patrol",toystory:"Toy Story",campanita:"Campanita",espacio:"Espacio",futbol:"Fútbol",princesas:"Princesas",mariposas:"Mariposas",kpopdh:"KPop Demon Hunters",cars:"Cars",arcoiris:"Arcoíris",nick:"Nick (Zootopia)",caballito:"Caballito",granja:"La Granja",pollita:"Pollita rosa",rodete:"Chica con rodete",sonic:"Sonic",mickey:"Mickey",bluey:"Bluey",goku:"Goku",kuromi:"Kuromi",minecraft:"Minecraft",deadpool:"Deadpool",gabby:"Gabby’s Dollhouse",plimplim:"Plim Plim",unicornios:"Unicornios",dinosaurios:"Dinosaurios",bobesponja:"Bob Esponja",bossbaby:"Jefe en pañales",pooh:"Winnie Pooh",up:"Up",sailormoon:"Sailor Moon",frutillita:"Frutillita",reyleon:"El Rey León",demonslayer:"Demon Slayer",looney:"Looney Tunes",dragon:"Cómo entrenar a tu dragón",onepiece:"One Piece",transformers:"Transformers",monsters:"Monsters Inc."};
 // ====== FIN DATOS ======

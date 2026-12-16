@@ -82,6 +82,7 @@ input:disabled{background:#F0E7F4;color:#A592B0}
 .cn{margin-top:4px}
 a.lnk{color:var(--pri);font-weight:700;cursor:pointer;background:none;border:0;font:inherit;font-weight:700;padding:0}
 .busy{position:fixed;inset:0;background:rgba(245,237,249,.85);display:flex;align-items:center;justify-content:center;font-weight:700;z-index:9}
+.bfr{width:min(62%,230px);aspect-ratio:4/5;margin:8px auto;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 14px rgba(70,52,91,.28);touch-action:none;cursor:grab;background:#fff}.bfi{width:100%;height:100%;background:var(--soft) center/cover no-repeat}.bsl{display:flex;gap:8px;align-items:center}.bsl input[type=range]{flex:1}
 .adj{position:relative;width:min(100%,320px);margin:6px auto 0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#EADFF0;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 2px #CDB6DC}
 .adj.sq{aspect-ratio:1/1}.adj canvas{display:block;width:100%;height:100%}
 .adjg{position:absolute;left:6px;right:6px;top:16%;bottom:16%;border:2px dashed rgba(255,255,255,.95);border-radius:10px;pointer-events:none;box-shadow:0 0 0 1px rgba(70,52,91,.45)}
@@ -234,7 +235,7 @@ function load(idx,sw){
  S.GM={};for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:"[^"]*",sub:"[^"]*",members:\[([^\]]*)\]/g)){S.GN[g[1]]=g[2];S.GM[g[1]]=[...g[3].matchAll(/"([^"]+)"/g)].map(m=>m[1])}
  for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:/g))S.GN[g[1]]=S.GN[g[1]]||g[2];
  if(!S.FAQ.length){try{const d=new DOMParser().parseFromString((idx.match(/<div class="faq-list">([\s\S]*?)<\/section>/)||["",""])[1],"text/html");S.FAQ=[...d.querySelectorAll("details")].map(x=>({q:(x.querySelector("summary span")||{}).textContent||"",a:(x.querySelector("p")||{}).textContent||""})).filter(x=>x.q&&x.a)}catch(e){}}
- S.DEST=pj(/^var DEST=(\[.*\]);/m,[]);S.SEAS=pj(/^var SEASONS=(\[.*\]);/m,[]);
+ S.DEST=pj(/^var DEST=(\[.*\]);/m,[]);S.BN=pj(/^var BANNER=(\{.*\});/m,null);S.SEAS=pj(/^var SEASONS=(\[.*\]);/m,[]);
  S.X={};
  if(!S.P.some(e=>e.o))throw new Error("No encontré productos en el archivo")}
 const prods=()=>S.P.filter(e=>e.o&&!e.del);
@@ -299,6 +300,7 @@ function applyX(t){
  if(X.covers)L("COVERS",X.covers,"foto de portada a mano (lo maneja la herramienta de carga)");
  if(X.pin)L("PIN_ORDER",X.pin);
  if(X.nav)L("NAV_ORDER",X.nav);
+ if(X.banner)L("BANNER",X.banner,"banner del inicio (lo maneja la herramienta de carga)");
  if(X.dest)L("DEST",X.dest,"productos destacados del inicio (lo maneja la herramienta de carga)");
  if(X.seas)L("SEASONS",X.seas,"temporadas programadas (lo maneja la herramienta de carga)");
  for(const op of X.cats||[])t=catOp(t,op);
@@ -441,6 +443,7 @@ function vHome(){
   <div class="tiles">
    ${T("offers","gift","Ofertas","Descuentos y retiros","#F3D6E4")}
    ${T("aviso","bell","Aviso del sitio","Cartel y notificación","#FDEFB9")}
+   ${T("bn","grid","Banner del inicio","Fotos, textos, animación","#F2E1F5")}
    ${T("dest","up","Destacados","Primeros en el inicio","#D3E4F2")}
    ${T("seas","clock","Temporadas","Programá por fechas","#D3D9C6")}
    ${T("price","gift","Precios en masa","Subir o bajar por %","#E9DCF0")}
@@ -610,7 +613,7 @@ async function render(){
   else switch(R.screen){
    case"home":h=vHome();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
-   case"pend":h=vPend();break;case"texts":h=vTexts();break;case"dest":h=vDest();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
+   case"pend":h=vPend();break;case"texts":h=vTexts();break;case"dest":h=vDest();break;case"bn":h=vBn();break;case"bn1":h=vBn1();break;case"bntx":h=vBnTx();break;case"bnan":h=vBnAn();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
  app.innerHTML=h;hydrate();adjDraw()}
@@ -685,6 +688,86 @@ function vDest(){
  ${sel.length<8?`<input type="search" data-x="dq" data-live="1" placeholder="Buscar producto para sumar" value="${esc(f.dq||"")}">${res.map(e=>`<button class="row" data-a="destadd" data-n="${esc(e.o.n)}" style="margin-bottom:8px"><span class="pr" style="flex:1;min-width:0"><span class="im" data-img="${esc(e.o.img)}"></span><span style="min-width:0"><b>${esc(e.o.n)}</b></span></span>${ic("plus",20)}</button>`).join("")}`:""}
  <button class="btn" data-a="destsave">Guardar y publicar ahora</button></div>`}
 
+
+/* ===== banner del inicio ===== */
+const BN_ST=[["up","Clásica (la de siempre)"],["side","Deslizar"],["zoom","Zoom"],["pop","Rebote"],["fan","Abanico"]];
+const BN_DEF=()=>({on:1,an:{a:"up",s:2,d:4.4,z:1},slides:[],cta:{t:"¿Te gustó algo?",b:"Consultanos por WhatsApp",s:"Elegí una categoría acá abajo y mirá todo"}});
+const BN_IC=[["check","Tilde"],["clock","Reloj"],["truck","Camión (envíos)"],["pin","Ubicación"],["chat","Mensaje"],["phone","Teléfono"],["camera","Instagram"],["bag","Bolsa"],["tag","Etiqueta"],["calendar","Calendario"],["gift","Regalo"],["balloon","Globo"],["cake","Torta"],["pencil","Lápiz (a medida)"],["heart","Corazón"]];
+const bnProd=n=>{const e=prods().find(e=>e.o.n===n);return e?e.o:null};
+const bnSw=(a,on,t,h)=>bigtgA(a,on,t,h);
+const bnOpts=(L,v,first)=>(first?`<option value="">${first}</option>`:"")+L.map(([k,n])=>`<option value="${k}" ${String(v)===String(k)?"selected":""}>${n}</option>`).join("");
+function vBn(){
+ const b=R.bn,sl=b.slides;
+ return hdr("Banner del inicio","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="note" style="padding:0">Es la cinta que rota sola arriba de las categorías: cada escena muestra hasta 3 fotos con su título. Podés intercalar escenas de texto informativo. Al final va siempre “¿Te gustó algo?”.</div>
+ ${bnSw("bnon",!!b.on,"Mostrar el banner",b.on?"Visible en el inicio":"Oculto")}
+ <div class="sec">Escenas</div>
+ ${sl.map((s,i)=>`<div class="card"><div class="pr"><button class="row" data-a="bn1" data-i="${i}" style="flex:1;min-width:0;margin:0;box-shadow:none"><span style="min-width:0"><b>${esc(s.t||"Sin título")}</b><small>${s.x?"Texto informativo":s.k?"Se arma sola con las piñatas en stock":s.i.length+" foto"+(s.i.length===1?"":"s")}${s.nw?" · NUEVO":""}</small></span>${ic("chev",20)}</button><span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="bnS" data-i="${i}" data-d="-1" ${i===0?"disabled":""}>▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="bnS" data-i="${i}" data-d="1" ${i===sl.length-1?"disabled":""}>▼</button></span></div></div>`).join("")||'<div class="note">Todavía no hay escenas.</div>'}
+ ${sl.length<16?`<button class="btn out" data-a="bnnew">${ic("plus",20)}Nueva escena con fotos</button><button class="btn out" data-a="bnnewx" style="margin-top:10px">${ic("plus",20)}Nueva escena de texto informativo</button>`:""}
+ <div class="sec">Más</div>
+ <button class="row" data-a="bntx" style="margin-bottom:10px"><span style="flex:1"><b>Escena final</b><small>“¿Te gustó algo?” y botón de WhatsApp</small></span>${ic("chev",20)}</button>
+ <button class="row" data-a="bnan" style="margin-bottom:14px"><span style="flex:1"><b>Animación</b><small>Estilo, velocidad y duración</small></span>${ic("chev",20)}</button>
+ <button class="btn" data-a="bnsave">Guardar y publicar ahora</button></div>`}
+function bnFrame(it){const x=(typeof it.fx==="number"?it.fx:.5)*100+"%",y=(typeof it.fy==="number"?it.fy:.5)*100+"%";
+ return it.f?"background-size:contain;background-position:center":`background-position:${x} ${y};transform-origin:${x} ${y};transform:scale(${Math.min(3,Math.max(1,+it.zm||1))})`}
+function vBnX(s){
+ return hdr("Escena de texto","bnback")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <div class="note" style="padding:0">Escena con 3 tarjetas de texto, para avisar cosas importantes entre las escenas de fotos.</div>
+ <label class="f"><span>Título</span><input type="text" data-bnf="st" data-bi="${R.bi}" maxlength="30" value="${esc(s.t||"")}"></label>
+ ${[0,1,2].map(k=>`<div class="card"><b>Tarjeta ${k+1}</b><div class="two" style="margin-top:8px"><input type="text" data-bnf="xi" data-bi="${R.bi}" data-bj="${k}" maxlength="34" placeholder="Texto" value="${esc((s.i||[])[k]||"")}"><select data-bnf="xn" data-bi="${R.bi}" data-bj="${k}">${bnOpts(BN_IC,(s.n||[])[k]||"check")}</select></div></div>`).join("")}
+ <label class="f"><span>Línea de abajo (opcional)</span><input type="text" data-bnf="xh" data-bi="${R.bi}" maxlength="80" value="${esc(s.h||"")}"></label>
+ <button class="btn" data-a="bnok">Listo</button>
+ <button class="btn out" data-a="bndel" style="margin-top:10px">${R.bdel?"Tocá de nuevo para borrar la escena":"Borrar esta escena"}</button></div>`}
+function bnPut(fi,it){const bg=fi.style.backgroundImage;fi.setAttribute("style",bnFrame(it));fi.style.backgroundImage=bg}
+function vBn1(){
+ const b=R.bn,s=b.slides[R.bi],f=R.fx||{};if(!s)return vBn();
+ if(s.x)return vBnX(s);
+ const q=norm(f.bq||""),has=s.i.map(x=>x.n);
+ const res=q&&s.i.length<3?prods().filter(e=>e.o.img&&!has.includes(e.o.n)&&norm(e.o.n).includes(q)).slice(0,8):[];
+ const j=R.bj>=0&&s.i[R.bj]?R.bj:-1,it=j>=0?s.i[j]:null,pr=it?bnProd(it.n):null;
+ return hdr("Escena del banner","bnback")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <label class="f"><span>Título de la escena</span><input type="text" data-bnf="st" data-bi="${R.bi}" maxlength="24" placeholder="Ej: Piñatas" value="${esc(s.t||"")}"></label>
+<label class="f"><span>Cartelito arriba a la derecha (ej: Consultar stock)</span><input type="text" data-bnf="su" data-bi="${R.bi}" maxlength="24" value="${esc(s.u||"")}"></label>
+ ${s.k?"":bnSw("bnnw",!!s.nw,"Mostrar etiqueta NUEVO",s.nw?"Se ve en cada foto":"Sin etiqueta")}
+ <label class="f"><span>Animación de esta escena</span><select data-bnf="sa" data-bi="${R.bi}">${bnOpts(BN_ST,s.a||"","Igual que el general")}</select></label>
+ ${s.k?'<div class="note" style="padding:0">Las fotos de esta escena salen solas de “Piñatas en stock” (Ofertas). Para cambiarlas, editá esa lista.</div>':""}
+ ${s.k?"":'<div class="sec">Fotos (hasta 3)</div>'}
+ ${(s.k?[]:s.i).map((x,k)=>{const o=bnProd(x.n);return `<div class="card" ${k===j?'style="outline:3px solid var(--acc,#8E63B8)"':""}><div class="pr"><span class="im" data-img="${esc(o?o.img:"")}"></span><span style="flex:1;min-width:0"><b>${esc(x.n)}</b>${o?"":"<small>No encuentro este producto</small>"}</span><span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 10px" data-a="mv" data-k="bnI" data-i="${k}" data-d="-1" ${k===0?"disabled":""}>▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 10px" data-a="mv" data-k="bnI" data-i="${k}" data-d="1" ${k===s.i.length-1?"disabled":""}>▼</button></span></div>
+ <input type="text" data-bnf="cap" data-bi="${R.bi}" data-bj="${k}" maxlength="22" placeholder="Texto bajo la foto" value="${esc(x.c||"")}" style="margin-top:8px">
+ <div style="display:flex;gap:8px;margin-top:8px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnadj" data-j="${k}">${k===j?"Cerrar ajuste":"Ajustar / reencuadrar"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnirm" data-j="${k}">Quitar</button></div></div>`}).join("")||'<div class="note">Sumá fotos buscando el producto por nombre.</div>'}
+ ${it&&pr?`<div class="card"><b>Reencuadrar la foto</b>
+ <div class="bfr" id="bfr" data-j="${j}"><div class="bfi" id="bfi" data-img="${esc(pr.img)}" style="${bnFrame(it)}"></div></div>
+ <div class="note" style="padding:0;text-align:center">Arrastrá la foto para moverla. Así se ve en el banner.</div>
+ <div class="lbl">Zoom</div><div class="bsl"><button type="button" class="sm out adjb" data-a="bnzm" data-d="-.1">−</button><input type="range" min="100" max="300" step="5" value="${Math.round((+it.zm||1)*100)}" data-bnf="zm" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}><button type="button" class="sm out adjb" data-a="bnzm" data-d=".1">+</button></div>
+ <div class="two"><div><div class="lbl">Izquierda ↔ derecha</div><input type="range" min="0" max="100" value="${Math.round((typeof it.fx==="number"?it.fx:.5)*100)}" data-bnf="fx" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}></div><div><div class="lbl">Arriba ↔ abajo</div><input type="range" min="0" max="100" value="${Math.round((typeof it.fy==="number"?it.fy:.5)*100)}" data-bnf="fy" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}></div></div>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnfit">${it.f?"Llenar el cuadro":"Mostrar entera"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnrs">Centrar</button></div></div>`:""}
+ ${!s.k&&s.i.length<3?`<input type="search" data-x="bq" data-live="1" placeholder="Buscar producto para sumar" value="${esc(f.bq||"")}">${res.map(e=>`<button class="row" data-a="bnadd" data-n="${esc(e.o.n)}" style="margin-bottom:8px"><span class="pr" style="flex:1;min-width:0"><span class="im" data-img="${esc(e.o.img)}"></span><span style="min-width:0"><b>${esc(e.o.n)}</b></span></span>${ic("plus",20)}</button>`).join("")}`:""}
+ <div class="note" style="padding:0">Si la foto que querés no está, primero cargala como producto y después la elegís acá.</div>
+ <button class="btn" data-a="bnok">Listo</button>
+ <button class="btn out" data-a="bndel" style="margin-top:10px">${R.bdel?"Tocá de nuevo para borrar la escena":"Borrar esta escena"}</button></div>`}
+function vBnTx(){
+ const C=R.bn.cta;
+ return hdr("Escena final","bnback")+`<div class="pad">
+ <label class="f"><span>Título</span><input type="text" data-bnf="ct" maxlength="36" value="${esc(C.t)}"></label>
+ <label class="f"><span>Texto del botón de WhatsApp</span><input type="text" data-bnf="cb" maxlength="36" value="${esc(C.b)}"></label>
+ <label class="f"><span>Texto de abajo</span><input type="text" data-bnf="cs" maxlength="60" value="${esc(C.s)}"></label>
+ <button class="btn" data-a="bnok">Listo</button></div>`}
+function vBnAn(){
+ const a=R.bn.an;
+ return hdr("Animación del banner","bnback")+`<div class="pad">
+ <div class="note" style="padding:0">La animación de siempre ya viene elegida; podés probar otras o volver a ella con el botón de abajo. Cada escena puede tener su propio estilo (se cambia dentro de la escena).</div>
+ <label class="f"><span>Cómo entran las fotos</span><select data-bnf="as">${bnOpts(BN_ST,a.a)}</select></label>
+ <label class="f"><span>Velocidad de la entrada</span><select data-bnf="av">${bnOpts([[1,"Lenta"],[2,"Normal"],[3,"Rápida"]],a.s)}</select></label>
+ <label class="f"><span>Tiempo en cada escena</span><select data-bnf="ad">${bnOpts([[3,"3 segundos"],[4.4,"4 segundos y medio"],[6,"6 segundos"],[8,"8 segundos"]],a.d)}</select></label>
+ ${bnSw("bnz",a.z!==0,"Zoom lento de las fotos",a.z!==0?"Se acercan despacito":"Quietas")}
+ <button class="btn out" data-a="bnanrs" style="margin-bottom:10px">Volver a la animación de siempre</button>
+ <button class="btn" data-a="bnok">Listo</button></div>`}
+
+
+(()=>{let d=null;document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#bfr");if(!b)return;const s=R.bn&&R.bn.slides[R.bi],it=s&&s.i[+b.dataset.j];if(!it||it.f)return;d={it,x:e.clientX,y:e.clientY,w:b.clientWidth,h:b.clientHeight,fx:typeof it.fx==="number"?it.fx:.5,fy:typeof it.fy==="number"?it.fy:.5};try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+document.addEventListener("pointermove",e=>{if(!d)return;const c=v=>Math.max(0,Math.min(1,v));d.it.fx=Math.round(c(d.fx-(e.clientX-d.x)/d.w)*100)/100;d.it.fy=Math.round(c(d.fy-(e.clientY-d.y)/d.h)*100)/100;const fi=document.getElementById("bfi");if(fi)bnPut(fi,d.it);
+ document.querySelectorAll('[data-bnf="fx"]').forEach(n=>n.value=d.it.fx*100);document.querySelectorAll('[data-bnf="fy"]').forEach(n=>n.value=d.it.fy*100)});
+const up=()=>{d=null};document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)})();
 /* ===== temporadas ===== */
 function seasState(s){const td=today();return s.desde>td?["Empieza el "+dmy(s.desde),""]:(!s.hasta||s.hasta>=td?["Activa ahora","ok"]:["Terminó el "+dmy(s.hasta),""])}
 function vSeas(){
@@ -1116,6 +1199,28 @@ document.addEventListener("click",async ev=>{
   case"phrm":R.edit.ph.splice(+el.dataset.i,1);render();break;
   case"phrmn":R.edit.addPh.splice(+el.dataset.i,1);render();break;
   case"dup":{const w=R.edit;R.tpl={n:w.n,c:w.c,s:w.s,z:w.z,zOn:w.zOn,p:w.p,pOn:w.pOn,sq:w.sq};R.items=[];R.cur=0;R.edit=null;go("add1");break}
+  case"bn":R.bn=JSON.parse(JSON.stringify(S.BN||BN_DEF()));R.bn.slides=R.bn.slides||[];R.bnS=R.bn.slides;R.fx={};R.ok="";R.err="";go("bn");break;
+  case"bnback":R.bnS=R.bn.slides;R.bdel=false;R.fx={};go("bn");break;
+  case"bnok":R.bnS=R.bn.slides;R.bdel=false;R.fx={};go("bn");break;
+  case"bnon":R.bn.on=R.bn.on?0:1;render();break;
+  case"bnnew":R.bn.slides.push({t:"",i:[]});R.bi=R.bn.slides.length-1;R.bj=-1;R.bdel=false;R.fx={};R.bnI=R.bn.slides[R.bi].i;go("bn1");break;
+  case"bnnewx":R.bn.slides.push({x:1,t:"",n:["check","check","check"],i:["","",""]});R.bi=R.bn.slides.length-1;R.bj=-1;R.bdel=false;R.fx={};go("bn1");break;
+  case"bn1":R.bi=+el.dataset.i;R.bj=-1;R.bdel=false;R.fx={};R.bnI=R.bn.slides[R.bi].i;go("bn1");break;
+  case"bnnw":{const s=R.bn.slides[R.bi];s.nw=s.nw?0:1;render();break}
+  case"bnadd":{const s=R.bn.slides[R.bi];if(s.i.length<3){s.i.push({n:el.dataset.n,c:"",zm:1,fx:.5,fy:.5});R.bj=s.i.length-1;R.fx.bq=""}render();break}
+  case"bnirm":{const s=R.bn.slides[R.bi];s.i.splice(+el.dataset.j,1);R.bj=-1;R.bnI=s.i;render();break}
+  case"bnadj":{const j=+el.dataset.j;R.bj=R.bj===j?-1:j;render();break}
+  case"bnzm":{const it=R.bn.slides[R.bi].i[R.bj];if(it){it.zm=Math.round(Math.min(3,Math.max(1,(+it.zm||1)+(+el.dataset.d)))*100)/100;render()}break}
+  case"bnfit":{const it=R.bn.slides[R.bi].i[R.bj];if(it){it.f=it.f?0:1;render()}break}
+  case"bnrs":{const it=R.bn.slides[R.bi].i[R.bj];if(it){it.zm=1;it.fx=.5;it.fy=.5;it.f=0;render()}break}
+  case"bndel":{if(!R.bdel){R.bdel=true;render();break}R.bn.slides.splice(R.bi,1);R.bS=null;R.bnS=R.bn.slides;R.bdel=false;go("bn");break}
+  case"bnanrs":R.bn.an={a:"up",s:2,d:4.4,z:1};R.bn.slides.forEach(s=>{delete s.a});render();break;
+  case"bnz":R.bn.an.z=R.bn.an.z===0?1:0;render();break;
+  case"bntx":R.fx={};go("bntx");break;
+  case"bnan":R.fx={};go("bnan");break;
+  case"bnsave":{const B=JSON.parse(JSON.stringify(R.bn));B.slides=B.slides.filter(s=>s.k||s.i.length);B.slides.forEach(s=>{if(s.x){const n=s.n||[],P=s.i.map((z,k)=>[z,n[k]||"check"]).filter(p=>p[0]&&p[0].trim());s.i=P.map(p=>p[0]);s.n=P.map(p=>p[1]);delete s.o}});B.slides=B.slides.filter(s=>!s.x||s.i.length);B.slides.forEach(s=>{if(!s.x)s.i.forEach(x=>{x.zm=Math.round((+x.zm||1)*100)/100;if(!x.f)delete x.f;else{delete x.zm;delete x.fx;delete x.fy}});if(!s.nw)delete s.nw;if(!s.a)delete s.a});
+   if(B.on&&!B.slides.length){R.err="Sumá al menos una escena con fotos o apagá el banner.";render();break}
+   R.err="";await doSite("Banner del inicio","banner",B,()=>{S.BN=B;okGo("bn","Banner publicado.")});break}
   case"dest":R.dest=[...S.DEST];R.fx={};R.ok="";go("dest");break;
   case"destadd":if(R.dest.length<8){R.dest.push(el.dataset.n);R.fx.dq="";render()}break;
   case"destrm":R.dest.splice(+el.dataset.i,1);render();break;
@@ -1166,6 +1271,11 @@ document.addEventListener("click",async ev=>{
  }}catch(e){busy();R.err=e.message||String(e);render()}});
 document.addEventListener("input",ev=>{
  const el=ev.target;
+ if(el.dataset&&el.dataset.bnf){const f=el.dataset.bnf,bi=+el.dataset.bi,bj=+el.dataset.bj,v=el.value,b=R.bn,s=b.slides[bi],it=s&&s.i[bj];
+  if(f==="st")s.t=v;else if(f==="su"){if(v)s.u=v;else delete s.u}else if(f==="xi"){s.i[bj]=v}else if(f==="xn"){s.n=s.n||["check","check","check"];s.n[bj]=v}else if(f==="xh"){if(v)s.h=v;else delete s.h}else if(f==="sa"){if(v)s.a=v;else delete s.a}else if(f==="cap")it.c=v;
+  else if(f==="zm"||f==="fx"||f==="fy"){if(f==="zm")it.zm=v/100;else it[f]=v/100;const fi=document.getElementById("bfi");if(fi)bnPut(fi,it)}
+  else if(f==="ct")b.cta.t=v;else if(f==="cb")b.cta.b=v;else if(f==="cs")b.cta.s=v;
+  else if(f==="as")b.an.a=v;else if(f==="av")b.an.s=+v;else if(f==="ad")b.an.d=+v;return}
  if(el.dataset&&el.dataset.x!==undefined){R.fx=R.fx||{};R.of&&R.screen==="offer"?(R.of[el.dataset.x]=el.value):(R.fx[el.dataset.x]=el.value);if(el.dataset.x==="pc")R.fx.ps="";if(el.dataset.x==="bc")R.fx.bs="";if(el.dataset.rr){render();return}if(el.dataset.live){const k=el.dataset.x,pos=el.selectionStart;render().then(()=>{const n=document.querySelector('[data-x="'+k+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});return}if(el.dataset.x==="avTxt"){const pv=document.getElementById("avprev");if(pv)pv.textContent=el.value||"Tu mensaje va a aparecer acá."}return}if(el.id==="q"){R.q=el.value;const L=prods().filter(e=>(!R.cat||e.o.c===R.cat)&&(!norm(R.q)||norm(e.o.n).includes(norm(R.q)))).slice(0,400);$("#plist").innerHTML=L.map(rowP).join("")||'<div class="note">No encontré productos.</div>';hydrate();return}
  if(el.dataset.g){R.gh[el.dataset.g]=el.value;const b=document.querySelector("[data-a=ghgo]");if(b)b.disabled=!R.gh.token.trim();return}
  const k=el.dataset.k;if(!k)return;
