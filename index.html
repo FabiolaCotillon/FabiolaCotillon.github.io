@@ -5861,7 +5861,7 @@ html.lbo{overflow:hidden;overscroll-behavior:none}}
 
 /* visor en el teléfono: foto completa (sin recortar) sobre un fondo difuminado de la misma foto; la barra de estado queda sobre el difuminado */
 @media (max-width:1023px){
-html.lbo body .lb.lb{padding-top:env(safe-area-inset-top,0px)!important;isolation:isolate;overflow-x:hidden}
+html.lbo.lbo.lbo body .lb.lb.lb{padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important;isolation:isolate;overflow-x:hidden}
 html.lbo body .lb.lb::before{content:"";position:fixed;inset:-48px;z-index:0;background:var(--lbbg,none) center/cover no-repeat;filter:blur(30px) saturate(1.2) brightness(.72);pointer-events:none}
 html.lbo.lbo.lbo.lbo.lbo body .lb.lb.lb.lb img#lbimg,html.lbo.lbo.lbo.lbo.lbo body .lb.lb.lb.lb img#lbimg.lbh,html.lbo.lbo.lbo.lbo.lbo body .lb.lb.lb.lb img#lbimg.lbc{object-fit:contain!important;object-position:50% 50%!important;border-radius:0!important;background:transparent!important}
 html.lbo body .lb.lb .lb-nav{z-index:12}
