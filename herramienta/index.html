@@ -640,6 +640,20 @@ function mkBox(o){const f=R.fx||{},bx=(t,ph,v)=>`<div class="card"><b>${t}</b><i
  if(R.mk==="cat")return bx("Categoría nueva","Ej: Souvenirs");
  if(R.mk==="sub")return bx("Subcategoría nueva","Ej: Princesas rosa");
  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px"><button class="chip" data-a="mkcat" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:8px 10px">${ic("plus",15)}Categoría nueva</button>${o.c?`<button class="chip" data-a="mksub" style="display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:8px 10px">${ic("plus",15)}Subcategoría nueva</button>`:""}</div>`}
+function catPre(c){const L=prods().filter(e=>e.o.c===c),cnt={};L.forEach(e=>{const m=String(e.o.n).match(/^(\S+) (de|del)\s/i);if(m){const k=m[1]+" "+m[2];cnt[k]=(cnt[k]||0)+1}});const k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return k&&cnt[k]*10>=L.length*4?k:""}
+function sugToks(it){let q=norm(it.n);if(q.length<2){q=norm(String(it.file&&it.file.name||"").replace(/\.[a-z0-9]+$/i,""))}
+ return q.split(" ").filter(t=>t.length>=3&&!/^\d+$/.test(t)&&!/^(img|image|imagen|foto|photo|whatsapp|screenshot|captura|jpg|jpeg|png|webp|copia|copy|dsc|pxl|mvimg)$/.test(t))}
+function sugList(it){const T=sugToks(it);if(!T.length)return [];
+ const hit=nm=>{const w=norm(nm).split(" ");return T.every(t=>w.some(x=>x.indexOf(t)===0))};
+ const out=[],seen={},add=(c,s,label,pr)=>{const pre=catPre(c);if(pr&&pre&&norm(label).indexOf(norm(pre.split(" ")[0]))===0)return;const n=(pre?pre+" ":"")+label,k=c+"|"+s+"|"+norm(n);if(seen[k])return;seen[k]=1;out.push({n,c,s:s||"",label,pr})};
+ prods().forEach(e=>{const o=e.o;if(!o.c)return;
+  const sn=o.s&&o.s!=="otros"?((subsOf(o.c).find(x=>x.id===o.s)||{}).name||""):"";
+  if(sn&&hit(sn)){if(sn.length<=32&&sn!==o.s)add(o.c,o.s,sn);return}
+  if(hit(o.n)){const pre=catPre(o.c);let ch=pre&&o.n.indexOf(pre+" ")===0?o.n.slice(pre.length+1):o.n;if(ch.length<=32)add(o.c,o.s&&o.s!=="otros"?o.s:"",ch,1)}});
+ out.sort((x,y)=>(x.pr||0)-(y.pr||0));
+ return out.filter(x=>norm(x.n)!==norm(it.n)).slice(0,6)}
+function sugHtml(it){const L=R.sugs=sugList(it);if(!L.length)return "";
+ return `<div class="lbl" style="margin-top:-4px">Sugerencias${(it.n||"").trim().length<2?" (según el nombre del archivo)":""}</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${L.map((x,i)=>`<button type="button" class="chip" style="white-space:normal;text-align:left;max-width:100%" data-a="sugpick" data-i="${i}">${esc(x.n)}<small style="display:block;font-weight:400;opacity:.7;font-size:11px">${esc(catName(x.c))}${x.s?" · "+esc(((subsOf(x.c).find(y=>y.id===x.s)||{}).name)||x.s):""}</small></button>`).join("")}</div>`}
 function vAdd2(){
  const it=R.items[R.cur],n=R.items.length,subs=subsOf(it.c);
  return hdr("Foto "+(R.cur+1)+" de "+n,"back1")+`<div class="pad">${vDots(2)}
@@ -647,6 +661,7 @@ function vAdd2(){
  ${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
  ${(R.tpls&&R.tpls.length)?`<div><div class="lbl">Plantillas</div><div class="chips">${R.tpls.map((x,i)=>`<span style="display:inline-flex;gap:2px"><button class="chip" data-a="tpluse" data-i="${i}">${esc(x.name)}</button><button class="chip" data-a="tpldel" data-i="${i}" aria-label="Borrar plantilla" style="padding:10px 10px">×</button></span>`).join("")}</div></div>`:""}
  <label class="f"><span>Nombre</span><input type="text" data-k="n" value="${esc(it.n)}" placeholder="Ej: Piñata de Bluey"></label>
+ <div id="sugs">${sugHtml(it)}</div>
  <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,it.c,"Elegir…")}</select></label>
  <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,it.s,"Ninguna")}</select></label></div>
  ${mkBox(it)}
@@ -1287,6 +1302,7 @@ document.addEventListener("click",async ev=>{
   case"draftgo":{const d=R.draft;R.items=d.items.map(i=>({...newItem(i.blob),n:i.n,c:i.c,s:i.s,z:i.z,zOn:i.zOn,p:i.p,pOn:i.pOn,sq:i.sq,ret:i.ret,nov:i.nov,fx:i.fx,fy:i.fy,zm:i.zm}));R.cur=Math.min(d.cur||0,R.items.length-1);go("add2");break}
   case"draftdel":await kvDel("draft");R.draft=null;render();break;
   case"pickimg":$("#fimg").click();break;
+  case"sugpick":{const x=(R.sugs||[])[+el.dataset.i],o=R.items[R.cur];if(x&&o){o.n=x.n;o.c=x.c;o.s=x.s;saveDraft();render()}break}
   case"applyall":{const s=R.items[R.cur];R.items.forEach((o,i)=>{if(i!==R.cur){o.c=s.c;o.s=s.s;o.z=s.z;o.zOn=s.zOn;o.p=s.p;o.pOn=s.pOn;o.ret=s.ret;o.nov=s.nov}});saveDraft();toast("Datos copiados a las otras fotos.");break}
   case"rmimg":R.items.splice(+el.dataset.i,1);saveDraft();render();break;
   case"to2":{const k=R.items.findIndex(i=>!(i.n||"").trim());R.cur=k>=0?k:0;go("add2");break}
@@ -1492,7 +1508,7 @@ document.addEventListener("input",ev=>{
  const k=el.dataset.k;if(!k)return;
  const o=R.screen==="edit"?R.edit:R.items[R.cur];
  if(k==="p")o.p=el.value.replace(/\D/g,"");else o[k]=el.value;
- if(R.screen==="add2"){saveDraft();const pv=$(".pv b");if(pv&&k==="n")pv.textContent=o.n||"Nombre del producto"}});
+ if(R.screen==="add2"){saveDraft();const pv=$(".pv b");if(pv&&k==="n"){pv.textContent=o.n||"Nombre del producto";const sg=$("#sugs");if(sg)sg.innerHTML=sugHtml(o)}}});
 document.addEventListener("change",ev=>{
  const el=ev.target;
  if(el.dataset&&el.dataset.x==="ref"&&R.of){const pr=prods().find(e=>norm(e.o.n)===norm(el.value));if(pr){R.of.ref=pr.o.n;if(!R.of.t)R.of.t=pr.o.n;if(!R.of.d&&pr.o.z)R.of.d=pr.o.z}else R.of.ref=el.value;render();return}
