@@ -306,6 +306,16 @@ function applyX(t){
  for(const op of X.cats||[])t=catOp(t,op);
  return t}
 
+/* ===== mapa del sitio (sitemap.xml) automático ===== */
+function smUrls(t){const B="https://fabiolacotillon.com.ar/",a=t.indexOf("var CATS=[");if(a<0)return null;const b=t.indexOf("\n];",a),cats=t.slice(a,b),ids=[],subs={};let cur=null;
+ for(const l of cats.split("\n")){const m=l.match(/^  \{id:"(\w+)",name:"[^"]*",short:/);if(m){cur=m[1];ids.push(cur);subs[cur]=[]}
+  if(cur){const body=l.includes("subs:[")?l.split("subs:[")[1]:l;for(const x of body.matchAll(/\{id:"(\w+)",name:"[^"]*"\}/g))subs[cur].push(x[1])}}
+ const cnt={};for(const l of t.split("\n")){if(!l.startsWith('  {c:"'))continue;const c=(l.match(/^  \{c:"(\w+)"/)||[])[1],m=l.match(/,s:"(\w+)"/);if(c==="pinatas"&&m)cnt[m[1]]=(cnt[m[1]]||0)+1}
+ const u=[[B,"1.0"]];for(const c of ids){u.push([B+"?cat="+c,"0.8"]);if(c==="pinatas"){for(const k of Object.keys(cnt).sort())if(cnt[k]>=3)u.push([B+"?cat=pinatas&amp;sub="+k,"0.6"])}else for(const s of subs[c])u.push([B+"?cat="+c+"&amp;sub="+s,"0.6"])}
+ u.push([B+"?cat=personalizados","0.8"]);return u}
+function smXml(u){const d=new Date(),day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(x=>"  <url><loc>"+x[0]+"</loc><lastmod>"+day+"</lastmod><changefreq>weekly</changefreq><priority>"+x[1]+"</priority></url>").join("\n")+"\n</urlset>\n"}
+
 /* ===== guardar ===== */
 async function commit(label,imgs,mutate){
  /* mutate() cambia S.P / S.O; si algo falla antes de escribir, se deshace */
@@ -314,12 +324,13 @@ async function commit(label,imgs,mutate){
   mutate();
   const nidx=buildIndex();checkIndex(nidx);
   const nsw=bumpSw(S.sw);
+  let sm=null;try{const a=smUrls(S.idx),b=smUrls(nidx);if(a&&b&&JSON.stringify(a.map(x=>x[0]))!==JSON.stringify(b.map(x=>x[0])))sm=smXml(b)}catch(e){}
   await bkAdd({at:Date.now(),label,index:S.idx,sw:S.sw});
   for(const [p,blob] of imgs)await FS.write(p,blob);
-  await FS.write("index.html",nidx);await FS.write("sw.js",nsw);
+  await FS.write("index.html",nidx);await FS.write("sw.js",nsw);if(sm)await FS.write("sitemap.xml",sm);
   await FS.flush("Herramienta: "+label);
   load(nidx,nsw);
-  return {files:[["index.html","actualizado"],["sw.js","versión "+nsw.match(/fabiola-v(\d+)/)[1]],...(imgs.length?[["img/ y img/hd/",imgs.length+" fotos"]]:[])]}
+  return {files:[["index.html","actualizado"],["sw.js","versión "+nsw.match(/fabiola-v(\d+)/)[1]],...(sm?[["sitemap.xml","actualizado"]]:[]),...(imgs.length?[["img/ y img/hd/",imgs.length+" fotos"]]:[])]}
  }catch(e){S.P=snapP;S.O=snapO;S.X=snapX;FS.pend.clear();throw e}}
 
 /* ===== fotos ===== */
@@ -702,7 +713,7 @@ function vBn(){
  <div class="note" style="padding:0">Es la cinta que rota sola arriba de las categorías: cada escena muestra hasta 3 fotos con su título. Podés intercalar escenas de texto informativo. Al final va siempre “¿Te gustó algo?”.</div>
  ${bnSw("bnon",!!b.on,"Mostrar el banner",b.on?"Visible en el inicio":"Oculto")}
  <div class="sec">Escenas</div>
- ${sl.map((s,i)=>`<div class="card"><div class="pr"><button class="row" data-a="bn1" data-i="${i}" style="flex:1;min-width:0;margin:0;box-shadow:none"><span style="min-width:0"><b>${esc(s.t||"Sin título")}</b><small>${s.x?"Texto informativo":s.k?"Se arma sola con las piñatas en stock":s.i.length+" foto"+(s.i.length===1?"":"s")}${s.nw?" · NUEVO":""}</small></span>${ic("chev",20)}</button><span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="bnS" data-i="${i}" data-d="-1" ${i===0?"disabled":""}>▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="bnS" data-i="${i}" data-d="1" ${i===sl.length-1?"disabled":""}>▼</button></span></div></div>`).join("")||'<div class="note">Todavía no hay escenas.</div>'}
+ ${sl.map((s,i)=>`<div class="card"><div class="pr"><button class="row" data-a="bn1" data-i="${i}" style="flex:1;min-width:0;margin:0;box-shadow:none"><span style="min-width:0"><b>${esc(s.t||"Sin título")}</b><small>${s.x?"Texto informativo"+(s.fv?" · solo la primera vez":""):s.k?"Se arma sola con las piñatas en stock":s.rc?"Fotos al azar: "+(s.rc==="__nov"?"Novedades":catName(s.rc)):s.i.length+" foto"+(s.i.length===1?"":"s")}${s.nw?" · NUEVO":""}</small></span>${ic("chev",20)}</button><span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="bnS" data-i="${i}" data-d="-1" ${i===0?"disabled":""}>▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 12px" data-a="mv" data-k="bnS" data-i="${i}" data-d="1" ${i===sl.length-1?"disabled":""}>▼</button></span></div></div>`).join("")||'<div class="note">Todavía no hay escenas.</div>'}
  ${sl.length<16?`<button class="btn out" data-a="bnnew">${ic("plus",20)}Nueva escena con fotos</button><button class="btn out" data-a="bnnewx" style="margin-top:10px">${ic("plus",20)}Nueva escena de texto informativo</button>`:""}
  <div class="sec">Más</div>
  <button class="row" data-a="bntx" style="margin-bottom:10px"><span style="flex:1"><b>Escena final</b><small>“¿Te gustó algo?” y botón de WhatsApp</small></span>${ic("chev",20)}</button>
@@ -718,6 +729,7 @@ function vBnX(s){
  <label class="f"><span>Título</span><input type="text" data-bnf="st" data-bi="${R.bi}" maxlength="30" value="${esc(s.t||"")}"></label>
  ${[0,1,2].map(k=>`<div class="card"><b>Tarjeta ${k+1}</b><div class="two" style="margin-top:8px"><input type="text" data-bnf="xi" data-bi="${R.bi}" data-bj="${k}" maxlength="34" placeholder="Texto" value="${esc((s.i||[])[k]||"")}"><select data-bnf="xn" data-bi="${R.bi}" data-bj="${k}">${bnOpts(BN_IC,(s.n||[])[k]||"check")}</select></div></div>`).join("")}
  <label class="f"><span>Línea de abajo (opcional)</span><input type="text" data-bnf="xh" data-bi="${R.bi}" maxlength="80" value="${esc(s.h||"")}"></label>
+ ${bnSw("bnfv",!!s.fv,"Mostrar solo la primera vez",s.fv?"Solo la ve quien entra por primera vez":"La ven todos, siempre")}
  <button class="btn" data-a="bnok">Listo</button>
  <button class="btn out" data-a="bndel" style="margin-top:10px">${R.bdel?"Tocá de nuevo para borrar la escena":"Borrar esta escena"}</button></div>`}
 function bnPut(fi,it){const bg=fi.style.backgroundImage;fi.setAttribute("style",bnFrame(it));fi.style.backgroundImage=bg}
@@ -733,7 +745,7 @@ function vBn1(){
  ${s.k?"":bnSw("bnnw",!!s.nw,"Mostrar etiqueta NUEVO",s.nw?"Se ve en cada foto":"Sin etiqueta")}
  <label class="f"><span>Animación de esta escena</span><select data-bnf="sa" data-bi="${R.bi}">${bnOpts(BN_ST,s.a||"","Igual que el general")}</select></label>
  ${s.k?"":`<label class="f"><span>Fotos por escena en el celular</span><select data-bnf="pn" data-bi="${R.bi}"><option value="1"${(s.pn||2)==1?" selected":""}>1 foto grande</option><option value="2"${(s.pn||2)==2?" selected":""}>2 fotos (recomendado)</option><option value="3"${(s.pn||2)==3?" selected":""}>3 fotos</option></select></label><div class="note" style="padding:0">En la compu siempre se ven todas las fotos de la escena.</div>`}
- ${s.k?"":`<label class="f"><span>Qué fotos muestra esta escena</span><select data-bnf="rc" data-bi="${R.bi}"><option value="">Fijas (las que elijo yo)</option>${S.C.filter(c=>prods().filter(e=>e.o.c===c.id&&e.o.img&&!e.o.so&&!e.o.hide).length>=3).map(c=>`<option value="${esc(c.id)}"${s.rc===c.id?" selected":""}>Al azar: ${esc(c.name)}</option>`).join("")}</select></label>${s.rc?`<div class="note" style="padding:0">Cada vez que alguien abre la página, esta escena muestra 3 fotos distintas de “${esc(catName(s.rc))}”. Las fotos que elegiste antes quedan guardadas por si volvés a “Fijas”.</div>`:""}`}
+ ${s.k?"":`<label class="f"><span>Qué fotos muestra esta escena</span><select data-bnf="rc" data-bi="${R.bi}"><option value="">Fijas (las que elijo yo)</option><option value="__nov"${s.rc==="__nov"?" selected":""}>Al azar: Novedades (lo último que cargaste)</option>${S.C.filter(c=>prods().filter(e=>e.o.c===c.id&&e.o.img&&!e.o.so&&!e.o.hide).length>=3).map(c=>`<option value="${esc(c.id)}"${s.rc===c.id?" selected":""}>Al azar: ${esc(c.name)}</option>`).join("")}</select></label>${s.rc?`<div class="note" style="padding:0">Cada vez que alguien abre la página, esta escena muestra 3 fotos distintas de “${esc(s.rc==="__nov"?"Novedades":catName(s.rc))}”. Las fotos que elegiste antes quedan guardadas por si volvés a “Fijas”.</div>`:""}`}
  ${s.k?'<div class="note" style="padding:0">Las fotos de esta escena salen solas de “Piñatas en stock” (Ofertas). Para cambiarlas, editá esa lista.</div>':""}
  ${s.k||s.rc?"":'<div class="sec">Fotos (hasta 3)</div>'}
  ${(s.k||s.rc?[]:s.i).map((x,k)=>{const o=bnProd(x.n);return `<div class="card" ${k===j?'style="outline:3px solid var(--acc,#8E63B8)"':""}><div class="pr"><span class="im" data-img="${esc(o?o.img:"")}"></span><span style="flex:1;min-width:0"><b>${esc(x.n)}</b>${o?"":"<small>No encuentro este producto</small>"}</span><span style="display:flex;gap:6px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 10px" data-a="mv" data-k="bnI" data-i="${k}" data-d="-1" ${k===0?"disabled":""}>▲</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink);padding:6px 10px" data-a="mv" data-k="bnI" data-i="${k}" data-d="1" ${k===s.i.length-1?"disabled":""}>▼</button></span></div>
@@ -755,6 +767,7 @@ function vBnTx(){
  <label class="f"><span>Título</span><input type="text" data-bnf="ct" maxlength="36" value="${esc(C.t)}"></label>
  <label class="f"><span>Texto del botón de WhatsApp</span><input type="text" data-bnf="cb" maxlength="36" value="${esc(C.b)}"></label>
  <label class="f"><span>Texto de abajo</span><input type="text" data-bnf="cs" maxlength="60" value="${esc(C.s)}"></label>
+ ${bnSw("bnch",C.h!==0,"Mostrar si estamos abiertos",C.h!==0?"Ej: Abierto ahora · hasta las 19 hs (según el día y la hora)":"Oculto")}
  <button class="btn" data-a="bnok">Listo</button></div>`}
 function vBnAn(){
  const a=R.bn.an;
@@ -1210,6 +1223,8 @@ document.addEventListener("click",async ev=>{
   case"bnnew":R.bn.slides.push({t:"",i:[]});R.bi=R.bn.slides.length-1;R.bj=-1;R.bdel=false;R.fx={};R.bnI=R.bn.slides[R.bi].i;go("bn1");break;
   case"bnnewx":R.bn.slides.push({x:1,t:"",n:["check","check","check"],i:["","",""]});R.bi=R.bn.slides.length-1;R.bj=-1;R.bdel=false;R.fx={};go("bn1");break;
   case"bn1":R.bi=+el.dataset.i;R.bj=-1;R.bdel=false;R.fx={};R.bnI=R.bn.slides[R.bi].i;go("bn1");break;
+  case"bnfv":{const s=R.bn.slides[R.bi];s.fv=s.fv?0:1;if(!s.fv)delete s.fv;render();break}
+  case"bnch":{const C=R.bn.cta;C.h=C.h===0?1:0;render();break}
   case"bnnw":{const s=R.bn.slides[R.bi];s.nw=s.nw?0:1;render();break}
   case"bnadd":{const s=R.bn.slides[R.bi];if(s.i.length<3){s.i.push({n:el.dataset.n,c:"",zm:1,fx:.5,fy:.5});R.bj=s.i.length-1;R.fx.bq=""}render();break}
   case"bnirm":{const s=R.bn.slides[R.bi];s.i.splice(+el.dataset.j,1);R.bj=-1;R.bnI=s.i;render();break}
