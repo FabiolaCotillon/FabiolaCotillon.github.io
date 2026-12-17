@@ -363,6 +363,7 @@ function applyX(t){
  if(X.nav)L("NAV_ORDER",X.nav);
  if(X.banner)L("BANNER",X.banner,"banner del inicio (lo maneja la herramienta de carga)");
  if(X.loc)L("LOCAL",X.loc,"días cerrados: feriados y vacaciones (lo maneja la herramienta de carga)");
+ for(const [a,b] of X.rep||[])if(a&&b&&a!==b)t=t.split(a).join(b);
  if(X.dest)L("DEST",X.dest,"productos destacados del inicio (lo maneja la herramienta de carga)");
  if(X.seas)L("SEASONS",X.seas,"temporadas programadas (lo maneja la herramienta de carga)");
  for(const op of X.cats||[])t=catOp(t,op);
@@ -485,7 +486,7 @@ async function adjDraw(){
 /* ===== estado de pantallas ===== */
 const R={screen:"home",pend:[],ok:"",items:[],cur:0,step:1,edit:null,q:"",cat:"",err:"",done:null,del:false,openBk:null};
 const NAVH=[];
-const TABOF={home:"home",tabprod:"prod",add1:"prod",add2:"prod",add3:"prod",done:"prod",list:"prod",edit:"prod",pend:"prod",price:"prod",check:"prod",bulk:"prod",tabsite:"site",offers:"site",offer:"site",aviso:"site",local:"site",bn:"site",bn1:"site",bntx:"site",bnan:"site",dest:"site",seas:"site",seas1:"site",texts:"site",faq:"site",faq1:"site",menu:"site",covers:"site",covpick:"site",cats:"site",cat1:"site",catnew:"site",tabmore:"more",bk:"more",trash:"more"};
+const TABOF={home:"home",tabprod:"prod",add1:"prod",add2:"prod",add3:"prod",done:"prod",list:"prod",edit:"prod",pend:"prod",price:"prod",check:"prod",bulk:"prod",tabsite:"site",offers:"site",offer:"site",aviso:"site",local:"site",datos:"site",bn:"site",bn1:"site",bntx:"site",bnan:"site",dest:"site",seas:"site",seas1:"site",texts:"site",faq:"site",faq1:"site",menu:"site",covers:"site",covpick:"site",cats:"site",cat1:"site",catnew:"site",tabmore:"more",bk:"more",trash:"more"};
 const NOTB=new Set(["add1","add2","add3","edit","bn1","offer","seas1","faq1","covpick","cat1","catnew","done"]);
 function go(s,extra){const prev=R.screen;let an="f";
  if(s==="home"||s==="tabprod"||s==="tabsite"||s==="tabmore"){NAVH.length=0;an="t"}
@@ -564,6 +565,7 @@ function vTabSite(){
   ${tile("menu","sort","Orden y portadas","Menú y fotos","#D3E4F2")}
   ${tile("texts","txt","Textos y preguntas","Frase y preguntas","#F3D6E4")}
   ${tile("local","clock","Días cerrados","Feriados y vacaciones","#F7D9DE")}
+  ${tile("datos","phone","Datos del local","WhatsApp e Instagram","#D3E4F2")}
  </div></div>`}
 function tokDays(){if(!FS.tokExp)return null;const d=new Date(String(FS.tokExp).replace(" UTC","Z").replace(" ","T"));if(isNaN(d))return null;return {d,n:Math.ceil((d-Date.now())/864e5)}}
 function tokBan(){const k=tokDays();if(!k||k.n>14||FS.mode!=="gh")return "";return `<div class="ban"><span style="color:var(--warnt)">${ic("alert",26)}</span><div style="flex:1"><b>${k.n>0?"Tu conexión con GitHub vence en "+k.n+" día"+(k.n>1?"s":""):"Tu conexión con GitHub venció"}</b><div class="note" style="padding:0">Creá un token nuevo y volvé a conectar. Los pasos están en Más › Conexión.</div><div style="margin-top:8px"><button class="sm out" data-a="tabmore">Ver cómo renovarla</button></div></div></div>`}
@@ -742,7 +744,7 @@ async function render(){
  try{
   if(!S.P.length)h=R.screen==="ghsetup"?vGhSetup():vConnect();
   else switch(R.screen){
-   case"home":h=vHome();break;case"local":h=vLocal();break;case"tabprod":h=vTabProd();break;case"tabsite":h=vTabSite();break;case"tabmore":h=vTabMore();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
+   case"home":h=vHome();break;case"local":h=vLocal();break;case"datos":h=vDatos();break;case"tabprod":h=vTabProd();break;case"tabsite":h=vTabSite();break;case"tabmore":h=vTabMore();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
    case"pend":h=vPend();break;case"texts":h=vTexts();break;case"dest":h=vDest();break;case"bn":h=vBn();break;case"bn1":h=vBn1();break;case"bntx":h=vBnTx();break;case"bnan":h=vBnAn();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
@@ -806,6 +808,7 @@ function remind(){
  if(last){const d=Math.floor((Date.now()-new Date(last+"T00:00:00").getTime())/864e5);if(d>=30)L.push("Hace "+d+" días que no cargás productos nuevos.")}
  S.O.forEach(e=>{if(!e.o||e.del||!e.o.until)return;if(e.o.until===td)L.push("La oferta “"+e.o.t+"” vence hoy.");else if(e.o.until===tms)L.push("La oferta “"+e.o.t+"” vence mañana.")});
  if(S.AV.on&&S.AV.hasta){if(S.AV.hasta===td)L.push("El aviso del sitio termina hoy.");else if(S.AV.hasta===tms)L.push("El aviso del sitio termina mañana.")}
+ if(R.draft&&R.draft.items&&R.draft.items.length&&R.draft.at){const dd=Math.floor((Date.now()-R.draft.at)/864e5);if(dd>=2)L.push("Tenés "+R.draft.items.length+" producto"+(R.draft.items.length>1?"s":"")+" cargado"+(R.draft.items.length>1?"s":"")+" sin publicar desde hace "+dd+" días. Publicalos para que no se pierdan.")}
  if(R.pend&&R.pend.length)L.push("Tenés "+R.pend.length+" producto"+(R.pend.length>1?"s":"")+" esperando en el lote.");
  return L}
 function remindHtml(){const L=remind();return L.length?`<div class="ban"><span style="color:var(--warnt)">${ic("bell",26)}</span><div><b>Para tener en cuenta</b>${L.map(x=>`<div class="note" style="padding:0;margin-top:3px">${esc(x)}</div>`).join("")}</div></div>`:""}
@@ -1159,10 +1162,13 @@ function vOffers(){
 function openOffer(i){
  const o=i>=0?S.O[i].o:{};
  R.of={i,ref:o.ref||"",t:o.t||"",d:o.d||"",p:o.p||"",off:o.off||"",until:o.until||"",from:o.from||"",file:null,url:null,img:o.img||""};R.fx={};R.del=false;go("offer")}
+const OFTPL=[{n:"10% OFF",t:"10% de descuento",off:"10% OFF",d:"",days:7},{n:"20% OFF",t:"20% de descuento",off:"20% OFF",d:"",days:7},{n:"2x1",t:"2x1",off:"2x1",d:"Llevás 2 y pagás 1",days:7},{n:"Combo cumple",t:"Combo cumple",off:"",d:"Piñata + centro de mesa",days:14},{n:"Fin de semana",t:"Oferta de fin de semana",off:"",d:"Solo este fin de semana",days:"dom"}];
+function oftplUntil(x){const d=new Date();if(x==="dom")d.setDate(d.getDate()+((7-d.getDay())%7));else d.setDate(d.getDate()+x);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function vOffer(){
  const f=R.of,prod=prods().find(e=>norm(e.o.n)===norm(f.ref)),edit=f.i>=0;
  const im=f.url||(prod?"":""),pimg=prod?prod.o.img:(f.img||"");
  return hdr(edit?"Editar oferta":"Nueva oferta","offers")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ ${edit?"":`<div class="lbl" style="letter-spacing:.04em">EMPEZAR DESDE UN MODELO</div><div style="display:flex;gap:8px;flex-wrap:wrap">${OFTPL.map((x,k)=>`<button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="oftpl" data-k="${k}">${esc(x.n)}</button>`).join("")}</div>`}
  <label class="f"><span>Producto del sitio (opcional)</span><input type="text" data-x="ref" list="oprod" placeholder="Escribí para buscar…" value="${esc(f.ref)}" autocomplete="off"></label>
  <datalist id="oprod">${prods().map(e=>`<option value="${esc(e.o.n)}"></option>`).join("")}</datalist>
  <div class="note" style="padding:0">${prod?"Va a usar la foto de ese producto.":"Si no elegís un producto, escribí el título y subí una foto."}</div>
@@ -1208,6 +1214,21 @@ async function doOfferDel(){
 /* ===== aviso del sitio ===== */
 function openAviso(){const a=S.AV;R.fx={avTxt:a.txt||"",avDesde:a.desde||"",avHasta:a.hasta||"",avPush:""};go("aviso")}
 function avState(){const a=S.AV,td=today();if(!a.on||!a.txt)return["Sin aviso en el sitio",""];if(a.hasta&&a.hasta<td)return["El aviso venció el "+dmy(a.hasta),""];if(a.desde&&a.desde>td)return["Se mostrará desde el "+dmy(a.desde),"ok"];return["Mostrándose ahora en el sitio","ok"]}
+function datosNow(){const m=S.idx.match(/^var PHONE="(\d+)"/m),g=S.idx.match(/^var IG="https:\/\/www\.instagram\.com\/([^"\/?]+)/m);return {wa:m?m[1]:"",ig:g?g[1]:""}}
+function vDatos(){
+ const f=R.fx||{};
+ return hdr("Datos del local","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <div class="note" style="padding:0">Si cambiás un dato, se actualiza en todo el sitio a la vez: botones, contacto y buscadores.</div>
+ <div class="card"><b>WhatsApp</b>
+ <label class="f" style="margin-top:8px"><span>Número con código de país, sin + ni espacios</span><input type="tel" inputmode="numeric" data-x="dtWa" value="${esc(f.dtWa||"")}" placeholder="5492613730222"></label>
+ <div class="note" style="padding:0">Argentina es 54, y para celulares sigue un 9. Ej: 54 9 261 373-0222 → 5492613730222.</div>
+ <a class="btn out lnkb" style="margin-top:10px" href="https://wa.me/${esc(String(f.dtWa||"").replace(/\D/g,""))}" target="_blank" rel="noopener">Probar el número</a></div>
+ <div class="card"><b>Instagram</b>
+ <label class="f" style="margin-top:8px"><span>Usuario</span><input type="text" autocapitalize="off" data-x="dtIg" value="${esc(f.dtIg||"")}" placeholder="fabiola.cotillon"></label>
+ <a class="btn out lnkb" style="margin-top:10px" href="https://www.instagram.com/${esc(String(f.dtIg||"").replace(/^@/,""))}" target="_blank" rel="noopener">Probar el perfil</a></div>
+ <button class="btn" data-a="dtsave">Guardar y publicar</button>
+ <div class="note">Los horarios de siempre y la dirección no se cambian desde acá: se lo pedís a Claude. Los feriados y vacaciones sí, en “Días cerrados”.</div>
+ </div>`}
 function vLocal(){
  const f=R.fx||{},L=S.LOC.cl.filter(x=>x.d>=today());
  return hdr("Días cerrados","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
@@ -1438,6 +1459,13 @@ document.addEventListener("click",async ev=>{
   case"ofdelyes":await doOfferDel();break;
   case"aviso":R.ok="";openAviso();break;
   case"local":R.fx={lcD:"",lcT:""};go("local");break;
+  case"oftpl":{const x=OFTPL[+el.dataset.k];if(!x||!R.of)break;Object.assign(R.of,{t:x.t,off:x.off,d:x.d,until:oftplUntil(x.days)});render();break}
+  case"datos":{const d=datosNow();R.fx={dtWa:d.wa,dtIg:d.ig};go("datos");break}
+  case"dtsave":{const d=datosNow(),wa=String(R.fx.dtWa||"").replace(/\D/g,""),ig=String(R.fx.dtIg||"").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/^@/,"").replace(/[\/?].*$/,"");
+   if(!/^\d{11,15}$/.test(wa)){R.err="El WhatsApp va con código de país y sin signos. Ej: 5492613730222.";render();return}
+   if(!/^[A-Za-z0-9._]{1,30}$/.test(ig)){R.err="El usuario de Instagram no es válido. Ej: fabiola.cotillon";render();return}
+   if(wa===d.wa&&ig===d.ig){R.err="No cambiaste nada.";render();return}
+   await doSite("Datos del local","rep",[[d.wa,wa],[d.ig,ig]],()=>{R.err="";R.fx={dtWa:wa,dtIg:ig};render();toast("Datos guardados en todo el sitio.")});break}
   case"lcadd":{const d=(R.fx.lcD||"").trim(),m=(R.fx.lcT||"").trim();if(!d){R.err="Elegí la fecha.";render();return}const L=S.LOC.cl.filter(x=>x.d!==d&&x.d>=today());L.push({d,t:m.slice(0,40)});L.sort((a,b)=>a.d<b.d?-1:1);await doSite("Día cerrado: "+dmy(d),"loc",{cl:L},()=>{R.fx={lcD:"",lcT:""};R.err="";render();toast("Día cerrado guardado.")});break}
   case"lcdel":{const d=el.dataset.d;await doSite("Sacaste un día cerrado","loc",{cl:S.LOC.cl.filter(x=>x.d!==d&&x.d>=today())},()=>{render();toast("Listo.")});break}
   case"dlcopy":{const b=new Blob([S.idx],{type:"text/html"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="fabiola-catalogo-"+today()+".html";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Copia descargada.");break}
