@@ -403,6 +403,9 @@ async function shaName(file){const buf=await file.arrayBuffer();
  return (a.toString(16).padStart(8,"0")+b.toString(16).padStart(8,"0")).slice(0,10)}
 function toBlob(c,q,ty){return new Promise(ok=>c.toBlob(ok,ty||"image/jpeg",q))}
 const HASWEBP=new Set();
+const hx=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function shareHtml(n,h){const u="https://fabiolacotillon.com.ar/",nn=hx(n);return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+nn+' | Fabiola Cotillón</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:site_name" content="Fabiola Cotillón"><meta property="og:title" content="'+nn+'"><meta property="og:description" content="Fabiola Cotillón · Mendoza. Mirá el catálogo y hacé tu pedido por WhatsApp."><meta property="og:url" content="'+u+'p/'+h+'.html"><meta property="og:image" content="'+u+'img/'+h+'.jpg"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=/?foto='+h+'"><script>location.replace("/?foto='+h+'")<\/script></head><body><a href="/?foto='+h+'">'+nn+'</a></body></html>'}
+const shareFile=(n,h)=>["p/"+h+".html",new Blob([shareHtml(n,h)],{type:"text/html"})];
 async function mkWebp(c){try{const k=380/c.width,o=document.createElement("canvas");o.width=380;o.height=Math.round(c.height*k);const x=o.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,o.width,o.height);const b=await toBlob(o,.7,"image/webp");return b&&b.type==="image/webp"?b:null}catch(e){return null}}
 function curCrop(b,f){if(!f||f.name!=="actual.jpg")return b;const w=b.naturalWidth||b.width,h=b.naturalHeight||b.height,st=Math.round(w*.085),c=document.createElement("canvas");c.width=w;c.height=h-st;c.getContext("2d").drawImage(b,0,0);return c}
 async function getBmp(file){
@@ -1517,10 +1520,10 @@ async function doAdd(){
  for(const {p,e} of ed){const er=editErr(p.w,e);if(er)throw new Error("“"+p.key+"”: "+er)}
  busy("Achicando fotos y guardando…");
  const imgs=[],newEntries=[],eh=[];
- for(const {p} of ed){let h;if(p.w.newFile){h=await shaName(p.w.newFile);const r=await procImage(p.w.newFile,p.w.sq,p.w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big]);if(r.webp){imgs.push(["img/"+h+".webp",r.webp]);HASWEBP.add(h)}}eh.push(h)}
+ for(const {p} of ed){let h;if(p.w.newFile){h=await shaName(p.w.newFile);const r=await procImage(p.w.newFile,p.w.sq,p.w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big]);if(r.webp){imgs.push(["img/"+h+".webp",r.webp]);HASWEBP.add(h)}imgs.push(shareFile(p.w.n.trim(),h))}eh.push(h)}
  for(const it of R.items){
   const h=await shaName(it.file),{thumb,big,webp}=await procImage(it.file,it.sq,it);
-  imgs.push(["img/"+h+".jpg",thumb],["img/hd/"+h+".jpg",big]);if(webp){imgs.push(["img/"+h+".webp",webp]);HASWEBP.add(h)}
+  imgs.push(["img/"+h+".jpg",thumb],["img/hd/"+h+".jpg",big]);if(webp){imgs.push(["img/"+h+".webp",webp]);HASWEBP.add(h)}imgs.push(shareFile(it.n.trim(),h));
   const o={c:it.c};if(it.s)o.s=it.s;const g=modeG(it.c);if(g)o.g=g;o.n=it.n.trim();if(it.sq)o.sq=1;if(usesM(it.c))o.m=lowFirst(o.n);
   o.d=modeD(it.c);o.p=it.pOn?parseInt(it.p,10):null;if(it.zOn&&it.z.trim())o.z=it.z.trim();if(it.nov)o.ad=today();o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(!HASWEBP.has(h))o.nw=1;
   newEntries.push({it,o})}
@@ -1587,7 +1590,8 @@ async function doSave(){
  if(er){R.err=er;render();return}
  busy("Guardando…");
  const imgs=[];let h;
- if(w.newFile){h=await shaName(w.newFile);const r=await procImage(w.newFile,w.sq,w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}
+ if(w.newFile){h=await shaName(w.newFile);const r=await procImage(w.newFile,w.sq,w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big]);if(r.webp){imgs.push(["img/"+h+".webp",r.webp]);HASWEBP.add(h)}}
+ {const hid=h||((old.img||"").match(/img\/(\w{10})\.\w+$/)||[])[1];if(hid&&(w.newFile||w.n.trim()!==old.n))imgs.push(shareFile(w.n.trim(),hid))}
  const xph=[];for(const f of (w.addPh||[])){const hh=await shaName(f),r=await procImage(f,false,{});imgs.push(["img/hd/"+hh+".jpg",r.big]);xph.push("img/hd/"+hh+".jpg")}
  const res=await commit("Cambiaste “"+old.n+"”",imgs,()=>applyEdit(w,e,h,xph));
  R.pend=R.pend.filter(p=>p.key!==old.n);await savePend();

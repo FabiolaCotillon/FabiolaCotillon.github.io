@@ -11,6 +11,7 @@
 <meta property="og:title" content="Fabiola Cotillón | Piñatas y artículos para fiestas">
 <meta property="og:description" content="Mirá el catálogo de piñatas, globos, decoración, tortas, souvenirs y artículos para cumpleaños. Pedí por WhatsApp.">
 <meta property="og:url" content="https://fabiolacotillon.com.ar/">
+<script>if(/^\/p\/[0-9a-f]{10}\.html$/.test(location.pathname))location.replace("/?foto="+location.pathname.slice(3,13)+location.hash)</script>
 <meta property="og:image" content="https://fabiolacotillon.com.ar/img/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -3759,9 +3760,16 @@ function favToggle(id){var i=FAV.indexOf(id);if(i<0){FAV.push(id);ftoast("Guarda
   buildChips();}
 /* compartir */
 var SHAREBASE="https://fabiolacotillon.com.ar/";
-function shareP(id){var p=PBY[id];if(!p)return;var base=SHAREBASE,url=p.img?base+"?foto="+id:base,t=p.n+"\nFabiola Cotillón · Mendoza\nMirá el catálogo y hacé tu pedido por WhatsApp:";
-  if(navigator.share){navigator.share({title:p.n,text:t,url:url}).catch(function(){});return;}
-  try{navigator.clipboard.writeText(t+"\n"+url).then(function(){ftoast("Link copiado");},function(){window.open("https://wa.me/?text="+encodeURIComponent(t+"\n"+url),"_blank","noopener");});}catch(e){window.open("https://wa.me/?text="+encodeURIComponent(t+"\n"+url),"_blank","noopener");}}
+function shareURL(id){return SHAREBASE+"p/"+id+".html";}
+function shareP(id){var p=PBY[id];if(!p)return;var url=p.img&&/^[0-9a-f]{10}$/.test(id)?shareURL(id):SHAREBASE,t=p.n+"\nFabiola Cotillón · Mendoza\nMirá el catálogo y hacé tu pedido por WhatsApp:\n"+url;
+  function plain(){
+    if(navigator.share){navigator.share({title:p.n,text:t}).catch(function(){});return;}
+    try{navigator.clipboard.writeText(t).then(function(){ftoast("Link copiado");},function(){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");});}catch(e){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");}}
+  if(!navigator.share||!navigator.canShare||!p.img){plain();return;}
+  fetch(p.big||p.img).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(wmark).then(function(bl){
+    var f=new File([bl],(p.n||"foto").replace(/[^\w\-]+/g,"_")+".jpg",{type:bl.type||"image/jpeg"});
+    if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:p.n,text:t}).catch(function(){});}else plain();
+  }).catch(plain);}
 /* pedido con varios productos */
 function cartCount(){var n=0;Object.keys(CART).forEach(function(k){n+=CART[k];});return n;}
 function cartSave(){lss("fcCart",CART);cartSync();try{osCart(cartCount());}catch(e){}}
@@ -4756,7 +4764,7 @@ function wmark(bl){
 }
 document.getElementById("lbshare").addEventListener("click",function(){
   var im=document.getElementById("lbimg"),src=im.currentSrc||im.src||"",m=src.match(/img\/(?:hd\/)?([0-9a-f]{10})\.jpg/),
-    base=SHAREBASE,url=m?base+"?foto="+m[1]:base,
+    base=SHAREBASE,url=m?shareURL(m[1]):base,
     txt=lbName+"\nFabiola Cotillón · Mendoza\nMirá el catálogo y hacé tu pedido por WhatsApp:\n"+url;
   function plain(){
     if(navigator.share){navigator.share({title:lbName,text:txt}).catch(function(){});}
