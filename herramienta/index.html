@@ -407,7 +407,9 @@ const hx=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&
 function shareHtml(n,h){const u="https://fabiolacotillon.com.ar/",nn=hx(n);return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+nn+' | Fabiola Cotillón</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:site_name" content="Fabiola Cotillón"><meta property="og:title" content="'+nn+'"><meta property="og:description" content="Fabiola Cotillón · Mendoza. Mirá el catálogo y hacé tu pedido por WhatsApp."><meta property="og:url" content="'+u+'p/'+h+'.html"><meta property="og:image" content="'+u+'img/'+h+'.jpg"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=/?foto='+h+'"><script>location.replace("/?foto='+h+'")<\/script></head><body><a href="/?foto='+h+'">'+nn+'</a></body></html>'}
 const shareFile=(n,h)=>["p/"+h+".html",new Blob([shareHtml(n,h)],{type:"text/html"})];
 async function mkWebp(c){try{const k=380/c.width,o=document.createElement("canvas");o.width=380;o.height=Math.round(c.height*k);const x=o.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,o.width,o.height);const b=await toBlob(o,.7,"image/webp");return b&&b.type==="image/webp"?b:null}catch(e){return null}}
-function curCrop(b,f){if(!f||f.name!=="actual.jpg")return b;const w=b.naturalWidth||b.width,h=b.naturalHeight||b.height,st=Math.round(w*.085),c=document.createElement("canvas");c.width=w;c.height=h-st;c.getContext("2d").drawImage(b,0,0);return c}
+function curCrop(b,f){return b}
+
+
 async function getBmp(file){
  try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}
  try{return await createImageBitmap(file)}catch(e){}
@@ -449,9 +451,7 @@ async function procImage(file,sq,adj){
   const f=fitXY(W,H,bw,bh,sq,adj);x.drawImage(bmp,f.x,f.y,f.dw,f.dh);return c};
  const sz=sq?[[560,560],[1000,1000]]:[[480,600],[1000,1250]];
  const full=()=>{const k=Math.min(1,1600/Math.max(bw,bh)),W=Math.round(bw*k),H=Math.round(bh*k),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(bmp,0,0,W,H);
-  if(hasStamp(c))return c;
-  const fs=Math.max(14,Math.round(W*.045));x.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif";x.textBaseline="alphabetic";const tx=Math.round(W*.03),ty=H-Math.round(W*.035);
-  x.fillStyle="rgba(0,0,0,.45)";x.fillText("fabiolacotillon.com.ar",tx+Math.max(1,fs*.06),ty+Math.max(1,fs*.06));x.fillStyle="rgba(255,255,255,.92)";x.fillText("fabiolacotillon.com.ar",tx,ty);return c};
+  return c};
  const tc=draw(...sz[0]);return {thumb:await toBlob(tc,.82),webp:await mkWebp(tc),big:isCur?file:await toBlob(full(),.85)}}
 
 /* ===== ajuste de la foto al tamaño de la portada ===== */
@@ -876,7 +876,7 @@ function bnPvUpd(f,s,it,bj){const pv=document.getElementById("bpv");if(!pv)retur
  else if(f==="zm"||f==="fx"||f==="fy"){const i=pv.querySelector('.c[data-j="'+bj+'"] i');if(i&&it)bnPut(i,it)}
  else if(f==="su"||f==="pn"){pv.outerHTML=bnPv(s);hydrate()}}
 function bnAsp(s,j){const n=s.pn||2;return n==1?64.8/54.5:n==3?(j==0?50.2/54.5:37.2/25.95):43.7/54.5}
-function bnFrame(it){return bnFrame0(it)+";height:"+(it.wm===0?100:112)+"%"}
+function bnFrame(it){return bnFrame0(it)+";height:100%"}
 function bnFrame0(it){const x=(typeof it.fx==="number"?it.fx:.5)*100+"%",y=(typeof it.fy==="number"?it.fy:.5)*100+"%";
  return it.f?"background-size:contain;background-position:center":`background-position:${x} ${y};transform-origin:${x} ${y};transform:scale(${Math.min(3,Math.max(1,+it.zm||1))})`}
 function vBnX(s){
@@ -910,10 +910,10 @@ function vBn1(){
  <div style="display:flex;gap:8px;margin-top:8px"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnadj" data-j="${k}">${k===j?"Cerrar ajuste":"Ajustar / reencuadrar"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnirm" data-j="${k}">Quitar</button></div></div>`}).join("")||'<div class="note">Sumá fotos buscando el producto por nombre.</div>'}
  ${it&&pr?`<div class="card"><b>Reencuadrar la foto</b>
  <div class="bfr" id="bfr" data-j="${j}" style="aspect-ratio:${bnAsp(s,j)};width:${bnAsp(s,j)>1?"min(86%,300px)":"min(62%,230px)"}"><div class="bfi" id="bfi" data-img="${esc(pr.big||pr.img)}" style="${bnFrame(it)}"></div><span class="bfc">${esc(it.c||it.n)}</span></div>
- <div class="note" style="padding:0;text-align:center">Con “Tapar marca de agua: Sí” se corta un poquito el borde de abajo de la foto; con “No” podés bajar hasta el final. El marco tiene la misma forma que la foto en el banner del celular (en la compu se ve igual o muy parecido). Arrastrala para moverla; lo que queda dentro del marco es lo que se ve.</div>
+ <div class="note" style="padding:0;text-align:center">En el banner la foto sale completa y sin marca de agua (la que ves abajo a la izquierda acá no se publica). El marco tiene la misma forma que la foto en el banner del celular (en la compu se ve igual o muy parecido). Arrastrala para moverla; lo que queda dentro del marco es lo que se ve.</div>
  <div class="lbl">Zoom</div><div class="bsl"><button type="button" class="sm out adjb" data-a="bnzm" data-d="-.1">−</button><input type="range" min="100" max="300" step="5" value="${Math.round((+it.zm||1)*100)}" data-bnf="zm" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}><button type="button" class="sm out adjb" data-a="bnzm" data-d=".1">+</button></div>
  <div class="two"><div><div class="lbl">Izquierda ↔ derecha</div><input type="range" min="0" max="100" value="${Math.round((typeof it.fx==="number"?it.fx:.5)*100)}" data-bnf="fx" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}></div><div><div class="lbl">Arriba ↔ abajo</div><input type="range" min="0" max="100" value="${Math.round((typeof it.fy==="number"?it.fy:.5)*100)}" data-bnf="fy" data-bi="${R.bi}" data-bj="${j}" ${it.f?"disabled":""}></div></div>
- <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnfit">${it.f?"Llenar el cuadro":"Mostrar entera"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnrs">Centrar</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnwm">${it.wm===0?"Tapar marca de agua: No":"Tapar marca de agua: Sí"}</button></div></div>`:""}
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnfit">${it.f?"Llenar el cuadro":"Mostrar entera"}</button><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="bnrs">Centrar</button></div></div>`:""}
  ${!s.k&&!s.rc&&s.i.length<3?`<input type="search" data-x="bq" data-live="1" placeholder="Buscar producto para sumar" value="${esc(f.bq||"")}">${res.map(e=>`<button class="row" data-a="bnadd" data-n="${esc(e.o.n)}" style="margin-bottom:8px"><span class="pr" style="flex:1;min-width:0"><span class="im" data-img="${esc(e.o.img)}"></span><span style="min-width:0"><b>${esc(e.o.n)}</b></span></span>${ic("plus",20)}</button>`).join("")}`:""}
  <div class="note" style="padding:0">Si la foto que querés no está, primero cargala como producto y después la elegís acá.</div>
  <button class="btn" data-a="bnok">Listo</button>

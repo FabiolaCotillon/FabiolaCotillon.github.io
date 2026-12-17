@@ -377,7 +377,7 @@ body.incat .hero,body.incat .offers,body.incat .bnr{display:none!important}.pedi
 .bcs{position:absolute;left:5%;right:5%;top:11.6cqw;bottom:3.9cqw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6cqw}
 .bc{position:relative;border-radius:2.6cqw;background:#fff;border:.6cqw solid #fff;overflow:hidden;box-shadow:0 .9cqw 2.2cqw rgba(70,52,91,.28)}
 .bp{width:100%;height:100%;overflow:hidden;background:#fff}
-.bc img{display:block;width:100%;height:112%;object-fit:cover;object-position:50% 50%;background:#E6D6EE}
+.bc img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#E6D6EE}
 .bs.on .bc{animation:bup calc(.6s*var(--sp)) cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.22s*var(--sp) + .1s)}
 .bs[data-a=side].on .bc{animation-name:bsd}.bs[data-a=side] .bc:nth-child(even){--dx:60%}
 .bs[data-a=zoom].on .bc{animation-name:bzm}
@@ -3454,10 +3454,10 @@ function txt(s,dur){var d=el("div","bs");d.dataset.dur=dur;var w=el("div","bnn")
  w.appendChild(g);if(s.h)w.appendChild(el("div","bh2",String(s.h).replace(" · ","\n")));d.appendChild(w);return d}
 var SL=[];(B.slides||[]).forEach(function(s){if(!s.k){SL.push(s);return}var o=[];try{(OFFERS||[]).forEach(function(f){var p=M[f.ref||f.t];if(p&&!p.so)o.push({n:p.n,c:String(f.t||p.n).replace(/^Piñata (de |del |de la )?/i,"").replace(/^./,function(c){return c.toUpperCase()}).slice(0,22)})})}catch(e){}
  for(var q=0;q<o.length&&q<6;q+=3)SL.push({t:s.t,u:s.u,a:s.a,pn:3,i:o.slice(q,q+3)})});
-SL.forEach(function(s){if(s.x){if(s.fv&&fvSeen())return;var tx=txt(s,(an.d||4.4)+.4);if(s.fv)tx._fv=1;S.push(tx);return}var its=s.rc?rnd(s.rc):(s.i||[]).map(function(x){var p=M[x.n];return p?{p:p,c:x.c,zm:+x.zm||1,fx:x.fx,fy:x.fy,f:x.f,u:x.u,wm:x.wm}:null}).filter(Boolean).slice(0,3);if(!its.length)return;
+SL.forEach(function(s){if(s.x){if(s.fv&&fvSeen())return;var tx=txt(s,(an.d||4.4)+.4);if(s.fv)tx._fv=1;S.push(tx);return}var its=s.rc?rnd(s.rc):(s.i||[]).map(function(x){var p=M[x.n];return p?{p:p,c:x.c,zm:+x.zm||1,fx:x.fx,fy:x.fy,f:x.f,u:x.u,wm:x.wm,b:x.b}:null}).filter(Boolean).slice(0,3);if(!its.length)return;
  var d=el("div","bs");d.dataset.a=s.a||an.a||"up";d.dataset.dur=an.d||4.4;
  d.appendChild(el("span","bh",s.t||""));if(s.u)d.appendChild(el("span","bu",s.u));var g=el("div","bcs");
- g.dataset.pn=String(Math.min(3,Math.max(1,+s.pn||2)));its.forEach(function(x,i){var c=el("div","bc");c.style.setProperty("--i",i);var bp=el("div","bp"),im=E("img");im.alt=x.c||x.p.n;im.decoding="async";im._s=src(x.p,x.u||x.f||x.wm===0||typeof x.fx==="number"||typeof x.fy==="number"||x.zm>1);if(x.wm===0)im.style.height="100%";if(x.f){im.style.objectFit="contain";im.style.height="100%";im.style.clipPath="inset(0 0 9% 0)"}else{var ox=(typeof x.fx==="number"?x.fx:.5)*100+"%",oy=(typeof x.fy==="number"?x.fy:.5)*100+"%";im.style.objectPosition=ox+" "+oy;if(x.zm>1){im.style.transformOrigin=ox+" "+oy;im.style.transform="scale("+Math.min(x.zm,3)+")"}}bp.appendChild(im);c.appendChild(bp);
+ g.dataset.pn=String(Math.min(3,Math.max(1,+s.pn||2)));its.forEach(function(x,i){var c=el("div","bc");c.style.setProperty("--i",i);var bp=el("div","bp"),im=E("img");im.alt=x.c||x.p.n;im.decoding="async";var hh=(String(x.p.img).match(/([0-9a-f]{10})\.jpg$/)||[])[1],cl=!!(x.b&&hh&&x.b===hh);im._s=src(x.p,x.u||x.f||x.wm===0||typeof x.fx==="number"||typeof x.fy==="number"||x.zm>1);if(cl)im._s=["img/b/"+hh+".jpg"].concat(im._s);if(x.wm===0||cl)im.style.height="100%";if(x.f){im.style.objectFit="contain";im.style.height="100%"}else{var ox=(typeof x.fx==="number"?x.fx:.5)*100+"%",oy=(typeof x.fy==="number"?x.fy:.5)*100+"%";im.style.objectPosition=ox+" "+oy;if(x.zm>1){im.style.transformOrigin=ox+" "+oy;im.style.transform="scale("+Math.min(x.zm,3)+")"}}bp.appendChild(im);c.appendChild(bp);
   if(s.nw)c.appendChild(el("span","nw","NUEVO"));var cp=x.c||x.p.n;c.appendChild(el("span","cap",cp));g.appendChild(c)});
  d.appendChild(g);S.push(d)});
 var C=B.cta;if(C&&(C.t||C.b)){var d=el("div","bs");d.dataset.dur=(an.d||4.4)+.6;var w=el("div","bz");if(C.t)w.appendChild(el("h3","",C.t));
