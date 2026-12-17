@@ -177,6 +177,7 @@ input:disabled{background:#241B2D;color:#7E6D8E}
 <div class="tb" id="tb" hidden></div>
 <input type="file" id="fimg" accept="image/*" multiple hidden>
 <input type="file" id="fone" accept="image/*" hidden>
+<input type="file" id="fbig" accept="image/*" hidden>
 <input type="file" id="foff" accept="image/*" hidden>
 <input type="file" id="fph" accept="image/*" hidden>
 <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
@@ -261,6 +262,7 @@ async function ghApi(path,opt={}){
  const h={Authorization:"Bearer "+G.token,Accept:opt.raw?"application/vnd.github.raw+json":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
  let body;if(opt.body){body=JSON.stringify(opt.body);h["Content-Type"]="application/json"}
  let r;try{r=await fetch(url,{method:opt.method||"GET",headers:h,body,cache:"no-store"})}catch(e){throw new Error("No hay conexión con GitHub. Revisá tu internet.")}
+ try{const ex=r.headers.get("github-authentication-token-expiration");if(ex)FS.tokExp=ex}catch(e){}
  if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}
   if(r.status===401)throw new Error("El token no sirve o venció. Creá uno nuevo.");
   if(r.status===403)throw new Error("GitHub no dejó hacer esto (permiso o límite de uso). "+m);
@@ -294,7 +296,7 @@ function load(idx,sw){
  S.GM={};for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:"[^"]*",sub:"[^"]*",members:\[([^\]]*)\]/g)){S.GN[g[1]]=g[2];S.GM[g[1]]=[...g[3].matchAll(/"([^"]+)"/g)].map(m=>m[1])}
  for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:/g))S.GN[g[1]]=S.GN[g[1]]||g[2];
  if(!S.FAQ.length){try{const d=new DOMParser().parseFromString((idx.match(/<div class="faq-list">([\s\S]*?)<\/section>/)||["",""])[1],"text/html");S.FAQ=[...d.querySelectorAll("details")].map(x=>({q:(x.querySelector("summary span")||{}).textContent||"",a:(x.querySelector("p")||{}).textContent||""})).filter(x=>x.q&&x.a)}catch(e){}}
- S.DEST=pj(/^var DEST=(\[.*\]);/m,[]);S.BN=pj(/^var BANNER=(\{.*\});/m,null);S.SEAS=pj(/^var SEASONS=(\[.*\]);/m,[]);
+ S.LOC=pj(/^var LOCAL=(\{.*\});/m,{cl:[]});if(!Array.isArray(S.LOC.cl))S.LOC={cl:[]};S.DEST=pj(/^var DEST=(\[.*\]);/m,[]);S.BN=pj(/^var BANNER=(\{.*\});/m,null);S.SEAS=pj(/^var SEASONS=(\[.*\]);/m,[]);
  S.X={};
  if(!S.P.some(e=>e.o))throw new Error("No encontré productos en el archivo")}
 const prods=()=>S.P.filter(e=>e.o&&!e.del);
@@ -360,6 +362,7 @@ function applyX(t){
  if(X.pin)L("PIN_ORDER",X.pin);
  if(X.nav)L("NAV_ORDER",X.nav);
  if(X.banner)L("BANNER",X.banner,"banner del inicio (lo maneja la herramienta de carga)");
+ if(X.loc)L("LOCAL",X.loc,"días cerrados: feriados y vacaciones (lo maneja la herramienta de carga)");
  if(X.dest)L("DEST",X.dest,"productos destacados del inicio (lo maneja la herramienta de carga)");
  if(X.seas)L("SEASONS",X.seas,"temporadas programadas (lo maneja la herramienta de carga)");
  for(const op of X.cats||[])t=catOp(t,op);
@@ -397,7 +400,9 @@ async function shaName(file){const buf=await file.arrayBuffer();
  if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-1",buf);return [...new Uint8Array(h)].slice(0,5).map(b=>b.toString(16).padStart(2,"0")).join("")}
  const u=new Uint8Array(buf);let a=0x811c9dc5,b=0x01000193^u.length;for(let i=0;i<u.length;i++){a=Math.imul(a^u[i],16777619)>>>0;b=Math.imul(b+u[i]+i,2654435761)>>>0}
  return (a.toString(16).padStart(8,"0")+b.toString(16).padStart(8,"0")).slice(0,10)}
-function toBlob(c,q){return new Promise(ok=>c.toBlob(ok,"image/jpeg",q))}
+function toBlob(c,q,ty){return new Promise(ok=>c.toBlob(ok,ty||"image/jpeg",q))}
+const HASWEBP=new Set();
+async function mkWebp(c){try{const k=380/c.width,o=document.createElement("canvas");o.width=380;o.height=Math.round(c.height*k);const x=o.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,o.width,o.height);const b=await toBlob(o,.7,"image/webp");return b&&b.type==="image/webp"?b:null}catch(e){return null}}
 function curCrop(b,f){if(!f||f.name!=="actual.jpg")return b;const w=b.naturalWidth||b.width,h=b.naturalHeight||b.height,st=Math.round(w*.085),c=document.createElement("canvas");c.width=w;c.height=h-st;c.getContext("2d").drawImage(b,0,0);return c}
 async function getBmp(file){
  try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){}
@@ -443,7 +448,7 @@ async function procImage(file,sq,adj){
   if(hasStamp(c))return c;
   const fs=Math.max(14,Math.round(W*.045));x.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif";x.textBaseline="alphabetic";const tx=Math.round(W*.03),ty=H-Math.round(W*.035);
   x.fillStyle="rgba(0,0,0,.45)";x.fillText("fabiolacotillon.com.ar",tx+Math.max(1,fs*.06),ty+Math.max(1,fs*.06));x.fillStyle="rgba(255,255,255,.92)";x.fillText("fabiolacotillon.com.ar",tx,ty);return c};
- return {thumb:await toBlob(draw(...sz[0]),.82),big:isCur?file:await toBlob(full(),.85)}}
+ const tc=draw(...sz[0]);return {thumb:await toBlob(tc,.82),webp:await mkWebp(tc),big:isCur?file:await toBlob(full(),.85)}}
 
 /* ===== ajuste de la foto al tamaño de la portada ===== */
 const BMPC=new WeakMap();
@@ -480,7 +485,7 @@ async function adjDraw(){
 /* ===== estado de pantallas ===== */
 const R={screen:"home",pend:[],ok:"",items:[],cur:0,step:1,edit:null,q:"",cat:"",err:"",done:null,del:false,openBk:null};
 const NAVH=[];
-const TABOF={home:"home",tabprod:"prod",add1:"prod",add2:"prod",add3:"prod",done:"prod",list:"prod",edit:"prod",pend:"prod",price:"prod",check:"prod",bulk:"prod",tabsite:"site",offers:"site",offer:"site",aviso:"site",bn:"site",bn1:"site",bntx:"site",bnan:"site",dest:"site",seas:"site",seas1:"site",texts:"site",faq:"site",faq1:"site",menu:"site",covers:"site",covpick:"site",cats:"site",cat1:"site",catnew:"site",tabmore:"more",bk:"more",trash:"more"};
+const TABOF={home:"home",tabprod:"prod",add1:"prod",add2:"prod",add3:"prod",done:"prod",list:"prod",edit:"prod",pend:"prod",price:"prod",check:"prod",bulk:"prod",tabsite:"site",offers:"site",offer:"site",aviso:"site",local:"site",bn:"site",bn1:"site",bntx:"site",bnan:"site",dest:"site",seas:"site",seas1:"site",texts:"site",faq:"site",faq1:"site",menu:"site",covers:"site",covpick:"site",cats:"site",cat1:"site",catnew:"site",tabmore:"more",bk:"more",trash:"more"};
 const NOTB=new Set(["add1","add2","add3","edit","bn1","offer","seas1","faq1","covpick","cat1","catnew","done"]);
 function go(s,extra){const prev=R.screen;let an="f";
  if(s==="home"||s==="tabprod"||s==="tabsite"||s==="tabmore"){NAVH.length=0;an="t"}
@@ -511,7 +516,7 @@ function opts(list,sel,ph){return (ph!=null?`<option value="">${ph}</option>`:""
 
 function vHome(){
  return `<div class="top home"><div><h1>Hola, Fabiola</h1><div class="sub">${prods().length} productos en el sitio</div></div></div><div class="pad">`+
- (R.err?`<div class="msg">${esc(R.err)}</div>`:"")+remindHtml()+
+ (R.err?`<div class="msg">${esc(R.err)}</div>`:"")+remindHtml()+tokBan()+
  (R.draft||R.pend.length?(()=>{const nd=R.draft?R.draft.items.length:0,ne=R.pend.length;return `<div class="ban"><span style="color:var(--warnt)">${ic("clock",26)}</span><div style="flex:1"><b>Tenés cambios para publicar juntos</b><div class="note" style="padding:0">${[nd?nd+" producto"+(nd>1?"s":"")+" nuevo"+(nd>1?"s":""):"",ne?ne+" editado"+(ne>1?"s":""):""].filter(Boolean).join(" · ")}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="sm" data-a="puball">Publicar todo junto</button>${nd?`<button class="sm out" data-a="draftgo">Seguir cargando</button>`:""}<button class="sm out" data-a="discall">Descartar</button></div></div></div>`})():"")+
 
 `${(()=>{
@@ -558,7 +563,10 @@ function vTabSite(){
   ${tile("cats","tree","Categorías","Agregar y renombrar","#E9DCF0")}
   ${tile("menu","sort","Orden y portadas","Menú y fotos","#D3E4F2")}
   ${tile("texts","txt","Textos y preguntas","Frase y preguntas","#F3D6E4")}
+  ${tile("local","clock","Días cerrados","Feriados y vacaciones","#F7D9DE")}
  </div></div>`}
+function tokDays(){if(!FS.tokExp)return null;const d=new Date(String(FS.tokExp).replace(" UTC","Z").replace(" ","T"));if(isNaN(d))return null;return {d,n:Math.ceil((d-Date.now())/864e5)}}
+function tokBan(){const k=tokDays();if(!k||k.n>14||FS.mode!=="gh")return "";return `<div class="ban"><span style="color:var(--warnt)">${ic("alert",26)}</span><div style="flex:1"><b>${k.n>0?"Tu conexión con GitHub vence en "+k.n+" día"+(k.n>1?"s":""):"Tu conexión con GitHub venció"}</b><div class="note" style="padding:0">Creá un token nuevo y volvé a conectar. Los pasos están en Más › Conexión.</div><div style="margin-top:8px"><button class="sm out" data-a="tabmore">Ver cómo renovarla</button></div></div></div>`}
 function vTabMore(){
  const tn=R.trash?R.trash.length:0;
  return hubTop("Más","Control, respaldos y ayuda")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
@@ -567,7 +575,18 @@ function vTabMore(){
   ${tile("bk","hist","Respaldos","Volver atrás","#E9DCF0")}
   ${tile("trash","trash","Papelera",tn?tn+" para recuperar":"Borrados (30 días)","#F7D9DE")}
   ${tile("export","dl","Exportar","Planilla del catálogo","#D3E4F2")}
+  ${tile("dlcopy","folder","Copia del catálogo","Bajar un archivo","#E9DCF0")}
   <a class="tile" href="https://fabiola.goatcounter.com" target="_blank" rel="noopener"><span class="ti" style="--t:#FDEFB9">${ic("bars",22)}</span><b>Estadísticas</b><small>Qué se mira más</small></a>
+ </div>
+ ${FS.mode==="gh"?(()=>{const k=tokDays();return `<div class="sec">Conexión</div><div class="card"><b>Conexión con GitHub</b><div class="note" style="padding:0;margin-top:4px">${k?(k.n>0?"Vence el "+k.d.toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"})+" (en "+k.n+" días).":"Venció. Hay que renovarla."):"No pude leer cuándo vence. Fijate en GitHub › Settings › Developer settings › Personal access tokens."}</div><div class="note" style="padding:0;margin-top:6px">Para renovarla: creá un token nuevo con los mismos permisos, tocá “Desconectar” (abajo) y pegalo al volver a conectar.</div></div>`})():""}
+ <div class="sec">Si algo falla</div>
+ <div class="card how">
+  <details><summary><b>No veo el cambio en el sitio</b></summary><div class="note" style="padding:0;margin-top:6px">GitHub tarda 1 o 2 minutos. Después cerrá y abrí la página del todo, o recargala con fuerza.</div></details>
+  <details><summary><b>Dice que el token no sirve o venció</b></summary><div class="note" style="padding:0;margin-top:6px">Mirá “Conexión” arriba: ahí está cómo crear uno nuevo.</div></details>
+  <details><summary><b>Se cortó al guardar</b></summary><div class="note" style="padding:0;margin-top:6px">No queda nada a medias: se guarda todo o nada. Revisá tu internet y volvé a tocar guardar.</div></details>
+  <details><summary><b>Me equivoqué en algo</b></summary><div class="note" style="padding:0;margin-top:6px">En Respaldos volvés a una versión anterior. Lo que borraste de productos está 30 días en la Papelera.</div></details>
+  <details><summary><b>Tengo cosas cargadas sin publicar</b></summary><div class="note" style="padding:0;margin-top:6px">Quedan guardadas en este celu hasta que las publiques. Si cambiás de celu o borrás datos del navegador, se pierden.</div></details>
+  <details><summary><b>Quiero un cambio de diseño o una función nueva</b></summary><div class="note" style="padding:0;margin-top:6px">Eso es código del sitio: se lo pedís a Claude. El resto (productos, banner, ofertas, textos, días cerrados) lo hacés desde acá.</div></details>
  </div>
  <div class="sec">Usala como una app</div>
  <div class="card how"><div class="pr"><span class="ic" style="width:44px;height:44px;border-radius:15px;background:var(--soft);color:var(--pri);display:grid;place-items:center;flex:none">${ic("phone",22)}</span><div><b>Instalar en el celular</b><div class="note" style="padding:0">Queda con su ícono y se abre a pantalla completa.</div></div></div>
@@ -669,6 +688,7 @@ function vDone(){
  ${FS.mode==="gh"?"":FS.mode==="zip"?`<div class="step"><i>1</i><div><b>Copiá los archivos a tu carpeta</b><small>Descomprimí el zip y reemplazá los que ya están.</small></div></div>`:""}
  ${FS.mode==="gh"?"":`<div class="step"><i>${FS.mode==="zip"?2:1}</i><div><b>Commit y Push en GitHub Desktop</b><small>Igual que siempre.</small></div></div>
  <div class="step"><i>${FS.mode==="zip"?3:2}</i><div><b>Recargá el sitio</b><small>Si sigue la versión vieja, cerrá y abrí el navegador.</small></div></div>`}
+ ${FS.mode==="gh"?`<a class="btn out lnkb" href="https://fabiolacotillon.com.ar/?v=${Date.now()}" target="_blank" rel="noopener" style="margin-top:10px">Ver el sitio (en 1 o 2 minutos)</a>`:""}
  <div class="sp"></div>${FS.mode==="zip"?`<button class="btn" data-a="dlzip">Descargar todo (.zip)</button>`:""}<button class="btn ${FS.mode==="zip"?"out":""}" data-a="home">Volver al inicio</button></div>`}
 
 function stOf(o){return o.hide?["Oculto","off"]:o.so?["Agotado","out"]:["Visible",""]}
@@ -722,7 +742,7 @@ async function render(){
  try{
   if(!S.P.length)h=R.screen==="ghsetup"?vGhSetup():vConnect();
   else switch(R.screen){
-   case"home":h=vHome();break;case"tabprod":h=vTabProd();break;case"tabsite":h=vTabSite();break;case"tabmore":h=vTabMore();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
+   case"home":h=vHome();break;case"local":h=vLocal();break;case"tabprod":h=vTabProd();break;case"tabsite":h=vTabSite();break;case"tabmore":h=vTabMore();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
    case"pend":h=vPend();break;case"texts":h=vTexts();break;case"dest":h=vDest();break;case"bn":h=vBn();break;case"bn1":h=vBn1();break;case"bntx":h=vBnTx();break;case"bnan":h=vBnAn();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
@@ -957,7 +977,7 @@ function vPend(){
  ${sec("OFERTAS PROGRAMADAS",d.prog.length,d.prog.map(offRow).join(""))}
  ${sec("PRODUCTOS AGOTADOS",d.so.length,d.so.slice(0,30).map(rowP).join("")+(d.so.length>30?'<div class="note">Y '+(d.so.length-30)+' más en Editar productos.</div>':""))}
  ${sec("PRODUCTOS OCULTOS",d.hide.length,d.hide.slice(0,30).map(rowP).join("")+(d.hide.length>30?'<div class="note">Y '+(d.hide.length-30)+' más en Editar productos.</div>':""))}
- ${sec("SIN FOTO GRANDE",d.noph.length,d.noph.slice(0,30).map(rowP).join("")+(d.noph.length>30?'<div class="note">Y '+(d.noph.length-30)+' más en Editar productos.</div>':"")+'<div class="note">Tocá el producto y cambiale la foto por una más grande para que se vea mejor en el banner y al ampliar.</div>')}
+ ${sec("SIN FOTO GRANDE",d.noph.length,d.noph.slice(0,30).map(e=>rowP(e)+`<button class="sm out" style="border:2px solid var(--dash);color:var(--ink);margin:-4px 0 12px" data-a="bigph" data-i="${S.P.indexOf(e)}">Agregar foto grande</button>`).join("")+(d.noph.length>30?'<div class="note">Y '+(d.noph.length-30)+' más en Editar productos.</div>':"")+'<div class="note">Tocá “Agregar foto grande” y elegí la foto original: se guarda sin cambiar la foto chica.</div>')}
  ${sec("NOMBRES REPETIDOS",d.dupN.length,d.dupN.slice(0,30).map(rowP).join("")+'<div class="note">Dos productos con el mismo nombre se pueden confundir en el banner y en el carrito.</div>')}
  ${sec("FOTOS REPETIDAS",d.dupI.length,d.dupI.slice(0,30).map(rowP).join("")+'<div class="note">Estos productos usan exactamente la misma foto. Si son lo mismo, conviene dejar uno.</div>')}
  ${sec("SIN CATEGORÍA",d.nocat.length,d.nocat.slice(0,30).map(rowP).join("")+'<div class="note">No aparecen en ninguna categoría del sitio.</div>')}
@@ -1188,6 +1208,17 @@ async function doOfferDel(){
 /* ===== aviso del sitio ===== */
 function openAviso(){const a=S.AV;R.fx={avTxt:a.txt||"",avDesde:a.desde||"",avHasta:a.hasta||"",avPush:""};go("aviso")}
 function avState(){const a=S.AV,td=today();if(!a.on||!a.txt)return["Sin aviso en el sitio",""];if(a.hasta&&a.hasta<td)return["El aviso venció el "+dmy(a.hasta),""];if(a.desde&&a.desde>td)return["Se mostrará desde el "+dmy(a.desde),"ok"];return["Mostrándose ahora en el sitio","ok"]}
+function vLocal(){
+ const f=R.fx||{},L=S.LOC.cl.filter(x=>x.d>=today());
+ return hdr("Días cerrados","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}
+ <div class="note" style="padding:0">Cargá los feriados o vacaciones. Ese día el cartel de la página dice “Hoy estamos cerrados” en vez de “Abierto ahora”. Los horarios de siempre no cambian.</div>
+ <div class="card"><b>Agregar un día</b>
+ <label class="f" style="margin-top:10px"><span>Fecha</span><input type="date" data-x="lcD" value="${esc(f.lcD||"")}"></label>
+ <label class="f"><span>Motivo (opcional)</span><input type="text" maxlength="40" data-x="lcT" placeholder="Ej: Feriado, vacaciones" value="${esc(f.lcT||"")}"></label>
+ <button class="btn" data-a="lcadd" style="margin-top:10px">Guardar día cerrado</button></div>
+ <div class="lbl" style="letter-spacing:.04em">PRÓXIMOS DÍAS CERRADOS (${L.length})</div>
+ ${L.length?L.map(x=>`<div class="card"><div class="pr"><span style="flex:1;min-width:0"><b>${dmy(x.d)}</b><div class="note" style="padding:0">${esc(x.t||"Cerrado")}</div></span><button class="sm out" style="border:2px solid var(--dash);color:var(--ink)" data-a="lcdel" data-d="${esc(x.d)}">Sacar</button></div></div>`).join(""):'<div class="note">No hay días cargados.</div>'}
+ </div>`}
 function vAviso(){
  const f=R.fx,[st,k]=avState(),txt=f.avTxt||"";
  return hdr("Aviso del sitio","home")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
@@ -1256,6 +1287,7 @@ document.addEventListener("click",async ev=>{
   case"edit":openEdit(+el.dataset.i);break;
   case"st":R.edit.st=el.dataset.v;render();break;
   case"chimg":$("#fone").click();break;
+  case"bigph":R.bigI=+el.dataset.i;$("#fbig").click();break;
   case"save":await doSave();break;
   case"lote":await doLote();break;
   case"puball":await doPublishAll();break;
@@ -1405,6 +1437,10 @@ document.addEventListener("click",async ev=>{
   case"ofdel":R.del=true;render();break;case"ofdelno":R.del=false;render();break;
   case"ofdelyes":await doOfferDel();break;
   case"aviso":R.ok="";openAviso();break;
+  case"local":R.fx={lcD:"",lcT:""};go("local");break;
+  case"lcadd":{const d=(R.fx.lcD||"").trim(),m=(R.fx.lcT||"").trim();if(!d){R.err="Elegí la fecha.";render();return}const L=S.LOC.cl.filter(x=>x.d!==d&&x.d>=today());L.push({d,t:m.slice(0,40)});L.sort((a,b)=>a.d<b.d?-1:1);await doSite("Día cerrado: "+dmy(d),"loc",{cl:L},()=>{R.fx={lcD:"",lcT:""};R.err="";render();toast("Día cerrado guardado.")});break}
+  case"lcdel":{const d=el.dataset.d;await doSite("Sacaste un día cerrado","loc",{cl:S.LOC.cl.filter(x=>x.d!==d&&x.d>=today())},()=>{render();toast("Listo.")});break}
+  case"dlcopy":{const b=new Blob([S.idx],{type:"text/html"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="fabiola-catalogo-"+today()+".html";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Copia descargada.");break}
   case"avsave":await doAviso(true);break;
   case"avoff":await doAviso(false);break;
   case"avcopy":{const tx=(R.fx.avPush||"").trim();if(!tx){toast("Escribí el texto primero.");return}
@@ -1435,6 +1471,10 @@ $("#fimg").addEventListener("change",e=>{const fs=[...e.target.files];e.target.v
 $("#fcam").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";let prev=R.items[R.items.length-1];fs.forEach(f=>{const it=newItem(f,prev);if(R.tpl)Object.assign(it,{c:R.tpl.c,s:R.tpl.s,z:R.tpl.z,zOn:R.tpl.zOn,p:R.tpl.p,pOn:R.tpl.pOn,sq:R.tpl.sq,n:R.tpl.n});R.items.push(it);prev=it});R.tpl=null;saveDraft();render()});
 $("#fph").addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";if(!R.edit)return;fs.forEach(f=>R.edit.addPh.push(f));render()});
 $("#foff").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f||!R.of)return;if(R.of.url)URL.revokeObjectURL(R.of.url);R.of.file=f;R.of.url=URL.createObjectURL(f);render()});
+$("#fbig").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||R.bigI==null)return;const e0=S.P[R.bigI];if(!e0||!e0.o)return;
+ try{busy("Guardando foto grande…");const m=(e0.o.img||"").match(/^img\/(\w{10})\.jpg$/);const h=m?m[1]:await shaName(f);const r=await procImage(f,!!e0.o.sq,{});
+  await commit("Foto grande de “"+e0.o.n+"”",[["img/hd/"+h+".jpg",r.big]],()=>{e0.o={...e0.o,big:"img/hd/"+h+".jpg"};e0.dirty=true});
+  busy();R.bigI=null;go("pend");toast("Foto grande agregada.")}catch(x){busy();go("pend",{err:x.message})}});
 $("#fone").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(R.edit.newUrl)URL.revokeObjectURL(R.edit.newUrl);R.edit.newFile=f;R.edit.newUrl=URL.createObjectURL(f);render()});
 $("#fsite").addEventListener("change",async e=>{
  const fs=[...e.target.files];e.target.value="";const src={};
@@ -1449,12 +1489,12 @@ async function doAdd(){
  for(const {p,e} of ed){const er=editErr(p.w,e);if(er)throw new Error("“"+p.key+"”: "+er)}
  busy("Achicando fotos y guardando…");
  const imgs=[],newEntries=[],eh=[];
- for(const {p} of ed){let h;if(p.w.newFile){h=await shaName(p.w.newFile);const r=await procImage(p.w.newFile,p.w.sq,p.w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big])}eh.push(h)}
+ for(const {p} of ed){let h;if(p.w.newFile){h=await shaName(p.w.newFile);const r=await procImage(p.w.newFile,p.w.sq,p.w);imgs.push(["img/"+h+".jpg",r.thumb],["img/hd/"+h+".jpg",r.big]);if(r.webp){imgs.push(["img/"+h+".webp",r.webp]);HASWEBP.add(h)}}eh.push(h)}
  for(const it of R.items){
-  const h=await shaName(it.file),{thumb,big}=await procImage(it.file,it.sq,it);
-  imgs.push(["img/"+h+".jpg",thumb],["img/hd/"+h+".jpg",big]);
+  const h=await shaName(it.file),{thumb,big,webp}=await procImage(it.file,it.sq,it);
+  imgs.push(["img/"+h+".jpg",thumb],["img/hd/"+h+".jpg",big]);if(webp){imgs.push(["img/"+h+".webp",webp]);HASWEBP.add(h)}
   const o={c:it.c};if(it.s)o.s=it.s;const g=modeG(it.c);if(g)o.g=g;o.n=it.n.trim();if(it.sq)o.sq=1;if(usesM(it.c))o.m=lowFirst(o.n);
-  o.d=modeD(it.c);o.p=it.pOn?parseInt(it.p,10):null;if(it.zOn&&it.z.trim())o.z=it.z.trim();if(it.nov)o.ad=today();o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";o.nw=1;
+  o.d=modeD(it.c);o.p=it.pOn?parseInt(it.p,10):null;if(it.zOn&&it.z.trim())o.z=it.z.trim();if(it.nov)o.ad=today();o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(!HASWEBP.has(h))o.nw=1;
   newEntries.push({it,o})}
  const nN=newEntries.length,nE=ed.length;
  const label=[nN?"Agregaste "+nN+" producto"+(nN>1?"s":""):"",nE?"Editaste "+nE+" producto"+(nE>1?"s":""):""].filter(Boolean).join(" y ");
@@ -1508,7 +1548,7 @@ function applyEdit(w,e,h,xph){
  if(w.zOn&&w.z.trim())o.z=w.z.trim();else delete o.z;
  o.p=w.pOn?parseInt(w.p,10):null;
  delete o.so;delete o.hide;if(w.st==="so")o.so=1;if(w.st==="hide")o.hide=1;
- if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";o.nw=1;if(w.sq)o.sq=1;else delete o.sq}
+ if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(HASWEBP.has(h))delete o.nw;else o.nw=1;if(w.sq)o.sq=1;else delete o.sq}
  {const ph=[...(w.ph||[]),...(xph||[])];if(ph.length)o.ph=ph;else delete o.ph}
  if(w.nov&&!(o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5))o.ad=today();
  if(!w.nov&&o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5)delete o.ad;
