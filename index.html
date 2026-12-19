@@ -2533,6 +2533,10 @@ html body .lb:not([hidden])::before{content:"";position:fixed;inset:-48px;z-inde
 html body .lb:not([hidden]) #lbimg,html body .lb:not([hidden]) .lb-bar,html body .lb:not([hidden]) .lb-more{position:relative;z-index:1}
 html body .lb:not([hidden]) #lbimg{object-fit:contain}
 }
+/* monitores grandes: más productos por fila (las tarjetas conservan su tamaño) */
+@media (min-width:1700px){html:root:root #list .wrap{max-width:1560px!important}html:root:root #list .wrap .grid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr))!important}}
+@media (min-width:1700px){html.xmas.incat body:before{left:max(14px,calc((100vw - 1620px)/2 - 54px))}html.xmas.incat body:after{right:max(14px,calc((100vw - 1620px)/2 - 54px))}}
+@media (min-width:2200px){html:root:root #list .wrap{max-width:1900px!important}html.xmas.incat body:before{left:max(14px,calc((100vw - 1960px)/2 - 54px))}html.xmas.incat body:after{right:max(14px,calc((100vw - 1960px)/2 - 54px))}}
 </style>
 <script>(function(){try{var q=location.search,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,f=/[?&]splash=1/.test(q);if(/[?&]splash=0/.test(q))return;if((st||f)&&(f||sessionStorage.getItem("fabSplash")!=="1")){document.documentElement.className+=" spl"+(/Android/i.test(navigator.userAgent)?" spa":"");sessionStorage.setItem("fabSplash","1");}}catch(e){}})();</script>
 <script>/* links propios por categoría: la barra de direcciones muestra ?cat=…&sub=… o ?q=…, y el título de la pestaña cambia */
