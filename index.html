@@ -4902,11 +4902,16 @@ function balloons(){
 }
 
 /* aviso al final de Kits de globos */
-function kitNote(){var old=listEl.querySelector(".kitnote"),want=active==="globos"&&sub==="kits"&&term==="";
-  if(old&&want&&old===listEl.lastElementChild)return;if(old)old.remove();
-  if(!want)return;
-  var d=document.createElement("div");d.className="kitnote";
-  d.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></svg><p><b>Las fotos son de referencia.</b> Cada kit trae únicamente lo que indica su envase: globos y, en algunos, cortina, guirnalda o accesorios (el detalle está al ampliar la foto). Los demás adornos que se ven en la imagen, como columnas, mesas o carteles, no vienen incluidos. Consultanos si querés sumar algo más.</p>';
+function kitNote(){var old=listEl.querySelector(".kitnote"),html="",key="";
+  if(term===""){
+    if(active==="globos"&&sub==="kits"){key="kits";html='<b>Las fotos son de referencia.</b> Cada kit trae únicamente lo que indica su envase: globos y, en algunos, cortina, guirnalda o accesorios (el detalle está al ampliar la foto). Los demás adornos que se ven en la imagen, como columnas, mesas o carteles, no vienen incluidos. Consultanos si querés sumar algo más.';}
+    else if(active==="deco"){key="deco";html='<b>Las fotos son de referencia.</b> Consultanos qué incluye cada armado, los colores y la disponibilidad antes de comprar.';}
+    else if(active==="pinatas"){key="pinatas";html='<b>Las piñatas se hacen a pedido.</b> El tamaño, los colores y algunos detalles pueden variar levemente respecto de la foto.';}}
+  if(old&&key&&old.getAttribute("data-k")===key&&old===listEl.lastElementChild)return;
+  if(old)old.remove();
+  if(!key)return;
+  var d=document.createElement("div");d.className="kitnote";d.setAttribute("data-k",key);
+  d.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></svg><p>'+html+'</p>';
   listEl.appendChild(d);}
 try{if(window.MutationObserver)new MutationObserver(function(){try{kitNote();}catch(e){}}).observe(listEl,{childList:true});}catch(e){}
 setTimeout(function(){try{kitNote();}catch(e){}},0);setTimeout(function(){try{kitNote();}catch(e){}},600);
