@@ -2794,7 +2794,7 @@ var CATS=[
   {id:"logos",name:"Logos",short:"Logos",sub:"Logos personalizados para tu evento o emprendimiento."},
   {id:"selfies",name:"Marcos selfie y fotos",short:"Marcos selfie y fotos",sub:"Rincones y marcos para sacarte selfies en la fiesta."},
   {id:"relieve",name:"Personajes en relieve",short:"Personajes en relieve",sub:"Dibujos en relieve a tu medida."},
-  {id:"globos",name:"Globos",short:"Globos",sub:"Globos e infladores para tu fiesta.",subs:[{id:"latex",name:"Globos de látex"},{id:"metalizados",name:"Metalizados, números y letras"},{id:"diseno",name:"Globos con diseño"},{id:"infladores",name:"Infladores y accesorios"},{id:"kits",name:"Kits de decoración"}]},
+  {id:"globos",name:"Globos",short:"Globos",sub:"Globos e infladores para tu fiesta.",subs:[{id:"latex",name:"Globos de látex"},{id:"metalizados",name:"Metalizados, números y letras"},{id:"diseno",name:"Globos con diseño"},{id:"infladores",name:"Infladores y accesorios"},{id:"kits",name:"Kits de globos"}]},
   {id:"tortas",name:"Torta y mesa dulce",short:"Torta y mesa dulce",sub:"Adornos, velas, pinches, cajitas y bolsitas para la torta y la mesa dulce.",subs:[{id:"adornos",name:"Adornos de torta"},{id:"velas",name:"Velas"},{id:"pinches",name:"Pinches personalizados"},{id:"frases",name:"Pinches con frases"},{id:"cajitas",name:"Cajitas y sorpresas"},{id:"bolsitas",name:"Bolsitas de dulces"}]},
   {id:"efectos",name:"Ambientación",short:"Ambientación",sub:"Cortinas, guirnaldas, mariposas, lanza confeti y más.",subs:[{id:"cortinas",name:"Cortinas decorativas"},{id:"guirnaldas",name:"Guirnaldas"},{id:"mariposas",name:"Mariposas decorativas"},{id:"confeti",name:"Lanza confeti"},{id:"luces",name:"Luces LED"}]},
   {id:"disfraces",name:"Vinchas, coronas y bandas",short:"Vinchas, coronas y bandas",sub:"Vinchas, coronas y accesorios para disfrazarte y festejar.",subs:[{id:"vinchas",name:"Vinchas y coronas"},{id:"bandas",name:"Bandas"}]},
@@ -4732,7 +4732,7 @@ function buildMenu(){
   var nv=document.getElementById("novedades"),of=document.getElementById("ofertas"),qs=[];
   /* botones Novedades / Listas para retirar quitados del menú */
   if(qs.length)h+='<div class="cm-qs'+(qs.length===1?' one':'')+'">'+qs.join("")+'</div>';
-  var HOT=[["tortas","velas","Velas"],["globos","diseno","Globos con diseño"],["globos","kits","Kits de decoración"],["tortas","bolsitas","Bolsitas de dulces"],["disfraces","bandas","Bandas"],["efectos","luces","Luces LED"]];
+  var HOT=[["tortas","velas","Velas"],["globos","diseno","Globos con diseño"],["globos","kits","Kits de globos"],["tortas","bolsitas","Bolsitas de dulces"],["disfraces","bandas","Bandas"],["efectos","luces","Luces LED"]];
   h+='<form class="cm-gs" role="search"><label class="cm-fl"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input class="cm-gsq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar: velas, globos, Sonic…" aria-label="Buscar en el catálogo"></label></form>';
   h+='<p class="cm-hint cm-hot-t">Lo más buscado</p><div class="cm-hot">'+HOT.map(function(x){var cv=cmCover(x[0],x[1]);return '<button type="button" class="cm-chip cm-av" data-mc="'+x[0]+'" data-ms="'+x[1]+'">'+(cv?'<img class="th" src="'+cv+'" alt="" decoding="async">':'<span class="th ini">'+x[2].charAt(0)+'</span>')+'<span class="tn">'+x[2]+'</span></button>';}).join("")+'</div><p class="cm-hint cm-hot-t">O elegí una categoría</p>';
   h+='<div class="cm-grid">';
@@ -4901,7 +4901,7 @@ function balloons(){
   setTimeout(function(){box.remove();},9500);
 }
 
-/* aviso al final de Kits de decoración */
+/* aviso al final de Kits de globos */
 function kitNote(){var old=listEl.querySelector(".kitnote"),want=active==="globos"&&sub==="kits"&&term==="";
   if(old&&want&&old===listEl.lastElementChild)return;if(old)old.remove();
   if(!want)return;
