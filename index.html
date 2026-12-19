@@ -2802,6 +2802,7 @@ var CATS=[
   {id:"senaladores",name:"Señaladores de bienvenida",short:"Señaladores de bienvenida",sub:"Señaladores de bienvenida personalizados para tu fiesta."}
 ];
 var GROUPS={personalizados:{id:"personalizados",name:"Personalizados",short:"Personalizados",sub:"Nombres, carteles, logos y señaladores hechos a tu medida.",members:["nombres","carteles","logos","senaladores"]}};
+var CATNOTES={"globos/kits":"Las fotos son de referencia. Cada kit trae únicamente lo que indica su envase: globos y, en algunos, cortina, guirnalda o accesorios (el detalle está al ampliar la foto). Los demás adornos que se ven en la imagen, como columnas, mesas o carteles, no vienen incluidos. Consultanos si querés sumar algo más.","deco":"Las fotos son de referencia. Consultanos qué incluye cada armado, los colores y la disponibilidad antes de comprar.","pinatas":"Las piñatas se hacen a pedido. El tamaño, los colores y algunos detalles pueden variar levemente respecto de la foto."}; // avisos al final de categorías (lo maneja la herramienta de carga)
 var NAV_ORDER=["pinatas","deco","personalizados","centros","figuras","globos","tortas","efectos","manualidades","disfraces","selfies","relieve"];
 var SEASONS=[]; // temporadas programadas: {id,n,desde:"AAAA-MM-DD",hasta:"AAAA-MM-DD",av:"texto del cartel",nav:["ids del menú"]} (lo maneja la herramienta de carga)
 var ACTSEAS=null;
@@ -4111,11 +4112,26 @@ var PRECIOS={pinatas:{"50 cm":22000,"60 cm":null,"70 cm":null,"80 cm":null,"1 m 
 /* el precio "desde" vale solo para piñatas de un personaje, sin número: se excluyen las de número, varios personajes ("y", comas, "con Personaje") */
 function soloPers(p){var n=p.n.replace(/\([^)]*\)/g,"");return !(/n[uú]mero/i.test(n)||/ y |, | & /i.test(n)||/\bcon [A-ZÁÉÍÓÚÑ]/.test(n));}
 function desde(q){var c=q.c,o=PRECIOS[c];if(!o)return null;if(c==="pinatas"&&!soloPers(q))return null;var m=null;Object.keys(o).forEach(function(k){var v=o[k];if(typeof v==="number"&&(m===null||v<m))m=v;});return m;}
+/* cantidad y medida (se toma del nombre y la descripción) para mostrar debajo del nombre */
+function pInfo(p){var s=(p.n||"")+". "+(p.d||""),o=[],m;
+  if(p.s==="kits"){m=/Kit de (\d+) piezas/.exec(s);return m?m[1]+" piezas":"";}
+  if(/^Kit /.test(p.n||""))return "";
+  if((m=/Pack de (\d+)/.exec(s)))o.push("Pack de "+m[1]);
+  else if((m=/Set de (\d+)/.exec(s)))o.push("Set de "+m[1]);
+  else if((m=/(\d+) unidades/.exec(s)))o.push(m[1]+" unidades");
+  if((m=/Kit de (\d+) piezas/.exec(s)))o.push(m[1]+" piezas");
+  if((m=/(\d+(?:[.,]\d+)?) ?x ?(\d+(?:[.,]\d+)?) ?cm/i.exec(s)))o.push(m[1]+" x "+m[2]+" cm");
+  else if((m=/(\d+(?:[.,]\d+)?) ?cm/.exec(s)))o.push(m[1]+" cm");
+  if((m=/(\d+) pulgadas/.exec(s)))o.push(m[1]+" pulgadas");
+  if((m=/(\d+) ?ml y (\d+) ?ml/.exec(s)))o.push(m[1]+" ml y "+m[2]+" ml");
+  else if((m=/(\d+) ?ml/.exec(s)))o.push(m[1]+" ml");
+  if((m=/(\d+) ?m\b/.exec(s)))o.push(m[1]+" m");
+  return o.join(" · ");}
 function productCard(p){
   var msg=pmsg(p),id=pid(p),fv=FAV.indexOf(id)>-1,q=CART[id]||0;
   var act='';
   return '<article class="card" data-pid="'+id+'">'+(p.img?'<div class="tile'+(p.sq?' sq':'')+'"><img decoding="async" loading="lazy"'+imf(p.img)+' alt="'+esc(p.n)+'">'+act+(p.more&&p.more.length?'<span class="pcnt" aria-hidden="true">'+(p.more.length+1)+' fotos</span>':'')+'</div>':'<div class="tile" style="--k:'+p.k+'">'+p.e+act+'</div>')+
-    '<div class="body"><h3>'+esc(p.n)+'</h3>'+(function(){var z=p.z,m;if(!z&&p.s==='kits'&&(m=/Kit de (\d+) piezas/.exec(p.d||'')))z=m[1]+' piezas';if(!z&&p.s==='bolsitas'&&(m=/Pack de (\d+) [^.]*? de (\d+ x \d+ cm)/.exec(p.d||'')))z='Pack de '+m[1]+' · '+m[2];return z?'<span class="sz">'+esc(z)+'</span>':'';})()+(p.p===null?(desde(p)===null?(p.c==="pinatas"?'<span class="price pq">Consultar precio</span>':''):'<span class="price"><small class="pds">Desde</small> '+money(desde(p))+'</span>'):'<span class="price">'+money(p.p)+'</span>')+tagHtml(p)+
+    '<div class="body"><h3>'+esc(p.n)+'</h3>'+(function(){var z=p.z||pInfo(p);return z?'<span class="sz">'+esc(z)+'</span>':'';})()+(p.p===null?(desde(p)===null?(p.c==="pinatas"?'<span class="price pq">Consultar precio</span>':''):'<span class="price"><small class="pds">Desde</small> '+money(desde(p))+'</span>'):'<span class="price">'+money(p.p)+'</span>')+tagHtml(p)+
     '<div class="acts"><button type="button" class="btn addw'+(q?' on':'')+'" data-add="'+id+'">'+addInner(q)+'</button><button type="button" class="qo-b" data-qo="'+id+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm5.2 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>Pedir ahora</span></button></div></div></article>';
 }
 function catNew(p){if(!p.ad)return false;var t=new Date(p.ad+"T00:00:00-03:00").getTime();return !isNaN(t)&&(Date.now()-t)<10*86400000;}
@@ -4902,16 +4918,16 @@ function balloons(){
 }
 
 /* aviso al final de Kits de globos */
-function kitNote(){var old=listEl.querySelector(".kitnote"),html="",key="";
-  if(term===""){
-    if(active==="globos"&&sub==="kits"){key="kits";html='<b>Las fotos son de referencia.</b> Cada kit trae únicamente lo que indica su envase: globos y, en algunos, cortina, guirnalda o accesorios (el detalle está al ampliar la foto). Los demás adornos que se ven en la imagen, como columnas, mesas o carteles, no vienen incluidos. Consultanos si querés sumar algo más.';}
-    else if(active==="deco"){key="deco";html='<b>Las fotos son de referencia.</b> Consultanos qué incluye cada armado, los colores y la disponibilidad antes de comprar.';}
-    else if(active==="pinatas"){key="pinatas";html='<b>Las piñatas se hacen a pedido.</b> El tamaño, los colores y algunos detalles pueden variar levemente respecto de la foto.';}}
-  if(old&&key&&old.getAttribute("data-k")===key&&old===listEl.lastElementChild)return;
+function kitNote(){var old=listEl.querySelector(".kitnote"),txt="",key="";
+  if(term===""&&active!=="all"){var N=window.CATNOTES||CATNOTES||{},k1=sub?active+"/"+sub:"",k2=active;
+    if(k1&&N[k1]){key=k1;txt=N[k1];}else if(N[k2]){key=k2;txt=N[k2];}}
+  txt=String(txt||"").trim();if(!txt)key="";
+  if(old&&key&&old.getAttribute("data-k")===key&&old.getAttribute("data-t")===txt&&old===listEl.lastElementChild)return;
   if(old)old.remove();
   if(!key)return;
-  var d=document.createElement("div");d.className="kitnote";d.setAttribute("data-k",key);
-  d.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></svg><p>'+html+'</p>';
+  var i=txt.search(/[.!?](\s|$)/),h1=i>0&&i<120?txt.slice(0,i+1):"",rest=h1?txt.slice(i+1):txt;
+  var d=document.createElement("div");d.className="kitnote";d.setAttribute("data-k",key);d.setAttribute("data-t",txt);
+  d.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></svg><p>'+(h1?"<b>"+esc(h1)+"</b>":"")+esc(rest)+'</p>';
   listEl.appendChild(d);}
 try{if(window.MutationObserver)new MutationObserver(function(){try{kitNote();}catch(e){}}).observe(listEl,{childList:true});}catch(e){}
 setTimeout(function(){try{kitNote();}catch(e){}},0);setTimeout(function(){try{kitNote();}catch(e){}},600);
@@ -6238,8 +6254,11 @@ try{mark();}catch(e){}
 
 /* cantidad de piezas de los kits también al ampliar la foto */
 (function(){var cap=document.getElementById("lbcap");if(!cap||!window.MutationObserver)return;
-function upd(){var n=cap.textContent,pc="",det="";try{for(var i=0;i<PRODUCTS.length;i++){var q=PRODUCTS[i];if(q.s==="kits"&&q.n===n){var m=/Kit de (\d+) piezas(?:: ([^.]*)\.)?/.exec(q.d||"");if(m){pc=m[1]+" piezas";det=m[2]||"";}break;}
-    if(q.s==="bolsitas"&&q.n===n){var b=/Pack de (\d+) [^.]*? de (\d+ x \d+ cm)/.exec(q.d||"");if(b){pc="pack de "+b[1]+" · "+b[2];if(/ambos lados/.test(q.d||""))det="Diseño en ambos lados";}break;}}}catch(e){}
+function upd(){var n=cap.textContent,pc="",det="";try{for(var i=0;i<PRODUCTS.length;i++){var q=PRODUCTS[i];if(q.n===n){pc=q.z||pInfo(q);
+    if(q.s==="kits"){var m=/Kit de \d+ piezas(?:: ([^.]*)\.)?/.exec(q.d||"");det=m&&m[1]||"";}
+    else if(q.s==="bolsitas"&&/ambos lados/.test(q.d||""))det="Diseño en ambos lados";
+    if(q.x)det=q.x;
+    break;}}}catch(e){}
   if(pc)cap.setAttribute("data-pcs",pc);else cap.removeAttribute("data-pcs");
   var dt=document.getElementById("lbdet");if(!dt){dt=document.createElement("div");dt.id="lbdet";dt.hidden=true;cap.parentNode.insertBefore(dt,cap.nextSibling);}
   dt.textContent=det;dt.hidden=!det;}

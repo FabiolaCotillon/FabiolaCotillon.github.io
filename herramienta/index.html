@@ -292,7 +292,7 @@ function load(idx,sw){
  S.SITXT={head:"",note:""};S.FAQ=[];S.COVERS={};S.PIN=[];S.NAV=[];S.GN={};
  const pj=(re,def)=>{try{const m=idx.match(re);return m?(new Function("return "+m[1]))():def}catch(e){return def}};
  S.SITXT={...S.SITXT,...pj(/^var SITXT=(\{.*?\});/m,{})};S.FAQ=pj(/^var FAQ=(\[.*\]);/m,[]);S.COVERS=pj(/^var COVERS=(\{[^\n]*?\});/m,{});
- S.PIN=pj(/^var PIN_ORDER=(\[.*?\]);/m,[]);S.NAV=pj(/^var NAV_ORDER=(\[.*?\]);/m,[]);
+ S.PIN=pj(/^var PIN_ORDER=(\[.*?\]);/m,[]);S.NOTES=pj(/^var CATNOTES=(\{.*\});/m,{});S.NAV=pj(/^var NAV_ORDER=(\[.*?\]);/m,[]);
  S.GM={};for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:"[^"]*",sub:"[^"]*",members:\[([^\]]*)\]/g)){S.GN[g[1]]=g[2];S.GM[g[1]]=[...g[3].matchAll(/"([^"]+)"/g)].map(m=>m[1])}
  for(const g of idx.matchAll(/id:"([a-z0-9]+)",name:"([^"]+)",short:/g))S.GN[g[1]]=S.GN[g[1]]||g[2];
  if(!S.FAQ.length){try{const d=new DOMParser().parseFromString((idx.match(/<div class="faq-list">([\s\S]*?)<\/section>/)||["",""])[1],"text/html");S.FAQ=[...d.querySelectorAll("details")].map(x=>({q:(x.querySelector("summary span")||{}).textContent||"",a:(x.querySelector("p")||{}).textContent||""})).filter(x=>x.q&&x.a)}catch(e){}}
@@ -361,6 +361,7 @@ function applyX(t){
  if(X.covers)L("COVERS",X.covers,"foto de portada a mano (lo maneja la herramienta de carga)");
  if(X.pin)L("PIN_ORDER",X.pin);
  if(X.nav)L("NAV_ORDER",X.nav);
+ if(X.notes)L("CATNOTES",X.notes,"avisos al final de categorías (lo maneja la herramienta de carga)");
  if(X.banner)L("BANNER",X.banner,"banner del inicio (lo maneja la herramienta de carga)");
  if(X.loc)L("LOCAL",X.loc,"días cerrados: feriados y vacaciones (lo maneja la herramienta de carga)");
  for(const [a,b] of X.rep||[])if(a&&b&&a!==b)t=t.split(a).join(b);
@@ -489,7 +490,7 @@ async function adjDraw(){
 /* ===== estado de pantallas ===== */
 const R={screen:"home",pend:[],ok:"",items:[],cur:0,step:1,edit:null,q:"",cat:"",err:"",done:null,del:false,openBk:null};
 const NAVH=[];
-const TABOF={home:"home",tabprod:"prod",add1:"prod",add2:"prod",add3:"prod",done:"prod",list:"prod",edit:"prod",pend:"prod",price:"prod",check:"prod",bulk:"prod",tabsite:"site",offers:"site",offer:"site",aviso:"site",local:"site",datos:"site",bn:"site",bn1:"site",bntx:"site",bnan:"site",dest:"site",seas:"site",seas1:"site",texts:"site",faq:"site",faq1:"site",menu:"site",covers:"site",covpick:"site",cats:"site",cat1:"site",catnew:"site",tabmore:"more",bk:"more",trash:"more"};
+const TABOF={home:"home",tabprod:"prod",add1:"prod",add2:"prod",add3:"prod",done:"prod",list:"prod",edit:"prod",pend:"prod",price:"prod",check:"prod",bulk:"prod",tabsite:"site",offers:"site",offer:"site",aviso:"site",local:"site",datos:"site",bn:"site",bn1:"site",bntx:"site",bnan:"site",dest:"site",seas:"site",seas1:"site",texts:"site",notes:"site",faq:"site",faq1:"site",menu:"site",covers:"site",covpick:"site",cats:"site",cat1:"site",catnew:"site",tabmore:"more",bk:"more",trash:"more"};
 const NOTB=new Set(["add1","add2","add3","edit","bn1","offer","seas1","faq1","covpick","cat1","catnew","done"]);
 function go(s,extra){const prev=R.screen;let an="f";
  if(s==="home"||s==="tabprod"||s==="tabsite"||s==="tabmore"){NAVH.length=0;an="t"}
@@ -665,7 +666,7 @@ function vAdd2(){
  <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,it.c,"Elegir…")}</select></label>
  <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,it.s,"Ninguna")}</select></label></div>
  ${mkBox(it)}
- <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",it.zOn)}</div><input type="text" data-k="z" value="${esc(it.z)}" placeholder="Ej: 50 cm" ${it.zOn?"":"disabled"}></div>
+ <div class="two"><div><div class="sw"><span>Cantidad o medida</span>${tg("zOn",it.zOn)}</div><input type="text" data-k="z" value="${esc(it.z)}" placeholder="Ej: Pack de 10 · 17 x 25 cm" ${it.zOn?"":"disabled"}></div>
  <div><div class="sw"><span>Precio</span>${tg("pOn",it.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(it.p)}" placeholder="Ej: 12000" ${it.pOn?"":"disabled"}></div></div>
  <div class="note" style="margin-top:-4px">Lo que dejes oculto no se ve en la tarjeta. Sin precio, el cliente consulta por WhatsApp.</div>
  ${n>1?`<button class="btn out" data-a="applyall" style="padding:11px">Usar estos datos en las otras ${n-1} foto${n>2?"s":""}</button><div class="note" style="margin-top:-4px">Copia categoría, subcategoría, tamaño, precio y opciones. El nombre y el encuadre de cada foto quedan como están.</div>`:""}
@@ -736,8 +737,10 @@ function vEdit(){
  <div class="two"><label class="f"><span>Categoría</span><select data-k="c">${opts(S.C,w.c)}</select></label>
  <label class="f"><span>Subcategoría</span><select data-k="s" ${subs.length?"":"disabled"}>${opts(subs,w.s,"Ninguna")}</select></label></div>
  ${mkBox(w)}
- <div class="two"><div><div class="sw"><span>Tamaño</span>${tg("zOn",w.zOn)}</div><input type="text" data-k="z" value="${esc(w.z)}" placeholder="Ej: 50 cm" ${w.zOn?"":"disabled"}></div>
+ <div class="two"><div><div class="sw"><span>Cantidad o medida</span>${tg("zOn",w.zOn)}</div><input type="text" data-k="z" value="${esc(w.z)}" placeholder="Ej: Pack de 10 · 17 x 25 cm" ${w.zOn?"":"disabled"}></div>
  <div><div class="sw"><span>Precio</span>${tg("pOn",w.pOn)}</div><input type="text" inputmode="numeric" data-k="p" value="${esc(w.p)}" placeholder="Ej: 12000" ${w.pOn?"":"disabled"}></div></div>
+ <label class="f"><span>Detalle al ampliar la foto (opcional)</span><input type="text" data-k="x" value="${esc(w.x||"")}" placeholder="Ej: 49 globos de látex, 1 cortina y 3 accesorios"></label>
+ <div class="note" style="margin-top:-4px">Si dejás vacía la cantidad o medida, el sitio la toma de la descripción cuando la tiene.</div>
  <div><div class="lbl">Estado en el sitio</div><div class="seg">${[["vis","Visible"],["so","Agotado"],["hide","Oculto"]].map(a=>`<button class="${w.st===a[0]?"on":""}" data-a="st" data-v="${a[0]}">${a[1]}</button>`).join("")}</div></div>
  ${w.newFile?`<div><div class="lbl">Encuadre de la foto nueva</div><div class="seg"><button class="${w.sq?"":"on"}" data-a="sq" data-v="0">Normal 4:5</button><button class="${w.sq?"on":""}" data-a="sq" data-v="1">Cuadrada con fondo</button></div></div>${adjHtml(w)}`:""}
  <div><div class="lbl">Más fotos de este producto</div><div class="grid3">${(w.ph||[]).map((u,i)=>`<div class="th" data-img="${esc(u)}"><button data-a="phrm" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}${(w.addPh||[]).map((f,i)=>`<div class="th" style="background-image:url('${esc(phUrl(f))}')"><button data-a="phrmn" data-i="${i}" aria-label="Quitar">×</button></div>`).join("")}</div>
@@ -764,7 +767,7 @@ async function render(){
   else switch(R.screen){
    case"home":h=vHome();break;case"local":h=vLocal();break;case"datos":h=vDatos();break;case"tabprod":h=vTabProd();break;case"tabsite":h=vTabSite();break;case"tabmore":h=vTabMore();break;case"add1":h=vAdd1();break;case"add2":h=vAdd2();break;case"add3":h=vAdd3();break;
    case"done":h=vDone();break;case"list":h=vList();break;case"edit":h=vEdit();break;case"bk":h=await vBk();break;
-   case"pend":h=vPend();break;case"texts":h=vTexts();break;case"dest":h=vDest();break;case"bn":h=vBn();break;case"bn1":h=vBn1();break;case"bntx":h=vBnTx();break;case"bnan":h=vBnAn();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
+   case"pend":h=vPend();break;case"texts":h=vTexts();break;case"notes":h=vNotes();break;case"dest":h=vDest();break;case"bn":h=vBn();break;case"bn1":h=vBn1();break;case"bntx":h=vBnTx();break;case"bnan":h=vBnAn();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
  app.innerHTML=h;const an=R.anim;R.anim=null;app.classList.remove("a-f","a-b","a-t");if(an){void app.offsetWidth;app.classList.add("a-"+an)}tabBar();hydrate();adjDraw()}
@@ -1014,7 +1017,21 @@ function vTexts(){
  <label class="f"><span>Frase</span><input type="text" data-x="head" maxlength="40" placeholder="Felices fiestas" value="${esc(f.head||"")}"></label>
  <label class="f"><span>Nota de abajo</span><input type="text" data-x="note" maxlength="90" placeholder="Pedidos de Navidad hasta el 23 de diciembre" value="${esc(f.note||"")}"></label>
  <button class="btn" data-a="textsave" style="margin-top:10px">Guardar y publicar ahora</button></div>
+ <button class="mc" data-a="notes"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Avisos de categorías</b><small>Cartelito al final de una categoría o subcategoría.</small></span>${ic("chev",20)}</button>
  <button class="mc" data-a="faq"><span class="ic">${ic("edit",24)}</span><span style="flex:1"><b>Preguntas frecuentes</b><small>${S.FAQ.length} pregunta${S.FAQ.length===1?"":"s"} en el sitio.</small></span>${ic("chev",20)}</button></div>`}
+/* ===== avisos al final de categorías ===== */
+function notePlaces(){const o=[];(S.C||[]).forEach(c=>{o.push({v:c.id,l:c.name});(c.subs||[]).forEach(s=>o.push({v:c.id+"/"+s.id,l:c.name+" › "+s.name}))});return o}
+function vNotes(){
+ const f=R.fx,n=f.n||0,pl=notePlaces();let rows="";
+ for(let i=0;i<n;i++){const k=f["nrk"+i]||"";
+  rows+=`<div class="card"><label class="f"><span>Dónde se ve</span><select data-x="nrk${i}"><option value="">Elegir…</option>${pl.map(x=>`<option value="${esc(x.v)}" ${x.v===k?"selected":""}>${esc(x.l)}</option>`).join("")}</select></label>
+ <label class="f"><span>Texto del aviso</span><textarea data-x="nrt${i}" rows="4" maxlength="400" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:12px;border:1.5px solid #d8cde3">${esc(f["nrt"+i]||"")}</textarea></label>
+ <button class="chip" data-a="notedel" data-i="${i}">Quitar este aviso</button></div>`}
+ return hdr("Avisos de categorías","texts")+`<div class="pad">${R.err?`<div class="msg">${esc(R.err)}</div>`:""}${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
+ <div class="note" style="padding:0">Cada aviso se ve al final de la lista de esa categoría o subcategoría, con un ícono de información. La primera frase sale en negrita. Si elegís una categoría, también se ve en sus subcategorías (salvo que la subcategoría tenga su propio aviso).</div>
+ ${rows||'<div class="note">Todavía no hay avisos.</div>'}
+ <button class="btn" data-a="noteadd" style="margin-top:10px;background:#fff;color:inherit;border:1.5px solid #d8cde3">Agregar un aviso</button>
+ <button class="btn" data-a="notesave" style="margin-top:10px">Guardar y publicar ahora</button></div>`}
 function vFaq(){
  return hdr("Preguntas frecuentes","texts")+`<div class="pad">${R.ok?`<div class="ban" style="background:var(--ok)"><span style="color:var(--okt)">${ic("check",26)}</span><b>${esc(R.ok)}</b></div>`:""}
  <button class="btn" data-a="faqnew">${ic("plus",20)}Nueva pregunta</button>
@@ -1378,6 +1395,10 @@ document.addEventListener("click",async ev=>{
    await doCat("Creaste la categoría “"+nm+"”",[{k:"newcat",id,name:nm,sub:sb||"Productos de "+nm+"."}],()=>{R.cc=id;R.fx={};okGo("cat1","Categoría creada: “"+nm+"”.")});break}
   case"texts":R.fx={head:S.SITXT.head||"",note:S.SITXT.note||""};R.ok=R.screen==="texts"?R.ok:"";go("texts");break;
   case"textsave":{const h=(R.fx.head||"").trim(),n=(R.fx.note||"").trim();await doSite("Textos del sitio","site",{head:h,note:n},()=>okGo("texts","Textos publicados."));break}
+  case"notes":{const e=Object.entries(S.NOTES||{});R.fx={n:e.length};e.forEach(([k,v],i)=>{R.fx["nrk"+i]=k;R.fx["nrt"+i]=v});R.ok="";R.err="";go("notes");break}
+  case"noteadd":{R.fx.n=(R.fx.n||0)+1;render();break}
+  case"notedel":{const d=+el.dataset.i,n=R.fx.n||0,r=[];for(let i=0;i<n;i++)if(i!==d)r.push([R.fx["nrk"+i]||"",R.fx["nrt"+i]||""]);R.fx={n:r.length};r.forEach(([k,v],i)=>{R.fx["nrk"+i]=k;R.fx["nrt"+i]=v});render();break}
+  case"notesave":{const o={},n=R.fx.n||0;for(let i=0;i<n;i++){const k=(R.fx["nrk"+i]||"").trim(),v=(R.fx["nrt"+i]||"").trim();if(!k&&!v)continue;if(!k||!v){R.err="Cada aviso necesita un lugar y un texto.";render();return}o[k]=v}R.err="";await doSite("Avisos de categorías","notes",o,()=>okGo("notes","Avisos publicados."));break}
   case"faq":R.ok=R.screen==="faq1"||R.screen==="faq"?R.ok:"";go("faq");break;
   case"faqnew":R.fi=-1;R.fx={fq:"",fa:""};R.del=false;go("faq1");break;
   case"faqedit":{const i=+el.dataset.i;R.fi=i;R.fx={fq:S.FAQ[i].q,fa:S.FAQ[i].a};R.del=false;go("faq1");break}
@@ -1580,7 +1601,7 @@ function toast(t){const d=document.createElement("div");d.textContent=t;d.style.
 function backList(msg){go("list",{ok:msg||""});if(msg)toast(msg);const y=R.sy||0;setTimeout(()=>window.scrollTo(0,y),60);setTimeout(()=>window.scrollTo(0,y),400)}
 function openEdit(i){if(R.screen==="list")R.sy=window.scrollY;
  const o=S.P[i].o;
- R.edit={i,n:o.n,c:o.c,s:o.s||"",z:o.z||"",zOn:true,p:typeof o.p==="number"?String(o.p):"",pOn:typeof o.p==="number",st:o.hide?"hide":o.so?"so":"vis",ret:hasRet(o.n),nov:!!o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5,sq:!!o.sq,newFile:null,newUrl:null,ph:[...(o.ph||[])],addPh:[]};
+ R.edit={i,n:o.n,c:o.c,s:o.s||"",z:o.z||"",x:o.x||"",zOn:true,p:typeof o.p==="number"?String(o.p):"",pOn:typeof o.p==="number",st:o.hide?"hide":o.so?"so":"vis",ret:hasRet(o.n),nov:!!o.ad&&(Date.now()-new Date(o.ad+"T00:00:00").getTime())<5*864e5,sq:!!o.sq,newFile:null,newUrl:null,ph:[...(o.ph||[])],addPh:[]};
  const pe=R.pend.find(p=>p.key===o.n);if(pe){R.edit={...R.edit,...pe.w,i,newUrl:pe.w.newFile?URL.createObjectURL(pe.w.newFile):null}}
  R.del=false;go("edit")}
 function editErr(w,e){const old=e.o,nm=w.n.trim();
@@ -1593,6 +1614,7 @@ function applyEdit(w,e,h,xph){
  const old=e.o,nm=w.n.trim(),o={...old},was=hasRet(old.n);
  o.n=nm;o.c=w.c;if(w.s)o.s=w.s;else delete o.s;
  if(w.zOn&&w.z.trim())o.z=w.z.trim();else delete o.z;
+ if((w.x||"").trim())o.x=w.x.trim();else delete o.x;
  o.p=w.pOn?parseInt(w.p,10):null;
  delete o.so;delete o.hide;if(w.st==="so")o.so=1;if(w.st==="hide")o.hide=1;
  if(w.newFile){o.img="img/"+h+".jpg";o.big="img/hd/"+h+".jpg";if(HASWEBP.has(h))delete o.nw;else o.nw=1;if(w.sq)o.sq=1;else delete o.sq}
