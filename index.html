@@ -6189,9 +6189,18 @@ function share(){
     url=inCat?location.href.split("#")[0]:(location.origin+location.pathname),
     title=inCat?inCat+" | Fabiola Cotillón":"Fabiola Cotillón | Piñatas y artículos para fiestas",
     txt=(inCat?inCat+" en Fabiola Cotillón":"Fabiola Cotillón")+" · Mendoza\nMirá el catálogo y hacé tu pedido por WhatsApp:\n"+url;
-  if(navigator.share){navigator.share({title:title,text:txt}).catch(function(){});}
-  else{window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");}
+  function plain(){
+    if(navigator.share){navigator.share({title:title,text:txt}).catch(function(){});}
+    else{window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");}}
   try{fabTrack("compartir/pagina","Compartir página");}catch(e){}
+  /* en una categoría se comparte la foto del primer producto junto con el texto y el link */
+  var im=inCat&&lst.querySelector('img[src*="img/"]');
+  if(!im||!navigator.share||!navigator.canShare){plain();return;}
+  var cs=im.currentSrc||im.src,hd=cs.replace(/img\/([0-9a-f]{10})\.(?:jpg|webp)/,"img/hd/$1.jpg");
+  fetch(hd).then(function(r){if(!r.ok)throw 0;return r.blob();}).catch(function(){return fetch(cs).then(function(r){if(!r.ok)throw 0;return r.blob();});}).then(wmark).then(function(bl){
+    var f=new File([bl],inCat.replace(/[^\w\-]+/g,"_")+".jpg",{type:bl.type||"image/jpeg"});
+    if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:title,text:txt}).catch(function(){});}else plain();
+  }).catch(plain);
 }
 var b=document.getElementById("tnShare");if(b)b.addEventListener("click",share);
 var c=document.getElementById("ctShare");if(c)c.addEventListener("click",share);
