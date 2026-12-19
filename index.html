@@ -5044,7 +5044,7 @@ function lbPhInit(src){var b=document.getElementById("lbph");lbPhL=[];lbPhI=0;if
   if(p&&p.ph&&p.ph.length){lbPhL=[src].concat(p.ph);b.textContent="1/"+lbPhL.length;b.hidden=false;}else b.hidden=true;}
 (function(){var b=document.getElementById("lbph");if(!b)return;b.addEventListener("click",function(e){e.stopPropagation();if(lbPhL.length<2)return;lbPhI=(lbPhI+1)%lbPhL.length;b.textContent=(lbPhI+1)+"/"+lbPhL.length;lbSwap(lbPhL[lbPhI]);});})();
 function lbBtn(src,href){var a=document.getElementById("lbwa"),p=lbFind(src),t=a.querySelector("span");
-  if(p&&p.c!=="deco"&&p.c!=="logos"){var id=pid(p);a.setAttribute("data-pid",id);a.removeAttribute("target");a.href="#";var q=CART[id]||0;t.textContent=q?"Ver carrito":"Agregar al carrito";}
+  if(p&&p.c!=="deco"&&p.c!=="logos"){var id=pid(p);a.setAttribute("data-pid",id);a.removeAttribute("target");a.href="#";var q=CART[id]||0;t.textContent=q?"Ver carrito":"Agregar";}
   else{a.removeAttribute("data-pid");a.target="_blank";t.textContent="Pedir";if(href)a.href=href;}}
 document.getElementById("lbwa").addEventListener("click",function(e){var id=this.getAttribute("data-pid");if(!id)return;e.preventDefault();
   if(CART[id]){document.getElementById("lbx").click();setTimeout(csOpenF,60);return;}
@@ -5190,12 +5190,14 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")lbClose();})
 window.addEventListener("popstate",function(){if(lbOpen)lbHide();});
 var oEl=document.getElementById("ofertas"),oList=document.getElementById("olist");
 var oReduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+/* precio para la foto ampliada y las piñatas en stock */
+function prodPrice(q){if(!q||q.c==="deco"||q.c==="logos")return null;if(q.p!==null&&q.p!==undefined)return {pre:"",val:money(q.p)};var d=desde(q);return d===null?{pre:"",val:"Consultá precio",pq:1}:{pre:"Desde",val:money(d)};}
 function offerCard(o,dup){
   var msg=o.msg||("¡Hola Fabiola! Quiero aprovechar la oferta: "+o.t+(o.p?" ("+o.p+")":"")+". ¿Sigue disponible?");
   var until="";if(o.until){var p=o.until.split("-");until='<span class="ountil">Válido hasta el '+p[2]+'/'+p[1]+'/'+p[0]+'</span>';}
   return '<div class="ocard"'+(dup?' aria-hidden="true"':'')+'>'+(o.off?'<span class="obadge">'+esc(o.off)+'</span>':'')+
     '<article class="card">'+(o.img?'<div class="tile'+(o.sq?' sq':'')+'"><img decoding="async" loading="lazy"'+imf(o.img)+' alt="'+(dup?'':esc(o.t))+'">'+'<em class="ochip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+esc(o.chip||"Lista")+'</em></div>':'')+
-    '<div class="body"><h3>'+esc(o.t)+'</h3>'+(o.d?'<p class="odesc'+(/\bcm\b|alto|ancho|largo|\bmts?\b/i.test(o.d)?' osz':'')+'">'+esc(o.d)+'</p>':'')+(o.p?'<span class="oprice">'+esc(o.p)+'</span>':'')+'<span class="oret"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>'+esc(o.r||"Retirás en el local")+'</span>'+until+
+    '<div class="body"><h3>'+esc(o.t)+'</h3>'+(o.d?'<p class="odesc'+(/\bcm\b|alto|ancho|largo|\bmts?\b/i.test(o.d)?' osz':'')+'">'+esc(o.d)+'</p>':'')+(function(){if(o.p)return '<span class="oprice">'+esc(o.p)+'</span>';var pr=o.ref?PRODUCTS.filter(function(x){return x.n===o.ref;})[0]:null,t=pr&&prodPrice(pr);return t&&!t.pq?'<span class="oprice">'+(t.pre?'<small>'+t.pre+'</small> ':'')+t.val+'</span>':'';})()+'<span class="oret"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>'+esc(o.r||"Retirás en el local")+'</span>'+until+
     (o.tags&&o.tags.length?'<ul class="otags">'+o.tags.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ul>':'')+
     '<div class="oact"><a class="btn" target="_blank" rel="noopener" href="'+wa(msg)+'"'+(dup?' tabindex="-1"':'')+'>'+WAI+'<span>Pedir</span></a>'+
     (o.cat?'<button type="button" class="obtn2" data-ocat="'+esc(o.cat)+'">'+esc(o.catLabel||"Ver más")+'</button>':'')+'</div></div></article></div>';
@@ -6138,6 +6140,21 @@ html:root:root .card .acts .addw:active{transform:scale(.96)}
 html:root:root .card .acts .addw.on{background:#F6E58D;color:#46345B}
 html:root:root .card .acts .qo-b{width:100%;min-height:34px!important;background:none;border:0;box-shadow:none;color:var(--cp-link);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.84rem!important;font-weight:700;padding:0!important}
 html:root:root .card .acts .qo-b svg{width:18px;height:18px}
+
+.oprice small{font-size:.68rem;font-weight:500;text-transform:uppercase;letter-spacing:.03em;margin-right:2px}
+
+/* tarjeta de piñatas en stock: más aire entre nombre, medida, precio y botón */
+html:root:root .ocard .body{gap:12px}
+html:root:root .ocard .body h3{line-height:1.25;margin:0}
+html:root:root .ocard .oprice{display:flex;align-items:baseline;gap:6px;align-self:stretch;background:none;border-radius:0;padding:12px 0 0;border-top:1px solid var(--cp-line);color:var(--cp-price);font-size:1.5rem;font-weight:700;line-height:1.1}
+html:root:root .ocard .oprice small{font-size:.7rem;font-weight:500;letter-spacing:.05em;color:var(--cp-muted);margin:0}
+html:root:root .ocard .body>.oact{margin-top:auto;padding-top:2px}
+
+/* piñatas en stock: nombre más liviano, medida en gris, botón más fino */
+html:root:root .ocard .body h3{font-size:1rem;font-weight:700}
+html:root:root .ocard .odesc{background:none;padding:0;border-radius:0;color:var(--cp-muted);font-size:.84rem;font-weight:600}
+html:root:root .ocard .odesc svg{color:var(--cp-muted)}
+html:root:root .ocard .btn{min-height:44px;box-shadow:0 2px 6px rgba(58,39,72,.16)}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
