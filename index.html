@@ -5190,16 +5190,17 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")lbClose();})
 window.addEventListener("popstate",function(){if(lbOpen)lbHide();});
 var oEl=document.getElementById("ofertas"),oList=document.getElementById("olist");
 var oReduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+var ZOOMI='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 /* precio para la foto ampliada y las piñatas en stock */
 function prodPrice(q){if(!q||q.c==="deco"||q.c==="logos")return null;if(q.p!==null&&q.p!==undefined)return {pre:"",val:money(q.p)};var d=desde(q);return d===null?{pre:"",val:"Consultá precio",pq:1}:{pre:"Desde",val:money(d)};}
 function offerCard(o,dup){
   var msg=o.msg||("¡Hola Fabiola! Quiero aprovechar la oferta: "+o.t+(o.p?" ("+o.p+")":"")+". ¿Sigue disponible?");
   var until="";if(o.until){var p=o.until.split("-");until='<span class="ountil">Válido hasta el '+p[2]+'/'+p[1]+'/'+p[0]+'</span>';}
   return '<div class="ocard"'+(dup?' aria-hidden="true"':'')+'>'+(o.off?'<span class="obadge">'+esc(o.off)+'</span>':'')+
-    '<article class="card">'+(o.img?'<div class="tile'+(o.sq?' sq':'')+'"><img decoding="async" loading="lazy"'+imf(o.img)+' alt="'+(dup?'':esc(o.t))+'">'+'<em class="ochip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+esc(o.chip||"Lista")+'</em></div>':'')+
+    '<article class="card">'+(o.img?'<div class="tile'+(o.sq?' sq':'')+'"><img decoding="async" loading="lazy"'+imf(o.img)+' alt="'+(dup?'':esc(o.t))+'">'+'<em class="ochip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+esc(o.chip||"Lista")+'</em>'+(function(){var pr=o.ref?PRODUCTS.filter(function(x){return x.n===o.ref;})[0]:null;return pr&&pr.more&&pr.more.length?'<span class="pcnt" aria-hidden="true">'+(pr.more.length+1)+' fotos</span>':'';})()+'<span class="zoomi" aria-hidden="true">'+ZOOMI+'</span>'+(o.last?'<em class="olast">'+esc(o.last===true?"Última unidad":o.last)+'</em>':'')+'</div>':'')+
     '<div class="body"><h3>'+esc(o.t)+'</h3>'+(o.d?'<p class="odesc'+(/\bcm\b|alto|ancho|largo|\bmts?\b/i.test(o.d)?' osz':'')+'">'+esc(o.d)+'</p>':'')+(function(){if(o.p)return '<span class="oprice">'+esc(o.p)+'</span>';var pr=o.ref?PRODUCTS.filter(function(x){return x.n===o.ref;})[0]:null,t=pr&&prodPrice(pr);return t&&!t.pq?'<span class="oprice">'+(t.pre?'<small>'+t.pre+'</small> ':'')+t.val+'</span>':'';})()+'<span class="oret"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>'+esc(o.r||"Retirás en el local")+'</span>'+until+
     (o.tags&&o.tags.length?'<ul class="otags">'+o.tags.map(function(t){return '<li>'+esc(t)+'</li>';}).join("")+'</ul>':'')+
-    '<div class="oact"><a class="btn" target="_blank" rel="noopener" href="'+wa(msg)+'"'+(dup?' tabindex="-1"':'')+'>'+WAI+'<span>Pedir</span></a>'+
+    '<div class="oact"><a class="btn" target="_blank" rel="noopener" href="'+wa(msg)+'"'+(dup?' tabindex="-1"':'')+'>'+WAI+'<span>'+(/^Piñata/i.test(o.t)?'Pedir esta piñata':'Pedir')+'</span></a>'+
     (o.cat?'<button type="button" class="obtn2" data-ocat="'+esc(o.cat)+'">'+esc(o.catLabel||"Ver más")+'</button>':'')+'</div></div></article></div>';
 }
 listEl.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ocat]");if(!b)return;active=b.getAttribute("data-ocat");sub=null;term="";hqEl.value="";syncCta();buildChips();render();goList();});
@@ -5305,7 +5306,8 @@ requestAnimationFrame(oTick);
   var items=shuf(recent.length?byCat(recent,function(c){return (ncats>1&&!wideNov)?1:(c==="pinatas"?4:3);}):byCat(PRODUCTS.filter(function(p){return p.img;}),function(){return 1;}));
   try{if(DEST&&DEST.length){var dp=DEST.map(function(n){return PRODUCTS.filter(function(p){return p.n===n&&p.img;})[0];}).filter(Boolean);if(dp.length){items=dp.concat(items.filter(function(p){return dp.indexOf(p)<0;}));var hh=nEl.querySelector("h2");if(hh)hh.textContent="Destacados y novedades";}}}catch(e){}
   if(!items.length)return;
-  nl.innerHTML=items.map(function(p,i){return '<button type="button" class="ncard'+(p.sq?' sq':'')+'" data-i="'+i+'"><img decoding="async" loading="lazy"'+imf(p.img)+' alt="'+esc(p.n)+'">'+(isNew(p)?'<em class="nbadge">Nuevo</em>':'')+'<b class="nbody">'+(ncat(p)?'<small class="ncat">'+esc(ncat(p))+'</small>':'')+'<strong class="nn">'+esc(p.n.replace(/^Piñata (de |del )?/,""))+'</strong>'+(p.z?'<small class="nsz">'+esc(p.z)+'</small>':'')+'<i class="npd" aria-hidden="true">'+WAI+'Pedir</i></b></button>';}).join("");
+  function agoTx(p){var d=Math.floor((Date.now()-new Date(p.ad+"T00:00:00-03:00").getTime())/86400000);return d<=0?" · hoy":d===1?" · ayer":" · hace "+d+" días";}
+  nl.innerHTML=items.map(function(p,i){var sz=pShow(p)||p.z||"",pt=prodPrice(p);return '<button type="button" class="ncard'+(p.sq?' sq':'')+'" data-i="'+i+'"><u class="nph"><img decoding="async" loading="lazy"'+imf(p.img)+' alt="'+esc(p.n)+'">'+(p.more&&p.more.length?'<u class="pcnt" aria-hidden="true">'+(p.more.length+1)+' fotos</u>':'')+'<u class="zoomi" aria-hidden="true">'+ZOOMI+'</u></u>'+(isNew(p)?'<em class="nbadge">Nuevo'+agoTx(p)+'</em>':'')+'<b class="nbody">'+(ncat(p)?'<small class="ncat">'+esc(ncat(p))+'</small>':'')+'<strong class="nn">'+esc(p.n.replace(/^Piñata (de |del )?/,""))+'</strong>'+(sz?'<small class="nsz">'+esc(sz)+'</small>':'')+(pt?'<u class="npr'+(pt.pq?' pq':'')+'">'+(pt.pre?'<small>'+pt.pre+'</small> ':'')+pt.val+'</u>':'')+'<i class="npd" aria-hidden="true">'+WAI+(/^Piñata/.test(p.n)?'Pedir esta piñata':'Pedir')+'</i></b></button>';}).join("");
   nEl.hidden=false;
   var nd=document.getElementById("ndots"),nall=document.getElementById("nall");
   nd.innerHTML=items.map(function(){return "<i></i>";}).join("");
@@ -6155,6 +6157,44 @@ html:root:root .ocard .body h3{font-size:1rem;font-weight:700}
 html:root:root .ocard .odesc{background:none;padding:0;border-radius:0;color:var(--cp-muted);font-size:.84rem;font-weight:600}
 html:root:root .ocard .odesc svg{color:var(--cp-muted)}
 html:root:root .ocard .btn{min-height:44px;box-shadow:0 2px 6px rgba(58,39,72,.16)}
+
+/* Novedades y Piñatas en stock: lupa, contador de fotos, botón unificado, alturas parejas */
+html:root:root .zoomi{position:absolute;right:8px;bottom:8px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(58,39,72,.62);color:#fff;display:grid;place-items:center;pointer-events:none}
+html:root:root .ncard .pcnt,html:root:root .ocard .pcnt{right:auto;left:8px;bottom:8px}
+html:root:root .ncard .nph{grid-column:1/-1;grid-row:1;position:relative;display:block;border-radius:inherit}
+html:root:root .ncard .nph img{display:block;width:100%}
+html:root:root .news .ncard{align-self:stretch;grid-template-rows:auto 1fr}
+html:root:root .news .nlist{align-items:stretch}
+html:root:root .ncard .nbody{display:flex;flex-direction:column;gap:5px}
+html:root:root .ncard .nbody .npd{margin-top:auto}
+html:root:root .ncard .nsz{font-size:.78rem;font-weight:600;color:var(--cp-muted)}
+html:root:root .ncard .npr{display:flex;align-items:baseline;gap:5px;color:var(--cp-price);font-size:1.3rem;font-weight:700;line-height:1.1;padding-top:6px}
+html:root:root .ncard .npr small{font-size:.66rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--cp-muted)}
+html:root:root .ncard .npr.pq{font-size:.88rem;font-weight:500;color:var(--cp-muted)}
+html:root:root .ncard .npd{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:999px;background:var(--cp-btn);color:var(--cp-btn-ink);font-style:normal;font-weight:700;margin-top:auto}
+html:root:root .ocard .btn{background:var(--cp-btn);color:var(--cp-btn-ink)}
+html:root:root .ncard .nph{padding:0!important;margin:0}
+html:root:root .ncard .zoomi{padding:0!important}
+html:root:root .ncard .pcnt{padding:3px 9px!important}
+html:root:root .ncard .npr{padding:6px 0 0!important}
+html:root:root .ncard u{text-decoration:none}
+
+/* colores de tarjetas: fondo blanco cálido, etiqueta Nuevo amarilla, categoría con más contraste */
+:root{--cp-cat:#6B4A8C;--cp-new:#F6E58D;--cp-new-ink:#46345B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cp-cat:#CBA8E6;--cp-new:#675A31;--cp-new-ink:#F5EFF9}}
+:root[data-theme="dark"]{--cp-cat:#CBA8E6;--cp-new:#675A31;--cp-new-ink:#F5EFF9}
+html:root:root .news .ncard,html:root:root .ocard .card{background:var(--cp-card)}
+html:root:root .nbadge{background:var(--cp-new)!important;color:var(--cp-new-ink)!important}
+html:root:root .ncard .ncat{color:var(--cp-cat)}
+
+/* detalles: cartel de pocas unidades, puntos del carrusel más grandes, aparición suave, fotos más redondeadas */
+html:root:root .ocard .olast{position:absolute;left:8px;top:44px;z-index:3;padding:3px 10px 4px;border-radius:999px;background:#FFD9C7;color:#7A3B20;font-style:normal;font-weight:700;font-size:.72rem;line-height:1.2}
+html:root:root .ndots{gap:8px}
+html:root:root .ndots i{width:9px;height:9px}
+html:root:root .ndots i.on{width:26px}
+html:root:root .ncard .nph,html:root:root .ncard .nph img,html:root:root .ocard .tile,html:root:root .ocard .tile img{border-radius:18px}
+@keyframes cpIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){html:root:root .nlist .ncard,html:root:root .olist .ocard{animation:cpIn .45s ease both}}
 </style>
 <script>(function(){
   document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
