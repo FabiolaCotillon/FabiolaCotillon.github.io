@@ -5618,9 +5618,13 @@ s.addEventListener("click",end);})();
     }
     var ky=P(Math.min(.98,Math.max(.02,sx/W)))[1];
     out+='<circle cx="'+sx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="5" fill="#F5D77A" stroke="#fff" stroke-width="1.6"/><circle cx="'+sx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="1.8" fill="#B68FC4"/>';
-    g.innerHTML=out+'</svg>';
+    g.innerHTML=out+'</svg>';g._w=W;
   }
   draw();window.addEventListener("resize",draw);window.addEventListener("load",draw);
+  /* si la guirnalda estaba oculta o vacía (volver al inicio desde una categoría, retomar la app), se dibuja apenas hay lugar */
+  function ensure(){if(!g.querySelector("svg")||g._w!==g.clientWidth)draw();}
+  try{if(window.ResizeObserver)new ResizeObserver(ensure).observe(g);}catch(e){}
+  window.addEventListener("pageshow",ensure);document.addEventListener("visibilitychange",function(){if(!document.hidden)ensure();});
   try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);}catch(e){}
 })();
 /* Novedades en escritorio: flechas + arrastre con mouse */
