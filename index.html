@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>try{if(/[?&](cat|sub|foto)=/.test(location.search))document.documentElement.classList.add("incat");}catch(e){}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fabiola Cotillón | Piñatas, globos y artículos de cumpleaños en Mendoza</title>
@@ -4851,11 +4853,15 @@ buildChips();render();
       return;}}
   var m=location.search.match(/[?&]cat=([a-z]+)/),ms=location.search.match(/[?&]sub=([a-z0-9]+)/);if(!m)return;
   var cat=CATS.filter(function(x){return x.id===m[1];})[0];
-  if(!cat&&GROUPS[m[1]]){active=m[1];sub=null;term="";syncCta();buildChips();render();setTimeout(function(){goList();},350);return;}
+  /* historial coherente al entrar por link o al actualizar: Inicio > categoría > subcategoría, así "Volver" sube un nivel */
+  function seedHist(){try{history.replaceState({v:1,i:0,a:"all",s:null,t:""},"",location.pathname);var i=0;
+    if(sub){i++;history.pushState({v:1,i:i,a:active,s:null,t:""},"");}
+    i++;history.pushState({v:1,i:i,a:active,s:sub,t:""},"");hIdx=i;hLast=active+"|"+sub+"|";}catch(e){}}
+  if(!cat&&GROUPS[m[1]]){active=m[1];sub=null;term="";syncCta();buildChips();render();seedHist();setTimeout(function(){goList();},350);return;}
   if(!cat)return;
   active=cat.id;sub=null;
   if(ms&&cat.subs&&cat.subs.some(function(x){return x.id===ms[1];}))sub=ms[1];
-  term="";syncCta();buildChips();render();
+  term="";syncCta();buildChips();render();seedHist();
   setTimeout(function(){goList();},350);
 }catch(e){}})();
 var lastAllY=0;
@@ -5313,7 +5319,7 @@ requestAnimationFrame(oTick);
     var ct=CATS.filter(function(x){return x.id===a;})[0];if(sb&&!(ct&&ct.subs&&ct.subs.some(function(x){return x.id===sb;})))sb=null;
     if(a!=="all"){
       active=a;sub=sb;term="";syncCta();buildChips();render();
-      try{history.replaceState({v:1,i:0,a:"all",s:null,t:""},"");hIdx=1;history.pushState({v:1,i:1,a:active,s:sub,t:""},"");hLast=active+"|"+sub+"|";}catch(e){}
+      try{history.replaceState({v:1,i:0,a:"all",s:null,t:""},"");hIdx=1;if(sub){history.pushState({v:1,i:1,a:active,s:null,t:""},"");hIdx=2;}history.pushState({v:1,i:hIdx,a:active,s:sub,t:""},"");hLast=active+"|"+sub+"|";}catch(e){}
     }
     if(d.y>120)setTimeout(function(){var H=document.documentElement,o=H.style.scrollBehavior;H.style.scrollBehavior="auto";window.scrollTo(0,d.y);H.style.scrollBehavior=o;},700);
   }catch(e){}})();
