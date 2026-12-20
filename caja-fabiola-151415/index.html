@@ -1892,7 +1892,7 @@ window.byeThenLogout=function(){
     var n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),msg=BYE[(n*17)%BYE.length],nm=(S.me&&(S.me.disp||S.me.name))||"";
     var o=document.createElement("div");o.id="bye";o.setAttribute("role","status");
     o.innerHTML='<div class="by-in"><p class="by-t">Hasta pronto'+(nm?", "+esc(nm):"")+'</p><p class="by-m">'+esc(msg)+'</p></div>';
-    document.body.appendChild(o);var done=false;function fin(){if(done)return;done=true;o.classList.add("out");setTimeout(go,500);}
+    document.body.appendChild(o);var done=false;function fin(){if(done)return;done=true;go();setTimeout(function(){try{o.classList.add("out");}catch(e){}},7000);}
     o.addEventListener("click",fin);
     var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!rm&&o.animate){
