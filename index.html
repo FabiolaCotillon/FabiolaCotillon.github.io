@@ -2434,6 +2434,8 @@ html.xmas .toldo .xl{top:calc(100% - 8px)}
 .toldo:before{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 30px),transparent 100%)}
 }
 @media (max-width:1023px){.toldo:after{top:calc(-40px - env(safe-area-inset-top,0px));height:calc(84px + env(safe-area-inset-top,0px))}}
+/* v613: en iPhone (app instalada) el toldo sube 30px, más cerca de la barra de estado; en el resto de los celulares queda igual */
+@media (max-width:1023px){.toldo{margin-top:max(14px,calc(env(safe-area-inset-top,0px) - 16px))}}
 /* v236: escritorio sin guirnalda de luces arriba; el cartel "Felices fiestas" queda libre */
 @media (min-width:1024px){html.xmas .toldo .xl{display:none!important}
 html:not(.tnsc):not(.incat) .topnav .tn-in{margin-top:100px!important}
