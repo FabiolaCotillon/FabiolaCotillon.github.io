@@ -5545,14 +5545,23 @@ oList.addEventListener("click",function(e){
 })();
 </script>
 <script>
+/* desde el 2/1/2027 los iconos (pestaña y pantalla de inicio) vuelven al unicornio sin gorro */
+(function(){var d=new Date();if(!(d>=new Date(2027,0,2))||/[?&]navidad=1/.test(location.search))return;
+  var l=document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]');
+  for(var i=0;i<l.length;i++){var h=l[i].getAttribute("href");if(h&&/\.png$/.test(h)&&!/-nh\.png$/.test(h))l[i].setAttribute("href",h.replace(/\.png$/,"-nh.png"));}
+})();
+</script>
+<script>
 /* Navidad */
 (function(){
-  var d=new Date(),on=d>=new Date(2026,10,25)&&d<new Date(2026,11,26); /* del 25/11/2026 al 25/12/2026 inclusive; el 26/12 se apaga solo (toldo y banderines quedan) */
+  var d=new Date(),on=d>=new Date(2026,10,25)&&d<new Date(2027,0,2); /* del 25/11/2026 al 1/1/2027 inclusive; el 2/1/2027 se apaga solo (toldo y banderines quedan) */
   if(/[?&]navidad=1/.test(location.search))on=true;
   if(/[?&]navidad=0/.test(location.search))on=false;
   if(!on)return;
   document.documentElement.classList.add("xmas");
-  if(d>=new Date(2026,11,24)){var xn=document.querySelector(".xnote"),xs=xn&&xn.querySelector("span");if(xn)(xs||xn).textContent="Ya cerramos los pedidos de Navidad. ¡Felices fiestas!";}
+  /* desde el 24/12 se oculta el aviso de pedidos; desde el 26/12 el cartel pasa a "Feliz 2027" (todo automático por fecha) */
+  if(d>=new Date(2026,11,24)){var xn=document.querySelector(".xnote");if(xn)xn.style.display="none";}
+  if(d>=new Date(2026,11,26)){var xm=document.querySelector(".hero .xmsg");if(xm)for(var xi=0;xi<xm.childNodes.length;xi++){var xc=xm.childNodes[xi];if(xc.nodeType===3&&/Felices fiestas/.test(xc.nodeValue))xc.nodeValue="Feliz 2027";}}
   /* guirnaldas de fieltro en toda la página */
   var G=function(o){var g=document.createElement("div");g.className="fg";g.setAttribute("aria-hidden","true");g.style.setProperty("--o",o+"px");return g;};
   var hero=document.querySelector(".hero"),hin=document.querySelector(".hero-in");
