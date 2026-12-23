@@ -2912,7 +2912,7 @@ function viewVenta(){
   return '<div class="sale'+(S.sheet?" sheet-open":"")+'"><section class="catalog">'+
     '<div class="vhead"><div class="tools"><input id="q" type="search" placeholder="'+(window.innerWidth<900?"Buscar producto o código":"Buscar por nombre, categoría o código (F2)")+'" value="'+esc(S.q)+'" data-bind="q" data-rr="list" autocomplete="off" aria-label="Buscar producto">'+
     '<button class="btn ghost dens" data-act="dens" aria-pressed="'+densC()+'" title="Cambiar tamaño de las tarjetas" aria-label="Tarjetas compactas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC.grid4+'"/></svg></button>'+
-    '<button class="btn ghost scanbtn" data-act="scan" aria-label="Escanear código con la cámara" title="Escanear código"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button><button class="btn ghost sm" data-act="scanrecv" aria-pressed="'+lsGet("fabRecvScan")+'" title="Recibir lo que escaneás con el celular">Celular: '+(lsGet("fabRecvScan")?"Sí":"No")+'</button><button class="kbq" data-act="kbhelp" aria-label="Atajos de teclado" title="Atajos de teclado">?</button>'+
+    '<button class="btn ghost scanbtn" data-act="scan" aria-label="Escanear código con la cámara" title="Escanear código"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button><button class="btn ghost sm" data-act="scanrecv" aria-pressed="'+flagGet("fabRecvScan")+'" title="Recibir lo que escaneás con el celular">Celular: '+(flagGet("fabRecvScan")?"Sí":"No")+'</button><button class="kbq" data-act="kbhelp" aria-label="Atajos de teclado" title="Atajos de teclado">?</button>'+
     '<button class="freebtn" data-act="free">Venta libre</button></div>'+
     favHtml()+'<div class="chips">'+chips+'</div>'+cts[1]+subSel+'</div><div id="plist"></div><div class="sale-pad"></div></section>'+
     '<aside class="cart" id="cartpanel" aria-label="Pedido"></aside>'+
@@ -3034,7 +3034,7 @@ function viewPedidos(){
   var tdy=todayStr(),opn=S.orders.filter(function(o){return o.status!=="entregado";}),late=opn.filter(function(o){return o.due&&o.due<tdy;}).length,wk=opn.filter(function(o){return o.due&&o.due>=tdy&&o.due<=addDays(tdy,7);}).length;
   return '<div class="ptool"><h2>Pedidos y señas</h2><div class="chips">'+fl+'</div><span class="muted psal">Saldo por cobrar: <b class="num">'+money(pend)+'</b></span><button class="btn ghost" data-act="opaste">Pegar pedido de WhatsApp</button><button class="btn" data-act="onew">Nuevo pedido</button></div>'+
     '<div class="grid2 hstats pstats"><div class="stat"><small>Pedidos pendientes</small><b>'+opn.length+'</b></div><div class="stat"><small>Para entregar esta semana</small><b>'+wk+'</b></div><div class="stat"><small>Atrasados</small><b style="color:'+(late?"var(--bad)":"inherit")+'">'+late+'</b></div><div class="stat"><small>Saldo por cobrar</small><b class="num">'+money(pend)+'</b></div></div>'+
-    '<div class="grid2 ogrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))">'+(cards||'<div class="card aempty" style="grid-column:1/-1"><h3>'+({open:"Pendientes",done:"Entregados",all:"Todos"})[S.oFilter]+'</h3><p>'+(S.oFilter==="open"?"No hay pedidos pendientes. Tocá el botón + para cargar uno.":S.oFilter==="done"?"Todavía no hay pedidos entregados.":"Todavía no cargaste ningún pedido.")+'</p></div>')+'</div>';
+    '<div class="grid2 ogrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))">'+(cards||'<div class="card aempty" style="grid-column:1/-1"><h3>'+({open:"Pendientes",wa:"WhatsApp",done:"Entregados",all:"Todos"})[S.oFilter]+'</h3><p>'+(S.oFilter==="open"?"No hay pedidos pendientes. Tocá el botón + para cargar uno.":S.oFilter==="wa"?"No hay pedidos de WhatsApp pendientes. Usá «Pegar pedido de WhatsApp» o marcá un pedido como «Por WhatsApp» al cargarlo.":S.oFilter==="done"?"Todavía no hay pedidos entregados.":"Todavía no cargaste ningún pedido.")+'</p></div>')+'</div>';
 }
 function refsBox(f,drop){var r=f.refs||[];
   return '<div class="full refs"><span class="rlbl">Fotos de referencia (opcional)</span><div class="rthumbs">'+r.map(function(x,i){return '<span class="rt"><img src="'+x+'" alt="Referencia"><button type="button" class="rx" data-act="refdel" data-i="'+i+'" aria-label="Quitar foto">×</button></span>';}).join("")+'</div>'+
@@ -3417,15 +3417,15 @@ function isMob(){return window.innerWidth<900;}
 try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){var regSw=function(){navigator.serviceWorker.register("sw.js").catch(function(){});};if(document.readyState==="complete")regSw();else window.addEventListener("load",regSw);}}catch(e){}
 /* ===== celular como lector: el celu manda el código y la caja de la PC lo agrega ===== */
 var DEVID=(function(){try{var v=localStorage.getItem("fabDev");if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem("fabDev",v);}return v;}catch(e){return "d"+Math.random().toString(36).slice(2,8);}})();
-function lsGet(k){try{return localStorage.getItem(k)==="1";}catch(e){return false;}}
-function lsSet(k,v){try{localStorage.setItem(k,v?"1":"0");}catch(e){}}
+function flagGet(k){try{return localStorage.getItem(k)==="1";}catch(e){return false;}}
+function flagSet(k,v){try{localStorage.setItem(k,v?"1":"0");}catch(e){}}
 function scanWho(){return isAdmin()?ADMIN:meEmail();}
 function sendScan(c){if(!db)return Promise.reject(new Error("sin base"));var who=scanWho(),key=dayKey(todayStr(),who),cur=S.days[key]||{},now=Date.now(),q=(cur.scanQ||[]).filter(function(e){return now-(e.ts||0)<600000;}).slice(-9);q.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),ts:now,code:c,dev:DEVID});S.days[key]=Object.assign({},cur,{scanQ:q});return db.doc("days/"+key).set({scanQ:q,byEmail:who},{merge:true});}
 var scanDone={},scanInit=false,scanRetry=0;
 function scanInbox(){
   var dy=S.days[dayKey(todayStr(),scanWho())]||{},q=dy.scanQ||[];
   if(!scanInit){scanInit=true;q.forEach(function(e){scanDone[e.id]=1;});return;}
-  if(!lsGet("fabRecvScan"))return;
+  if(!flagGet("fabRecvScan"))return;
   var fresh=q.filter(function(e){return e&&e.id&&!scanDone[e.id]&&e.dev!==DEVID;});
   if(!fresh.length)return;
   if(S.modal){clearTimeout(scanRetry);scanRetry=setTimeout(scanInbox,1500);return;}
@@ -3438,7 +3438,7 @@ function scanOpen(){
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){toast("Este navegador no permite usar la cámara.");return;}
   var old=document.getElementById("scanov");if(old)old.remove();
   var o=document.createElement("div");o.id="scanov";o.className="scanov";o.setAttribute("role","dialog");o.setAttribute("aria-label","Escanear código");
-  o.innerHTML='<div class="scbox"><div class="sch"><b>Escanear código</b><button type="button" class="btn ghost sm" data-scx="1">Cerrar</button></div><div class="scv"><video playsinline webkit-playsinline muted autoplay></video><i class="scl"></i></div><p class="sct" id="scmsg">Apuntá al código de barras del producto.</p><div class="scr"><button type="button" class="btn ghost" id="sctorch" data-sctorch="1" hidden>Linterna</button><button type="button" class="btn ghost" id="scsend" data-scsend="1" aria-pressed="'+lsGet("fabSendScan")+'">Enviar a la PC: '+(lsGet("fabSendScan")?"Sí":"No")+'</button></div></div>';
+  o.innerHTML='<div class="scbox"><div class="sch"><b>Escanear código</b><button type="button" class="btn ghost sm" data-scx="1">Cerrar</button></div><div class="scv"><video playsinline webkit-playsinline muted autoplay></video><i class="scl"></i></div><p class="sct" id="scmsg">Apuntá al código de barras del producto.</p><div class="scr"><button type="button" class="btn ghost" id="sctorch" data-sctorch="1" hidden>Linterna</button><button type="button" class="btn ghost" id="scsend" data-scsend="1" aria-pressed="'+flagGet("fabSendScan")+'">Enviar a la PC: '+(flagGet("fabSendScan")?"Sí":"No")+'</button></div></div>';
   document.documentElement.appendChild(o);document.documentElement.classList.add("scanning");
   var vid=o.querySelector("video"),msg=o.querySelector("#scmsg"),stream=null,stopped=false,rd=null,lastC="",lastT=0,de=document.documentElement,ov=[de.style.overflow,document.body.style.overflow],ac=null,torchOn=false;
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();if(ac.resume)ac.resume();}}catch(e){}
@@ -3452,14 +3452,14 @@ function scanOpen(){
   function onCode(c){c=String(c||"").trim();var n=Date.now();if(!c||(c===lastC&&n-lastT<1800))return;lastC=c;lastT=n;
     if(S.modal&&S.modal.type==="prod"){beep(true);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}S.modal.data.code=c;close();render();updProd();toast("Código leído: "+c);return;}
     if(S.tab==="productos"&&!S.modal){beep(true);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}S.pq=c;var qi=document.getElementById("pq");if(qi)qi.value=c;close();try{renderPList();}catch(e){}toast(findByCode(c)?"Producto encontrado.":"No hay un producto con el código "+c+".");return;}
-    if(lsGet("fabSendScan")){var pp=findByCode(c);sendScan(c).then(function(){beep(!!pp);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}msg.textContent=(pp?"Enviado a la PC: "+pp.n:"Enviado a la PC (código "+c+")");msg.className="sct ok";}).catch(function(){beep(false);msg.textContent="No se pudo enviar. Revisá la conexión.";msg.className="sct bad";});return;}
+    if(flagGet("fabSendScan")){var pp=findByCode(c);sendScan(c).then(function(){beep(!!pp);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}msg.textContent=(pp?"Enviado a la PC: "+pp.n:"Enviado a la PC (código "+c+")");msg.className="sct ok";}).catch(function(){beep(false);msg.textContent="No se pudo enviar. Revisá la conexión.";msg.className="sct bad";});return;}
     var p=findByCode(c);
     if(p){S.last=null;addToCart(p.id);renderList();beep(true);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}msg.textContent="Agregado: "+p.n;msg.className="sct ok";}
     else{beep(false);try{navigator.vibrate&&navigator.vibrate([40,40,40]);}catch(e){}msg.textContent="No hay un producto con el código "+c+".";msg.className="sct bad";}}
   function close(){stopped=true;de.classList.remove("scanning");try{if(rd&&rd.reset)rd.reset();}catch(e){}try{if(stream)stream.getTracks().forEach(function(t){t.stop();});}catch(e){}document.removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);try{if(ac&&ac.close)ac.close();}catch(e){}de.style.overflow=ov[0];document.body.style.overflow=ov[1];if(o.parentNode)o.remove();}
   function kd(e){if(e.key==="Escape")close();}
   document.addEventListener("keydown",kd);
-  o.addEventListener("click",function(e){if(e.target===o||(e.target.closest&&e.target.closest("[data-scx]")))close();else if(e.target.closest&&e.target.closest("[data-sctorch]"))torchTog();else if(e.target.closest&&e.target.closest("[data-scsend]")){var on=!lsGet("fabSendScan");lsSet("fabSendScan",on);var sb=o.querySelector("#scsend");if(sb){sb.setAttribute("aria-pressed",String(on));sb.textContent="Enviar a la PC: "+(on?"Sí":"No");}msg.textContent=on?"Lo que escanees se envía a la caja de la PC.":"Lo que escanees se agrega en este equipo.";msg.className="sct";}});
+  o.addEventListener("click",function(e){if(e.target===o||(e.target.closest&&e.target.closest("[data-scx]")))close();else if(e.target.closest&&e.target.closest("[data-sctorch]"))torchTog();else if(e.target.closest&&e.target.closest("[data-scsend]")){var on=!flagGet("fabSendScan");flagSet("fabSendScan",on);var sb=o.querySelector("#scsend");if(sb){sb.setAttribute("aria-pressed",String(on));sb.textContent="Enviar a la PC: "+(on?"Sí":"No");}msg.textContent=on?"Lo que escanees se envía a la caja de la PC.":"Lo que escanees se agrega en este equipo.";msg.className="sct";}});
   function fail(t){msg.textContent=t;msg.className="sct bad";}
   function startNative(){
     var det;try{det=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"]});}catch(e){det=new window.BarcodeDetector();}
@@ -5375,7 +5375,7 @@ document.addEventListener("click",function(e){
     case"recvq":S.recv=String(v);renderCart();break;
     case"recvadd":S.recv=+v?String(num(S.recv)+(+v)):"";renderCart();break;
     case"scan":scanOpen();break;
-    case"scanrecv":(function(){var on=!lsGet("fabRecvScan");lsSet("fabRecvScan",on);var dy=S.days[dayKey(todayStr(),scanWho())]||{};(dy.scanQ||[]).forEach(function(e){scanDone[e.id]=1;});toast(on?"Listo: lo que escanees con el celular aparece en esta caja. En el celular activá \"Enviar a la PC\".":"Dejaste de recibir escaneos del celular.");render();})();break;
+    case"scanrecv":(function(){var on=!flagGet("fabRecvScan");flagSet("fabRecvScan",on);var dy=S.days[dayKey(todayStr(),scanWho())]||{};(dy.scanQ||[]).forEach(function(e){scanDone[e.id]=1;});toast(on?"Listo: lo que escanees con el celular aparece en esta caja. En el celular activá \"Enviar a la PC\".":"Dejaste de recibir escaneos del celular.");render();})();break;
     case"dqc":(function(){var cur=S.discMode==="%"?num(S.disc):0,L=[0,5,10,15],i=L.indexOf(cur),nx=L[(i+1)%L.length];S.discMode="%";S.disc=nx?String(nx):"";saveCart();renderCart();})();break;
     case"kptog":lsSet("fcKp",lsGet("fcKp","1")==="0"?"1":"0");render();toast(lsGet("fcKp","1")==="0"?"Teclado numérico propio apagado.":"Teclado numérico propio activado.");break;
     case"wltog":lsSet("fcWl",lsGet("fcWl","1")==="0"?"1":"0");wlSync();render();toast(lsGet("fcWl","1")==="0"?"La pantalla se apagará sola al vender.":(navigator.wakeLock?"La pantalla queda encendida al vender.":"Este teléfono no permite dejar la pantalla encendida."));break;
