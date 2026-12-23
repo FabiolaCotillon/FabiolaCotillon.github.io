@@ -5513,7 +5513,14 @@ oList.addEventListener("click",function(e){
   document.addEventListener("click",function(e){
     var a=e.target.closest&&e.target.closest("a[href*='wa.me'],a[href*='whatsapp']");
     if(!a||!window.goatcounter||!window.goatcounter.count)return;
-    var n=a.id==="fab"?"WhatsApp (boton flotante)":a.id==="lbwa"?"Pedir: "+(document.getElementById("lbcap").textContent||""):"Pedir: "+((a.closest(".card")&&a.closest(".card").querySelector("h3,.name,.nm"))||{}).textContent;
+    var n;
+    if(a.id==="fab")n="WhatsApp (boton flotante)";
+    else if(a.id==="lbwa")n="Pedir: "+(document.getElementById("lbcap").textContent||"");
+    else{
+      var cd=a.closest(".card,.ncard,.catcard"),tt=cd&&cd.querySelector("h3,.name,.nm");tt=tt&&tt.textContent.replace(/\s+/g," ").trim();
+      if(!tt){var sc=a.closest("section,[id]"),bt=(a.textContent||"").replace(/\s+/g," ").trim().slice(0,40);tt="("+((sc&&sc.id)||"otra sección")+") "+bt;}
+      n="Pedir: "+tt;
+    }
     try{window.goatcounter.count({path:"pedido/"+String(n).slice(0,80),title:n,event:true});}catch(x){}
   },true);
 })();
