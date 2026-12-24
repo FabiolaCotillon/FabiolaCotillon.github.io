@@ -333,7 +333,7 @@ body{padding:0;overflow:hidden}
 .hm-card .acts{display:flex;gap:4px;margin-top:6px}.hm-card .acts button{flex:1;font:inherit;font-size:12px;font-weight:600;border:0;border-radius:8px;background:var(--soft);color:var(--ink);padding:5px 2px;cursor:pointer}
 .hm-date{flex:0 0 170px;scroll-snap-align:start;border-radius:18px;background:var(--card);box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
 .hm-date b{font-size:15px}.hm-date small{color:var(--tx);font-size:12.5px}.hm-date button{font:inherit;font-weight:600;font-size:13px;border:0;border-radius:10px;background:var(--ac);color:#fff;padding:7px;cursor:pointer;margin-top:auto}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;background:#46345B;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92vw}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:80;background:#46345B;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92vw}
 .toast[hidden]{display:none}
 .toast button{font:inherit;font-weight:600;border:0;background:#EBDDF1;color:#46345B;border-radius:10px;padding:6px 12px;cursor:pointer}
 .sc .rz{position:absolute;top:0;bottom:0;right:0;width:16px;background:linear-gradient(90deg,transparent,var(--ac));cursor:ew-resize;touch-action:none;display:grid;place-items:center;border-radius:0 12px 12px 0}
@@ -3393,7 +3393,10 @@ function bindSubs(){
   $("subon").onchange=function(){S.subOn=this.checked;frame(curT());};
   $("subadd").onclick=function(){var t0=Math.round(curT()*10)/10;S.subs.push({a:t0,b:Math.round((t0+2.5)*10)/10,t:""});S.subs.sort(function(p,q){return p.a-q.a;});subsUI();snap();};
 }
-var RECT=null,RECAN=null,RECAF=0,PVV=null;
+var RECT=null,RECAN=null,RECAF=0,PVV=null,MICST=null;
+function micOff(){try{if(MICST)MICST.getTracks().forEach(function(t){try{t.stop();}catch(e){}});}catch(e){}MICST=null;}
+document.addEventListener("visibilitychange",function(){if(document.hidden&&typeof vrec!=="undefined"&&vrec&&vrec.state==="recording"){try{$("vstop").click();}catch(e){micOff();}}});
+window.addEventListener("pagehide",micOff);
 function recUI(on,st){
   var ov=$("vOv");if(!ov)return;
   cancelAnimationFrame(RECAF);clearInterval(RECT);
@@ -3424,9 +3427,9 @@ var vsr=null;
 function bindVoice(){
   $("vrec").onclick=async function(){
     try{
-      var st=await navigator.mediaDevices.getUserMedia({audio:true});vchunks=[];vrec=new MediaRecorder(st);
+      micOff();var st=await navigator.mediaDevices.getUserMedia({audio:true});MICST=st;vchunks=[];try{vrec=new MediaRecorder(st);}catch(e){micOff();throw e;}
       vrec.ondataavailable=function(e){if(e.data&&e.data.size)vchunks.push(e.data);};
-      vrec.onstop=async function(){st.getTracks().forEach(function(t){t.stop();});
+      vrec.onstop=async function(){micOff();st.getTracks().forEach(function(t){t.stop();});
         try{var buf=await audioCtx().decodeAudioData(await new Blob(vchunks).arrayBuffer());S.voice={buf:buf};$("vst").textContent="Voz lista ("+fmtS(buf.duration)+" s). Se escucha desde el segundo 0 del video."+(buf.duration>TL.total+.3?" Ojo: la voz dura más que el video ("+fmtS(TL.total)+" s). Alargá las escenas o se corta.":"");$("vclr").hidden=false;}
         catch(e){$("vst").textContent="No pude procesar la grabación. Probá de nuevo.";}
         $("vrec").hidden=false;$("vstop").hidden=true;recUI(false);voiceUI();};
@@ -3435,9 +3438,9 @@ function bindVoice(){
         vsr.onresult=function(ev){for(var i=ev.resultIndex;i<ev.results.length;i++){if(!ev.results[i].isFinal)continue;var tx=ev.results[i][0].transcript.trim(),nw=(Date.now()-t00)/1000;if(tx){S.subs.push({a:Math.round(last*10)/10,b:Math.round(Math.max(last+1,nw)*10)/10,t:tx.charAt(0).toUpperCase()+tx.slice(1)});}last=nw;}subsUI();};
         vsr.onend=function(){if(vrec&&vrec.state==="recording"){try{vsr.start();}catch(e){}}};vsr.start();}catch(e){vsr=null;}}
       S.subs=[];vrec.start();$("vrec").hidden=true;$("vstop").hidden=false;$("vst").textContent="Grabando… hablá cerca del micrófono.";recUI(true,st);
-    }catch(e){recUI(false);$("vst").textContent="No pude usar el micrófono (hay que darle permiso al navegador).";toast("No pude usar el micrófono. Dale permiso en el navegador.");}
+    }catch(e){micOff();recUI(false);$("vrec").hidden=false;$("vstop").hidden=true;$("vst").textContent="No pude usar el micrófono (hay que darle permiso al navegador).";toast("No pude usar el micrófono. Dale permiso en el navegador.");}
   };
-  $("vstop").onclick=function(){if(vrec&&vrec.state!=="inactive")vrec.stop();if(vsr){try{vsr.onend=null;vsr.stop();}catch(e){}setTimeout(function(){subsUI();snap();frame(curT());},600);}};
+  $("vstop").onclick=function(){if(vrec&&vrec.state!=="inactive")vrec.stop();else{micOff();recUI(false);$("vrec").hidden=false;$("vstop").hidden=true;}if(vsr){try{vsr.onend=null;vsr.stop();}catch(e){}setTimeout(function(){subsUI();snap();frame(curT());},600);}};
   $("vclr").onclick=function(){S.voice=null;$("vst").textContent="Sin voz";this.hidden=true;voiceUI();};$("vOvStop").onclick=function(){$("vstop").click();};
 }
 /* ===== plantillas de escena ===== */
