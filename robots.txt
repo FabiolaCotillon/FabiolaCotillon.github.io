@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /herramienta/
+Disallow: /editor-videos/
 
 Sitemap: https://fabiolacotillon.com.ar/sitemap.xml

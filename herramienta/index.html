@@ -541,7 +541,7 @@ function tabBar(){const tb=document.getElementById("tb");if(!tb)return;
  document.body.classList.toggle("htb",show);tb.hidden=!show;if(!show){tb.innerHTML="";return}
  const pn=(()=>{try{return pendCount()}catch(e){return 0}})();
  const T=[["home","tabhome","Inicio","home"],["prod","tabprod","Productos","box"],["site","tabsite","Sitio","layout"],["more","tabmore","Más","dots"]];
- tb.innerHTML='<nav aria-label="Secciones">'+T.map(x=>`<button type="button" data-a="${x[1]}" class="${x[0]===k?"on":""}" ${x[0]===k?'aria-current="page"':""}><span class="tbi">${ic(x[3],22)}</span>${x[2]}${x[0]==="prod"&&pn?`<i class="bdg">${pn>99?"99+":pn}</i>`:""}</button>`).join("")+'<a class="vid" href="videos.html" target="_blank" rel="noopener"><span class="tbi">'+ic("film",22)+'</span>Videos</a><div class="sbc"><div class="sbh">Categorías</div><button type="button" class="'+(R.screen==="list"&&!R.cat?"on":"")+'" data-a="catgo" data-v="">Todos los productos</button>'+(S.C||[]).map(c=>`<button type="button" class="${R.screen==="list"&&R.cat===c.id?"on":""}" data-a="catgo" data-v="${esc(c.id)}">${esc(c.name)}</button>`).join("")+'</div>'+"</nav>"}
+ tb.innerHTML='<nav aria-label="Secciones">'+T.map(x=>`<button type="button" data-a="${x[1]}" class="${x[0]===k?"on":""}" ${x[0]===k?'aria-current="page"':""}><span class="tbi">${ic(x[3],22)}</span>${x[2]}${x[0]==="prod"&&pn?`<i class="bdg">${pn>99?"99+":pn}</i>`:""}</button>`).join("")+'<a class="vid" href="../editor-videos/" target="_blank" rel="noopener"><span class="tbi">'+ic("film",22)+'</span>Videos</a><div class="sbc"><div class="sbh">Categorías</div><button type="button" class="'+(R.screen==="list"&&!R.cat?"on":"")+'" data-a="catgo" data-v="">Todos los productos</button>'+(S.C||[]).map(c=>`<button type="button" class="${R.screen==="list"&&R.cat===c.id?"on":""}" data-a="catgo" data-v="${esc(c.id)}">${esc(c.name)}</button>`).join("")+'</div>'+"</nav>"}
 const catName=id=>{const c=S.C.find(c=>c.id===id);return c?c.name:id};
 function subsOf(id){const c=S.C.find(c=>c.id===id);if(c&&c.subs&&c.subs.length)return c.subs;const seen={};prods().forEach(e=>{if(e.o.c===id&&e.o.s)seen[e.o.s]=1});
  return Object.keys(seen).map(k=>({id:k,name:S.CN[k]||(k==="otros"?"Otros":k)})).sort((a,b)=>a.name.localeCompare(b.name,"es"))}
@@ -579,7 +579,7 @@ function vHome(){
    ${tile("dest","heart","Destacados","Primeros en el inicio","#D3E4F2")}
    ${VIDT}
   </div>`})()}</div>`}
-const VIDT=`<a class="tile" href="videos.html" target="_blank" rel="noopener"><span class="ti" style="--t:#E2D4F0">${ic("film",22)}</span><b>Hacer videos</b><small>Para estados y el monitor</small></a>`;
+const VIDT=`<a class="tile" href="../editor-videos/" target="_blank" rel="noopener"><span class="ti" style="--t:#E2D4F0">${ic("film",22)}</span><b>Hacer videos</b><small>Para estados y el monitor</small></a>`;
 const tile=(a,ico,title,sub,col,badge)=>`<button class="tile" data-a="${a}"><span class="ti" style="--t:${col}">${ic(ico,22)}${badge?`<i class="bdg">${badge}</i>`:""}</span><b>${title}</b><small>${sub}</small></button>`;
 const hubTop=(t,s)=>`<div class="top home"><div><h1>${t}</h1><div class="sub">${s}</div></div></div>`;
 function vTabProd(){

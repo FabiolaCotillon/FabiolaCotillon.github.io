@@ -1,0 +1,16 @@
+{
+  "name": "Editor de videos · Fabiola Cotillón",
+  "short_name": "Videos Fabiola",
+  "description": "Armá videos para estados de WhatsApp y la pantalla del local con los productos del catálogo.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6EEFA",
+  "theme_color": "#E2CFEA",
+  "icons": [
+    {"src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "../icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
