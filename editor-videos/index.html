@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261224-1857">
+<meta name="build" content="20261224-1858">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#7FA8DC">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -688,7 +688,7 @@ body.trkb .tlt{top:24px!important}
 
 /* ===== inicio estilo CapCut (celular) ===== */
 .hmnav{display:none}
-@media (max-width:999px){
+@media all{
   .home{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   .hm-top{display:none}
   #home[data-hmt] #hmMain>[data-hmt]:not([data-hmt~="on"]){display:none!important}
@@ -713,7 +713,11 @@ body.trkb .tlt{top:24px!important}
   .hmnav button[aria-pressed=true]{color:#46345B;background:#EBDDF1}
   #home:has(#hmMain[hidden]) .hmnav,#home:has(#hmPage:not([hidden])) .hmnav{display:none}
 }
-@media (min-width:1000px){#hmBan,.hmg{display:none}}
+@media (min-width:1000px){
+  .hmg{grid-template-columns:repeat(5,1fr)}
+  .hmnav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 32px));bottom:14px;border:1px solid var(--line,#E2D4F0);border-radius:22px;box-shadow:0 6px 22px rgba(98,64,128,.16)}
+  #hmBan{min-height:170px;padding-top:64px}
+}
 
 #updBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:#46345B;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
 #updBar span{white-space:nowrap}
