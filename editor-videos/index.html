@@ -149,6 +149,7 @@ html.bootedit #home{display:none!important}
 .hm-more{margin:6px 0}.hm-more summary{cursor:pointer;font-weight:700;color:var(--tx);padding:6px 2px;font-size:14px}.hm-more .hm-grid{margin-top:8px}
 .tplbar{display:none;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;z-index:25}
 .tplbar b{font-size:14px;color:var(--ink)}
+.tplbar{flex-wrap:wrap}.tplfm{display:flex;gap:6px;flex:1 1 100%;order:3;overflow-x:auto}.tplfm .chip{flex:none;white-space:nowrap}
 body.tplprev .tplbar{display:flex}body.tplprev .shell>.hd{display:none}
 @media (min-width:1000px){.shell>.tplbar{grid-column:1/-1;grid-row:1}}
 /* ===== cuadritos animados ===== */
@@ -221,6 +222,7 @@ body{padding:0;overflow:hidden}
 .menu{position:relative}.menu>summary{list-style:none;cursor:pointer}.menu>summary::-webkit-details-marker{display:none}
 .pop{position:absolute;right:0;top:calc(100% + 8px);width:min(430px,92vw);max-height:78vh;overflow:auto;background:var(--card);border-radius:18px;box-shadow:0 14px 40px rgba(40,20,60,.3);padding:16px;z-index:40;border:1px solid var(--line)}
 .pop h2{font-size:15px;margin:0 0 4px}
+@media (max-width:700px){.pop{position:fixed;left:10px;right:10px;width:auto;top:calc(env(safe-area-inset-top,0px) + 60px);max-height:calc(100vh - 90px)}}
 .shell{height:100vh;height:100dvh;display:flex;flex-direction:column}
 .app{flex:1;min-height:0;display:flex;flex-direction:column}
 .card{margin-bottom:0}
@@ -248,6 +250,19 @@ body{padding:0;overflow:hidden}
 .home{--ink:#46345B;--tx:#6F4E96;--card:#FFFFFF;--bg:#F6EEFA;--line:#E2D4F0;--soft:#EBDDF1;--sh:0 6px 18px rgba(98,64,128,.14);color:#46345B;color-scheme:light;position:fixed;inset:0;z-index:60;overflow:auto;background:linear-gradient(180deg,#EDE2F6 0,var(--bg) 340px);padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .home[hidden]{display:none}
 .hm-in{max-width:760px;margin:0 auto}
+.hm-in h2{font-size:18px;margin:28px 2px 10px;letter-spacing:-.01em}
+.hm-acc{display:grid;gap:8px}
+.hm-sec{background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden}
+.hm-sec>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:13px 44px 13px 16px;position:relative;color:var(--ink)}
+.hm-sec>summary::-webkit-details-marker{display:none}
+.hm-sec>summary b{font-size:15px}.hm-sec>summary small{font-size:12.5px;color:var(--tx);font-weight:500}
+.hm-sec>summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--tx);border-bottom:2.5px solid var(--tx);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.hm-sec[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.hm-secb{padding:2px 14px 14px}
+.hm-sync{margin:0;box-shadow:none;border:1px solid var(--line)}
+.hm-gh{font-size:15px;margin:16px 2px 6px;color:var(--ink)}
+.hm-top h1{font-size:26px;letter-spacing:-.02em}
+
 .hm-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 2px 14px}
 .hm-top h1{font-size:24px;margin:0;color:var(--ink)}.hm-top span{font-size:13px;color:var(--tx)}
 .hm-main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -503,45 +518,47 @@ input[type=text],input[type=search],input[type=number],textarea,select{-webkit-u
     <button class="hm-big hm-a" id="hmNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Video nuevo<small>Con las fotos del catálogo</small></button>
     <button class="hm-big hm-b" id="hmCont"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></svg>Seguir con el último<small id="hmContS">Lo que estabas haciendo</small></button>
   </div>
-  <input type="search" class="hm-s" id="hmS" placeholder="Buscar plantillas, fechas o videos" aria-label="Buscar">
+  <input type="search" class="hm-s" id="hmS" placeholder="Buscar plantillas o tus videos" aria-label="Buscar">
   <div class="hm-sr" id="hmSR" hidden></div>
-  <div class="hm-sync" id="hmSync"></div>
-  <h2 id="hmRecH" hidden>Recientes</h2>
-  <div class="hm-row" id="hmRec"></div>
-  <h2>Armar con una frase</h2>
-  <p class="hm-sub">Escribí qué querés y se arma solo. Por ejemplo: "Navidad con piñatas y globos" o "5 novedades".</p>
-  <div class="hm-pr"><input type="text" id="hmPh" maxlength="90" placeholder="Qué video querés"><button class="btn" id="hmPhGo" type="button">Armar</button></div>
-  <h2>Tu semana</h2>
   <div id="hmToday"></div>
-  <div class="hm-week" id="hmWeek"></div>
+  <h2 id="hmRecH" hidden>Seguir donde dejaste</h2>
+  <div class="hm-row" id="hmRec"></div>
   <h2>Plantillas</h2>
-  <p class="hm-sub">Videos ya armados. Tocá uno para verlo; si te gusta, lo usás.</p>
+  <p class="hm-sub">Videos ya armados. Tocá uno para verlo; si te gusta, lo usás. Pasando el dedo o el mouse por encima se ve cómo se mueve.</p>
   <div id="hmPl"></div>
-  <h2>Video por categoría</h2>
-  <p class="hm-sub">Elegí una categoría y se arma con sus productos.</p>
-  <div class="hm-chips" id="hmCat"></div>
-  <h2>Fechas especiales</h2>
-  <div class="hm-row" id="hmDates"></div>
-  <details class="hm-more"><summary>Ver todas las fechas</summary><div class="hm-grid" id="hmOcc"></div></details>
-  <h2>Tipo de video</h2>
-  <div class="hm-grid" id="hmTpl"></div>
+  <h2>Armar de otra forma</h2>
+  <div class="hm-acc">
+    <details class="hm-sec"><summary><b>Con una frase</b><small>Escribís qué querés y se arma solo</small></summary>
+      <div class="hm-secb"><div class="hm-pr"><input type="text" id="hmPh" maxlength="90" placeholder='Ej: "Navidad con piñatas y globos"'><button class="btn" id="hmPhGo" type="button">Armar</button></div></div></details>
+    <details class="hm-sec"><summary><b>Por categoría</b><small>Se arma con los productos de esa categoría</small></summary>
+      <div class="hm-secb"><div class="hm-chips" id="hmCat"></div></div></details>
+    <details class="hm-sec"><summary><b>Tipo de video</b><small>Novedades, fecha especial, pantalla del local o promo</small></summary>
+      <div class="hm-secb"><div class="hm-grid" id="hmTpl"></div></div></details>
+    <details class="hm-sec"><summary><b>Tu semana</b><small>Planificá qué publicar cada día</small></summary>
+      <div class="hm-secb"><div class="hm-week" id="hmWeek"></div></div></details>
+  </div>
   <h2>Tus videos guardados</h2>
   <input type="search" id="hmQ" placeholder="Buscar en tus videos" hidden style="margin-bottom:8px">
   <div class="hm-chips" id="hmFold" hidden></div>
   <div class="hm-row" id="hmProj"></div>
   <h2>Herramientas</h2>
-  <div class="bt" id="thmRow" style="margin-bottom:8px"><span style="font-size:13px;color:var(--tx);align-self:center">Tema:</span></div>
-  <div class="hm-grid">
+  <div class="hm-acc">
+    <details class="hm-sec"><summary><b>Subir y editar</b><small>Fotos, productos, elementos, música y logos</small></summary>
+      <div class="hm-secb"><div class="hm-grid">
     <button class="hm-tile" id="hmUp" style="background:#E8F1FB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Subir fotos o videos</button>
     <button class="hm-tile" id="hmPr" style="background:#FAEDC3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 15l4-4 4 4 3-3 5 5"/><circle cx="9" cy="9" r="1.2"/></svg>Video con productos</button>
     <button class="hm-tile" id="hmEl" style="background:#FCEEE2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Elementos y decoración</button>
     <button class="hm-tile" id="hmMu" style="background:#E6F4EC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Música</button>
     <button class="hm-tile" id="hmLg" style="background:#EBDDF1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 15c1-4 3-6 5-6s4 2 5 6"/></svg>Mis logos</button>
+      </div></div></details>
+    <details class="hm-sec"><summary><b>Ajustes</b><small>Tema de colores y sincronización entre dispositivos</small></summary>
+      <div class="hm-secb"><div class="bt" id="thmRow" style="margin-bottom:10px"><span style="font-size:13px;color:var(--tx);align-self:center">Tema:</span></div>
+      <div class="hm-sync" id="hmSync"></div></div></details>
   </div>
 </div>
   <div id="hmPage" hidden></div>
 </div></div>
-<div class="tplbar" id="tplbar"><b id="tplbn">Vista previa de plantilla</b><span style="display:flex;gap:8px"><button type="button" class="btn ghost sm" id="tplDel" hidden>Borrar</button><button type="button" class="btn ghost sm" id="tplNo">Volver</button><button type="button" class="btn sm" id="tplOk">Usar esta plantilla</button></span></div>
+<div class="tplbar" id="tplbar"><b id="tplbn">Vista previa de plantilla</b><span id="tplFm" class="tplfm"></span><span style="display:flex;gap:8px"><button type="button" class="btn ghost sm" id="tplDel" hidden>Borrar</button><button type="button" class="btn ghost sm" id="tplNo">Volver</button><button type="button" class="btn sm" id="tplOk">Usar esta plantilla</button></span></div>
 <header class="hd">
   <div class="hd-l"><button class="ib" id="hmBack" title="Inicio" aria-label="Inicio" style="margin-right:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button><h1>Editor de videos</h1></div>
   <div class="hd-r">
@@ -678,6 +695,7 @@ input[type=text],input[type=search],input[type=number],textarea,select{-webkit-u
         <label for="svol">Volumen de los sonidos</label>
         <input type="range" id="svol" min="0" max="150" value="100">
       </fieldset>
+      <div id="vclip"></div>
       <fieldset class="fs"><legend>Música</legend>
         <div class="row">
           <label class="btn sm" style="margin:0;cursor:pointer">＋ Agregar mi propia música<input type="file" id="mus" hidden></label>
@@ -750,8 +768,8 @@ input[type=text],input[type=search],input[type=number],textarea,select{-webkit-u
   <div class="xo-mid"><video id="vid" controls playsinline></video></div>
   <div class="xo-bot">
     <div class="row">
-      <button class="btn" id="share" hidden>Compartir por WhatsApp</button>
-      <a class="btn ghost" id="dl" download="video-fabiola.mp4">Descargar</a>
+      <button class="btn" id="share" hidden>Guardar en la galería</button>
+      <a class="btn ghost" id="dl" download="video-fabiola.mp4">Descargar archivo</a>
     </div>
     <div class="msg" id="fmtnote"></div>
     <div id="xlist"></div>
@@ -920,9 +938,23 @@ function need(src,f){
   return IMGP[k];
 }
 function needThumb(p){var k="t|"+p.img;if(IMGP[k])return IMGP[k];IMGP[k]=loadImg(thumb(p)).then(function(im){return im||loadImg("../"+p.img);}).then(function(im){IMGOK[k]=im;});return IMGP[k];}
+var VAUD={},VAUDB={};
+function vKey(src){return src.cid!=null?"c"+src.cid:src.url;}
+function VAUDOK(src){return src&&VAUDB[vKey(src)]||null;}
+function vAudio(src){
+  if(!src||!src.video)return Promise.resolve(null);
+  var k=vKey(src);
+  if(!(k in VAUD))VAUD[k]=(async function(){
+    try{var ctx=audioCtx();if(!ctx)return null;var ab=(VBLOB[src.cid]&&VBLOB[src.cid].arrayBuffer)?await VBLOB[src.cid].arrayBuffer():await (await fetch(src.url)).arrayBuffer();
+      if(ab.byteLength>150e6)return null;var b=await ctx.decodeAudioData(ab);VAUDB[k]=b;return b;}catch(e){return null;}})();
+  return VAUD[k];
+}
+function vidOn(s){return !!(s&&s.kind==="photo"&&s.src&&s.src.video&&(s.vmode||"mute")!=="mute");}
+function anyVidAudio(){return S.scenes.some(vidOn);}
 async function preload(){
   var jobs=[];
   S.scenes.forEach(function(s){
+    if(vidOn(s))jobs.push(vAudio(s.src));
     if(s.kind==="photo"&&s.src)jobs.push(need(s.src,fkey(s)));
     if(s.kind==="photo"&&s.more)s.more.forEach(function(x){jobs.push(need(x,fkey(s)));});
     if(s.kind==="combo")s.srcs.forEach(function(x){jobs.push(need(x,"ninguno"));});
@@ -1864,14 +1896,14 @@ function drawCollage(s,lt){
 function vCardBox(s,lt,d,top,h){
   var a=cl((lt-d)/.5);if(a<=0)return;var P=PAL[S.pal],x=70,w=W-140,sc=.94+.06*back(a);
   cx.save();cx.globalAlpha=Math.min(1,a*1.6);cx.translate(W/2,top+h/2);cx.scale(sc,sc);cx.translate(-W/2,-(top+h/2));
-  cx.shadowColor="rgba(70,52,91,.22)";cx.shadowBlur=36;cx.shadowOffsetY=14;cx.fillStyle="rgba(255,255,255,.9)";rr(cx,x,top,w,h,58);cx.fill();cx.shadowColor="transparent";
+  cx.shadowColor="rgba(70,52,91,.22)";cx.shadowBlur=36;cx.shadowOffsetY=14;cx.fillStyle=sHex(P.ink)[0]>200?"rgba(58,43,90,.94)":"rgba(255,255,255,.9)";rr(cx,x,top,w,h,58);cx.fill();cx.shadowColor="transparent";
   cx.strokeStyle=P.pill;cx.lineWidth=5;cx.setLineDash([2,14]);cx.lineCap="round";rr(cx,x+22,top+22,w-44,h-44,40);cx.stroke();cx.setLineDash([]);cx.restore();
 }
 function drawTitle(s,lt){
   var P=PAL[S.pal],ly=lay(),mid=(ly.top+ly.bot)/2,d=trDur(s)*.4,has2=s.t2.text.trim(),cd=!!s.card,logo=logoBox(s,W>H?560:(cd?(S.fmt==="4:5"?380:520):880)),gl=cd?50:70;
   var l1=layout(s.t1,cd?W-260:W-140,3,cd?150:130,56),l2=has2?layout(s.t2,cd?W-280:W-200,cd?9:3,cd?70:54,30):null;
   var tot=l1.h+(has2?l2.h+50:0)+(logo?logo.h+gl:0),y=mid-tot/2-(logo?50:0);
-  if(cd){var cTop=y-80,cH=tot+160;vCardBox(s,lt,d,cTop,cH);if(s.t3.text.trim())pillDraw(s.t3,cTop+cH+80,lt,d+.7,false,P.pill,P.ink,false);}
+  if(cd){var cTop=y-80,cH=tot+160;s._cTop=cTop;vCardBox(s,lt,d,cTop,cH);if(s.t3.text.trim())pillDraw(s.t3,cTop+cH+80,lt,d+.7,false,P.pill,P.ink,false);}
   if(logo){drawLogoS(s,W/2,y+logo.h/2,logo,cl((lt-d)/.7));y+=logo.h+gl;}
   drawLay(s.t1,l1,y+l1.h/2,lt,d+.1,P.ink,P.ac);
   if(has2)drawLay(s.t2,l2,y+l1.h+50+l2.h/2,lt,d+.4,P.tx,P.tx);
@@ -1884,7 +1916,7 @@ function drawEnd(s,lt){
   if(has1)h+=l1.h+gap;if(has2)h+=l2.h+gap;if(has3)h+=ph+gap+16;if(has4)h+=l4.h;
   if(!wide&&logo)h+=logo.h+40;
   var mid=(ly.top+ly.bot)/2,y=Math.max(ly.top-20,mid-h/2);
-  if(s.card&&!wide)vCardBox(s,lt,d,y-60,h+120);
+  if(s.card&&!wide){s._cTop=y-60;vCardBox(s,lt,d,y-60,h+120);}
   if(logo){if(wide)drawLogoS(s,W*.24,mid,logo,cl((lt-d)/.7));else{drawLogoS(s,W/2,y+logo.h/2,logo,cl((lt-d)/.7));y+=logo.h+40;}}
   if(has1){drawLay(s.t1,l1,y+l1.h/2,lt,d+.1,P.ink,P.ac);y+=l1.h+gap;}
   if(has2){drawLay(s.t2,l2,y+l2.h/2,lt,d+.3,P.tx,P.tx);y+=l2.h+gap;}
@@ -2049,7 +2081,7 @@ function stkDraw(g,id,col,x,y,px,rot,tt,an,i){
 }
 function drawStickers(s,lt){
   (s.stk||[]).forEach(function(st,i){
-    var px=W*.26*(st.sz||1),x=st.x*W,y=st.y*H,d=trDur(s)*.4+.15+i*.12,t=Math.max(0,lt-d)/.5,an=st.an||"pop";
+    var px=W*.26*(st.sz||1),x=st.x*W,y=st.y*H;if(st.ac&&s._cTop!=null&&s.card){if(W>H){px*=.5;x=W-104-px*.2;y=s._cTop+px*.2;}else{y=Math.max(lay().top+px*.3,s._cTop-px*.36);x=W/2;}}var d=trDur(s)*.4+.15+i*.12,t=Math.max(0,lt-d)/.5,an=st.an||"pop";
     if(CURDRAW==="cur")st._box={x:x,y:y,w:px*.9,h:px*.9};
     var edit=CURDRAW==="cur"&&!playing&&!REC&&S.stkSel===st.id;
     if(lt<d&&!edit&&an!=="none")return;
@@ -2440,6 +2472,7 @@ function homeShow(){try{weekUI();}catch(e){}
   HMT.forEach(function(t){if(!document.querySelector('#tpls [data-t="'+t[0]+'"]'))return;var b=el("button","hm-tile");b.type="button";b.style.background=t[3];b.innerHTML=icoSvg(t[2])+esc(t[1]);b.onclick=function(){newVideo(t[0]);};g.appendChild(b);});
   var pl=$("hmPl");pl.innerHTML="";var UT=utAll(),RW={};
   function rowOf(g){if(RW[g])return RW[g];var h=el("div","hm-gh",esc(g));pl.appendChild(h);var r=el("div","hm-row");pl.appendChild(r);RW[g]=r;return r;}
+  rowOf("Fotos y comunicados");
   Object.keys(UT).sort(function(a,b){return (UT[b].ts||0)-(UT[a].ts||0);}).forEach(function(n){var b=el("button","hm-pl");b.type="button";b.innerHTML='<i style="background:#E2CFEA"><em></em>'+DOTS+'<span class="pt">'+esc(n)+"</span>"+icoSvg("film")+"</i><b>"+esc(n)+"</b><small>Mía · ver vista previa</small>";b.onclick=function(){tplPreview(null,n);};rowOf("Mis plantillas").appendChild(b);});
   function plCard(o){var b=el("button","hm-pl");b.type="button";b.innerHTML='<i style="background:'+o.bg+'"><em></em>'+DOTS+'<span class="pt">'+esc(o.n)+"</span>"+icoSvg(o.ic)+"</i><b>"+esc(o.n)+"</b><small>Ver vista previa</small>";b.onclick=function(){tplPreview(o);};hvAttach(b,o);return b;}
   var mm=new Date().getMonth()+1,mn=mm%12+1;rowOf("Para esta época");
@@ -2452,8 +2485,6 @@ function homeShow(){try{weekUI();}catch(e){}
     var dr=c.querySelector('[data-a="del"]'),ar=false;dr.onclick=function(){if(!ar){ar=true;dr.textContent="¿Seguro?";setTimeout(function(){ar=false;dr.textContent="Borrar";},2500);return;}var A=projAll();delete A[n];projWrite(A);homeShow();};
     rc.appendChild(c);});
   try{hmCats();}catch(e){}
-  var dt=$("hmDates");dt.innerHTML="";nextDates().forEach(function(x){var c=el("div","hm-date");c.innerHTML="<b>"+esc(x.o.n)+"</b><small>"+(x.n===0?"¡Hoy!":x.n===1?"Mañana":"En "+x.n+" días")+" · "+x.d.toLocaleDateString("es-AR",{day:"numeric",month:"long"})+"</small>";var bt=el("button","","Armar video");bt.type="button";bt.onclick=function(){occStart(x.o);};c.appendChild(bt);dt.appendChild(c);});
-  var oc=$("hmOcc");oc.innerHTML="";OCCS.forEach(function(o){var b=el("button","hm-tile");b.type="button";b.style.background=o.bg;b.innerHTML=icoSvg("cal")+esc(o.n);b.onclick=function(){occStart(o);};oc.appendChild(b);});
   var pr=$("hmProj");pr.innerHTML="";var all=projAll(),qv=norm(($("hmQ")||{}).value||""),names=Object.keys(all).filter(function(n){return (!qv||norm(n).indexOf(qv)>-1)&&(HMF==="*"||(HMF===""?!all[n].folder:all[n].folder===HMF));}).sort(function(a,b){return (all[b].ts||0)-(all[a].ts||0);});
   $("hmQ").hidden=Object.keys(all).length<5;
   (function(){var fo={};Object.keys(all).forEach(function(n){if(all[n].folder)fo[all[n].folder]=1;});var fl=Object.keys(fo).sort(),fw=$("hmFold");fw.innerHTML="";fw.hidden=!fl.length;if(HMF!=="*"&&HMF!==""&&!fo[HMF])HMF="*";if(!fl.length)return;[["*","Todos"]].concat(fl.map(function(f){return [f,f];})).concat([["","Sin carpeta"]]).forEach(function(o){var b=el("button","hm-chip",o[1]);b.type="button";b.setAttribute("aria-pressed",String(HMF===o[0]));b.onclick=function(){HMF=o[0];homeShow();};fw.appendChild(b);});})();
@@ -2649,7 +2680,7 @@ function avisoT(nm,bg,pal,title,body,note,fmt){return {n:nm,bg:bg,pal:pal,mus:""
 function fotoT(nm,bg,pal,k,price){return {n:nm,bg:bg,pal:pal,mus:"",ic:"film",keep:true,noEnd:true,fmt:"4:5",g:"Fotos y comunicados",b:function(){S.toldo=true;var f=photoFor(vitPs(k,"",1)[0],k);f.dur=6;if(price)S.price=true;return [f];}};}
 function comboT(nm,bg,pal,mus,cats,t1,t2){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"tag",keep:true,g:"Combos y packs",b:function(){var ps=cats.map(function(c,i){return vitPs(i+2,c,1)[0];}),t=0,ok=true;ps.forEach(function(p){if(typeof p.p==="number")t+=p.p;else ok=false;});var c=mkCombo(t1,t2,ok?"Total "+money(t):"Consultá el precio del combo",ps);c.dur=5;return [c];}};}
 var YR=(function(){var d=new Date();return d.getMonth()>=8?d.getFullYear()+1:d.getFullYear();})();
-function msgT(nm,bg,pal,mus,deco,sc,et,g){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"cal",keep:true,g:g||"Saludos y fechas",et:et,b:function(){S.toldo=true;var o=[];sc.forEach(function(a,i){var c=a[7]?mkTitle(a[2],a[1],true):mkTitle(a[1],a[2],i===0&&!!a[3]);c.card=true;if(a[8])c.t1.color=a[8];c.deco=deco;c.dur=a[4]||3;c.t1.size=a[5]||1;if(a[1].length>26)c.t1.size=.78;c.t2.size=.9;c.card=true;if(a[0])c.stk=[stkNew(a[0],.5,.3,a[6]||1.15)];if(i===0&&a[3]){c.stk=[];c.card=false;}o.push(c);});return o;}};}
+function msgT(nm,bg,pal,mus,deco,sc,et,g){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"cal",keep:true,g:g||"Saludos y fechas",et:et,b:function(){S.toldo=true;var o=[];sc.forEach(function(a,i){var c=a[7]?mkTitle(a[2],a[1],true):mkTitle(a[1],a[2],i===0&&!!a[3]);c.card=true;if(a[8])c.t1.color=a[8];c.deco=deco;c.dur=a[4]||3;c.t1.size=a[5]||1;if(a[1].length>26)c.t1.size=.78;c.t2.size=.9;c.card=true;if(a[0]){var sk=stkNew(a[0],.5,.3,a[6]||1.15);sk.ac=true;c.stk=[sk];}if(i===0&&a[3]){c.stk=[];c.card=false;}o.push(c);});return o;}};}
 var PLANTS=[
  {n:"Novedades automáticas",bg:"#EBDDF1",ic:"film",auto:true},
  {n:"Producto del día",bg:"#FAEDC3",pal:"crema",mus:"f_synth",ic:"tag",b:function(){var f=photoFor(prodDelDia(),0);f.dur=4;S.price=true;return [mkTitle("Producto del día","Hoy en Fabiola",true),f];}},
@@ -2713,7 +2744,7 @@ var PLANTS=[
  vitT("noche",5,"Noche de fiesta para recordar","Brillo, luces y diversión","fabiolacotillon.com.ar","lila","#3A2B5A","fiestapop","Vitrina · Noche"),
 ];
 var MESES={"Año Nuevo":[12,1],"Navidad · estilo del video":[11,12],"Gracias por elegirnos":[12,1],"San Valentín":[1,2],"Pascuas":[3,4],"Día del Padre":[5,6],"Día del Niño":[7,8],"Primavera":[8,9,10],"Día de la Madre":[9,10],"Halloween":[9,10],"Cumpleaños feliz":[1,2,3,4,5,6,7,8,9,10,11,12]};
-var GORD=["Para esta época","Vitrinas","Historias de catálogo","Todo lo que ofrecemos","Combos y packs","Saludos y fechas","Agradecimientos","Fotos y comunicados","Promos y avisos","Más"];
+var GORD=["Fotos y comunicados","Para esta época","Vitrinas","Historias de catálogo","Todo lo que ofrecemos","Combos y packs","Saludos y fechas","Agradecimientos","Promos y avisos","Más"];
 PLANTS.forEach(function(o){if(o.g)return;var n=o.n;o.g=/^Vitrina/.test(n)?"Vitrinas":/^Historias/.test(n)?"Historias de catálogo":/^Todo lo que/.test(n)?"Todo lo que ofrecemos":/^(Combo|Pack)/.test(n)?"Combos y packs":/^(Producto|Oferta|Lanzamiento|Lista|Horarios|Pedidos|Sorteo|Novedades)/.test(n)?"Promos y avisos":/^(Gracias)/.test(n)?"Agradecimientos":/^(Cumpleaños|Navidad)/.test(n)?"Saludos y fechas":"Más";});
 PLANTS=PLANTS.filter(function(o){return o.vit;}).concat(PLANTS.filter(function(o){return !o.vit;}));
 function tplClean(a){a.forEach(function(sc){sc.deco="ninguna";sc.stk=[];sc.fx="ninguno";if(sc.kind==="title"&&!sc.logo&&sc.t2.text.trim())sc.card=true;});return a;}
@@ -2735,6 +2766,7 @@ function tplPreview(o,user){
   PVT={prev:prev,o:o,user:user};
   if(user){newVideo("catalogo");var A=utAll();if(A[user]){try{des(A[user].data);renderAll();hist=[];hi=-1;snap();seekScene(0);}catch(e){}}}else plantStart(o);
   AUTO_ON=false;$("tplDel").hidden=!user;
+  (function(){var w=$("tplFm");w.innerHTML="";[["9:16","Vertical (celular)"],["4:5","Cuadrado 4:5"],["16:9","Pantalla del local"]].forEach(function(f){var b=el("button","chip",f[1]);b.type="button";b.setAttribute("aria-pressed",String(S.fmt===f[0]));b.onclick=function(){stopPlay();S.sound=f[0]!=="16:9";try{$("snd").checked=S.sound;}catch(e){}setFmt(f[0]);try{refresh();}catch(e){}Array.prototype.forEach.call(w.children,function(c){c.setAttribute("aria-pressed",String(c===b));});setTimeout(function(){try{if(PVT)play(0);}catch(e){}},300);};w.appendChild(b);});})();
   $("tplbn").textContent=user||o.n;document.body.classList.add("tplprev");
   setTimeout(function(){try{if(PVT)play(0);}catch(e){}},700);
 }
@@ -2844,6 +2876,8 @@ function syncAttach(){
       }
     });
     if(chg&&!$("home").hidden)homeShow();
+    var remoteM={};snap.forEach(function(dc){if(dc.id.indexOf("m_")===0)remoteM[dc.id.slice(2)]=1;});
+    myList().forEach(function(T){if(!remoteM[T.id]&&!SYMUS[T.id]){SYMUS[T.id]=1;myPush(T);}});
     syncPushProjects();
     syncCardUI();
   },syncErr);
@@ -2855,7 +2889,7 @@ function syncPushAuto(rec){
   SY.db.collection("editorVideos").doc("auto").set(o).catch(syncErr);
 }
 function pid(n){return "p_"+encodeURIComponent(n).replace(/%/g,"_").slice(0,120);}
-var SYKNOWN={};
+var SYKNOWN={},SYMUS={};
 function syncPushProjects(){
   if(!SY.on||!SY.user||!SY.db||SY.nopush)return;
   var A=projAll(),col=SY.db.collection("editorVideos");
@@ -3117,10 +3151,19 @@ function sched(ctx,out0,t0){
     var src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=S.music.buf;src.loop=true;
     var when=Math.max(now,t0),off=(when-t0)%S.music.buf.duration,end=t0+TL.total+.3;
     g.gain.setValueAtTime(S.musVol,when);
-    TL.L.forEach(function(it){if(it.s.mvol!=null&&it.s.mvol!==100){var ts=t0+it.t0;if(ts>=when)g.gain.setValueAtTime(S.musVol*it.s.mvol/100,ts);}else if(it.t0>0){var ts2=t0+it.t0;if(ts2>=when)g.gain.setValueAtTime(S.musVol,ts2);}});
+    TL.L.forEach(function(it){var solo=vidOn(it.s)&&it.s.vmode==="solo"&&VAUDOK(it.s.src);if(solo){var ts3=t0+it.t0;if(ts3>=when)g.gain.setValueAtTime(0,ts3);else g.gain.setValueAtTime(0,when);}else if(it.s.mvol!=null&&it.s.mvol!==100){var ts=t0+it.t0;if(ts>=when)g.gain.setValueAtTime(S.musVol*it.s.mvol/100,ts);}else if(it.t0>0){var ts2=t0+it.t0;if(ts2>=when)g.gain.setValueAtTime(S.musVol,ts2);}});
     g.gain.setValueAtTime(S.musVol,Math.max(when,end-1.4));g.gain.linearRampToValueAtTime(0,end);
     src.connect(g);g.connect(out0);src.start(when,off);src.stop(end+.1);
   }
+  TL.L.forEach(function(it){
+    var sc=it.s;if(!vidOn(sc))return;var ab=VAUDOK(sc.src);if(!ab)return;
+    var st=t0+it.t0,en=st+it.d,w=Math.max(now,st);if(en<=w)return;
+    var spd=sc.spd||1,off=(sc.vst||0)+(w-st)*spd;if(off>=ab.duration)return;
+    var vs=ctx.createBufferSource(),vg=ctx.createGain();vs.buffer=ab;vs.playbackRate.value=spd;
+    vg.gain.value=(sc.vvol==null?100:sc.vvol)/100;
+    vg.gain.setValueAtTime(vg.gain.value,Math.max(w,en-.05));vg.gain.linearRampToValueAtTime(0,en);
+    vs.connect(vg);vg.connect(out0);vs.start(w,off);vs.stop(en+.05);
+  });
   if(S.voice&&S.voice.buf){
     var vs=ctx.createBufferSource(),vg=ctx.createGain(),w2=Math.max(now,t0),o2=w2-t0;vs.buffer=S.voice.buf;vg.gain.value=S.voiceVol==null?1:S.voiceVol;vs.connect(vg);vg.connect(out0);
     if(o2<S.voice.buf.duration)vs.start(w2,o2);
@@ -3160,7 +3203,7 @@ async function play(from,until){
   try{audioCtx();}catch(e){}
   stopPreview();
   stopPlay();await preload();timeline();
-  var ctx=(S.sound||S.music||S.voice)?audioCtx():null,master=null;
+  var ctx=(S.sound||S.music||S.voice||anyVidAudio())?audioCtx():null,master=null;
   if(ctx){master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);}
   var t0=ctx?ctx.currentTime+.15:0;
   if(ctx)sched(ctx,master,t0-from);
@@ -3185,7 +3228,7 @@ async function recordOne(){
   if(!S.scenes.length){$("st").textContent="Agregá al menos una escena.";$("st").className="msg bad";return;}
   var mime=pickMime();REC=true;LIVE=false;$("rec").disabled=true;$("play").disabled=true;$("out").hidden=true;$("st").className="msg";
   stopPlay();await preload();timeline();
-  var ctx=(S.sound||S.music||S.voice)?audioCtx():null,master=null,dest=null;
+  var ctx=(S.sound||S.music||S.voice||anyVidAudio())?audioCtx():null,master=null,dest=null;
   if(ctx){master=ctx.createGain();master.gain.value=.9;dest=ctx.createMediaStreamDestination();master.connect(dest);}
   var stream=cv.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});
   var chunks=[],rec;
@@ -3217,8 +3260,12 @@ async function recordOne(){
   var dl=$("dl");dl.href=url;dl.download="Fabiola-"+name+"."+ext;
   $("fmtnote").textContent=ext==="mp4"?"Formato mp4, apto para WhatsApp e Instagram.":"Este navegador generó un archivo .webm. Si WhatsApp no lo acepta, creá el video con Safari o con Chrome actualizado, que dan mp4.";
   $("fmtnote").className="msg"+(ext==="mp4"?" ok":"");
-  var sh=$("share");sh.hidden=true;
-  try{var file=new File([blob],dl.download,{type:type});if(navigator.canShare&&navigator.canShare({files:[file]})){sh.hidden=false;sh.onclick=function(){navigator.share({files:[file]}).catch(function(){});};}}catch(e){}
+  var sh=$("share");sh.hidden=true;sh.textContent="Guardar en la galería";
+  try{var file=new File([blob],dl.download,{type:type});if(navigator.share){sh.hidden=false;sh.onclick=function(){
+    var can=true;try{can=!navigator.canShare||navigator.canShare({files:[file]});}catch(e){}
+    if(can){navigator.share({files:[file],title:"Video Fabiola"}).catch(function(){});}
+    else{var m=$("fmtnote");m.textContent="Tu navegador no deja guardar directo. Tocá Descargar y después Guardar video.";m.className="msg";}
+  };}}catch(e){}
   $("st").textContent="Video listo ("+(blob.size/1048576).toFixed(1).replace(".",",")+" MB).";$("st").className="msg ok";LASTREC={url:url,name:dl.download,fmt:S.fmt,blob:blob,type:type};
   REC=false;$("rec").disabled=false;$("play").disabled=false;
   autoBackup();
@@ -3723,6 +3770,17 @@ function saveStill(){
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=="AbortError")dl();});}else dl();
   },"image/png");
 }
+function vidBox(s){
+      var bx=el("fieldset","fs");bx.dataset.sec="all";bx.style.margin="0 0 10px";bx.appendChild(el("legend","","Sonido del clip de video"));
+      var mode=s.vmode||"mute";
+      bx.appendChild(fld("Qué suena",selectEl([["mute","Silenciado (para poner mi música)"],["mix","Con su sonido, junto con la música"],["solo","Solo su sonido (sin música)"]],mode,function(v){s.vmode=v;renderEditor();refresh();replayScene();})));
+      if(mode!=="mute"){
+        bx.appendChild(fld("Volumen del video",rangeEl(0,200,5,s.vvol==null?100:s.vvol,function(v){s.vvol=v;},function(v){return v+"%";})));
+        var st=el("p","hint","Buscando el sonido del video…");bx.appendChild(st);
+        vAudio(s.src).then(function(b){st.textContent=b?"Este video tiene sonido. Tocá ▶ para escucharlo.":"No se pudo leer el sonido de este video (o no tiene).";});
+        var ap=el("button","chip","Usar este ajuste en todos los videos");ap.type="button";ap.onclick=function(){S.scenes.forEach(function(x){if(x.src&&x.src.video){x.vmode=s.vmode;x.vvol=s.vvol;}});toast("Aplicado a todos los videos");};bx.appendChild(ap);
+      }
+      return bx;}
 function renderEditor(){
   var w=$("edit");w.innerHTML="";
   var s=S.scenes[S.sel];cv.style.touchAction="none";
@@ -3737,6 +3795,7 @@ function renderEditor(){
     var b1=el("button","chip","Quitar de todas las escenas");b1.type="button";b1.onclick=function(){S.scenes.forEach(function(x){x.sfx="ninguno";});renderEditor();refresh();toast("Sin sonido al pasar de escena");};
     var b2=el("button","chip",S.sound?"Apagar todos los sonidos":"Encender los sonidos");b2.type="button";b2.onclick=function(){S.sound=!S.sound;$("snd").checked=S.sound;renderEditor();toast(S.sound?"Sonidos encendidos":"Sonidos apagados");};
     r.appendChild(b1);r.appendChild(b2);bx.appendChild(r);w.appendChild(bx);
+    var vc=$("vclip");if(vc){vc.innerHTML="";if(s.kind==="photo"&&s.src&&s.src.video){var vb=vidBox(s);vb.removeAttribute("data-sec");vc.appendChild(vb);}else{var hp=el("p","hint","Cuando una escena tenga un video, acá aparece su sonido para silenciarlo, subirlo o bajarlo.");hp.style.margin="0 0 10px";vc.appendChild(hp);}}
   })();
   w.appendChild(fld("Duración",rangeEl(1,15,.5,s.dur,function(v){s.dur=v;refresh();},function(v){return fmtS(v)+" segundos";})));
   if(s.kind==="title"){var cdi=el("input");cdi.type="date";cdi.value=s.cd||"";cdi.onchange=function(){s.cd=cdi.value||"";renderEditor();refresh();};var cdw=fld("Cuenta regresiva hasta (el título dice solo cuántos días faltan)",cdi);if(s.cd){var cdx=el("button","chip","Quitar cuenta regresiva");cdx.type="button";cdx.onclick=function(){s.cd="";renderEditor();refresh();};cdw.appendChild(cdx);}w.appendChild(cdw);}
@@ -3785,7 +3844,8 @@ function renderEditor(){
     var pb=el("button","btn ghost sm","Volver al centro");pb.type="button";pb.onclick=function(){s.pz=1;s.pdx=0;s.pdy=0;renderEditor();refresh();};pf.appendChild(pb);
     pf.appendChild(el("p","hint","También podés tocar la foto en el video, arrastrarla y agrandarla con la esquina."));
     ab.appendChild(pf);
-    if(s.src&&s.src.video){q2.appendChild(fld("Velocidad del video",selectEl([["0.5","Lenta (0,5x)"],["1","Normal"],["1.5","Rápida (1,5x)"],["2","Muy rápida (2x)"]],String(s.spd||1),function(v){s.spd=parseFloat(v);refresh();replayScene();})));}
+    if(s.src&&s.src.video){
+      q2.appendChild(fld("Velocidad del video",selectEl([["0.5","Lenta (0,5x)"],["1","Normal"],["1.5","Rápida (1,5x)"],["2","Muy rápida (2x)"]],String(s.spd||1),function(v){s.spd=parseFloat(v);refresh();replayScene();})));}
     ab.appendChild(checkEl("La foto flota suavemente",s.float,function(v){s.float=v;refresh();}));
   }else if(k==="end"){
     w.appendChild(logoEl(s));
@@ -4104,7 +4164,7 @@ cv.addEventListener("pointermove",function(e){
   if(drag.rs){drag.rs.set(drag.v0*Math.max(20,Math.hypot(p[0]-drag.cx,p[1]-drag.cy))/drag.d0);}
   else if(drag.ph){drag.ph.pdx=Math.round(Math.max(-700,Math.min(700,drag.px0+p[0]-drag.x0)));drag.ph.pdy=Math.round(Math.max(-1000,Math.min(1000,drag.py0+p[1]-drag.y0)));}
   else if(drag.t){drag.t.dy=Math.round(Math.max(-900,Math.min(900,drag.dy0+(p[1]-drag.y0))));}
-  else if(drag.ex){drag.ex.x=cl((p[0]-drag.dx)/W);drag.ex.y=cl((p[1]-drag.dy)/H);}
+  else if(drag.ex){drag.ex.x=cl((p[0]-drag.dx)/W);drag.ex.y=cl((p[1]-drag.dy)/H);drag.ex.ac=false;}
   frame(curT());
 });
 function tapOpen(h){
@@ -4282,10 +4342,10 @@ function seriesRun(k){
   else if(k.indexOf("cat:")===0){var id=k.slice(4),c=CATS.filter(function(x){return x.id===id;})[0];if(c)catVideo(c);}
 }
 function weekUI(){
-  var w=$("hmWeek"),td=$("hmToday");if(!w)return;w.innerHTML="";td.innerHTML="";var W0=weekGet(),dow=(new Date().getDay()+6)%7;
+  var w=$("hmWeek"),td=$("hmToday");if(!w)return;w.innerHTML="";td.innerHTML="";Array.prototype.forEach.call(w.parentNode.querySelectorAll("p.hm-sub"),function(x){x.remove();});var W0=weekGet(),dow=(new Date().getDay()+6)%7;
   DAYN.forEach(function(d,i){var b=el("button",i===dow?"hoy":"");b.type="button";var sn=W0[i]?seriesName(W0[i]):"";b.innerHTML="<b>"+d.slice(0,3)+"</b><small>"+esc(sn||"—")+"</small>";b.onclick=function(){weekPick(i);};w.appendChild(b);});
   if(W0[dow]&&seriesName(W0[dow])){var c=el("div","hm-today");c.innerHTML="<b>Hoy toca: "+esc(DAYN[dow]+" de "+seriesName(W0[dow]).toLowerCase())+"</b>";var g=el("button","btn","Armar el video de hoy");g.type="button";g.onclick=function(){seriesRun(W0[dow]);};c.appendChild(g);td.appendChild(c);}
-  else td.appendChild(el("p","hm-sub","Tocá un día y elegí qué video te toca. Cuando abras el editor ese día te lo muestra acá, con un botón para armarlo. El editor no puede mandarte avisos al teléfono con la página cerrada."));
+  else{var hp=el("p","hm-sub","Tocá un día para elegir qué video te toca. Ese día aparece arriba con un botón para armarlo. No manda avisos al teléfono.");hp.style.margin="0 0 8px";w.parentNode.insertBefore(hp,w);}
 }
 function weekPick(i){
   var l=$("wkl");l.innerHTML="";$("wkt").textContent=DAYN[i]+": ¿qué video?";$("wkm").hidden=false;
