@@ -7,6 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="build" content="20261224-1857">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#7FA8DC">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -713,6 +714,10 @@ body.trkb .tlt{top:24px!important}
   #home:has(#hmMain[hidden]) .hmnav,#home:has(#hmPage:not([hidden])) .hmnav{display:none}
 }
 @media (min-width:1000px){#hmBan,.hmg{display:none}}
+
+#updBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:#46345B;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
+#updBar span{white-space:nowrap}
+#updBar button{font:inherit;font-weight:600;border:0;border-radius:999px;background:#EBDDF1;color:#46345B;padding:7px 14px;cursor:pointer}
 </style>
 </head>
 <body data-m="add">
@@ -5244,6 +5249,13 @@ window.__t={ser:ser,des:des,renderAll:renderAll,addTpl:addTpl,hist:function(){re
     home.scrollTop=0;}
   document.querySelectorAll("#hmNav button").forEach(function(b){b.onclick=function(){tab(b.dataset.t);};});
   tab("ed");
+})();
+
+/* ===== aviso de versión nueva (GitHub Pages guarda la página unos minutos) ===== */
+(function(){var m=document.querySelector('meta[name=build]'),cur=m&&m.content;if(!cur||location.protocol==="file:")return;var shown=false;
+  function show(v){if(shown)return;shown=true;var b=document.createElement("div");b.id="updBar";b.innerHTML="<span>Hay una versión nueva</span>";var k=document.createElement("button");k.type="button";k.textContent="Actualizar";k.onclick=function(){location.replace(location.pathname+"?v="+encodeURIComponent(v));};b.appendChild(k);document.body.appendChild(b);}
+  function chk(){fetch("index.html?chk="+Date.now(),{cache:"reload"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var x=t.match(/<meta name="build" content="([^"]+)"/);if(x&&x[1]!==cur)show(x[1]);}).catch(function(){});}
+  setTimeout(chk,2500);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk();});
 })();
 </script>
 </body>
