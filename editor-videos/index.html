@@ -1052,6 +1052,7 @@ function layout(t,maxW,maxLines,base,min){
   return {L:L,sz:sz,lh:lh,h:L.length*lh,w:w};
 }
 function lum(h){var n=parseInt(h.slice(1),16);return (.3*(n>>16&255)+.59*(n>>8&255)+.11*(n&255))/255;}
+var XQF=1;
 function drawLay(t,ly,cy,lt,delay,def0,def1){
   var FO=1;if(t.aout){var rem=CURSD-lt;if(rem<.45)FO=Math.max(0,rem/.45);}
   if(CURDRAW==="cur"){t._box={x:xc(),y:cy+t.dy,w:Math.max(ly.w,90)+30,h:ly.h+24};}
@@ -1064,7 +1065,7 @@ function drawLay(t,ly,cy,lt,delay,def0,def1){
     cx.save();cx.font=fam(t.font,ly.sz);cx.textBaseline="middle";cx.textAlign="center";
     if(t.fx==="sombra"){cx.shadowColor="rgba(0,0,0,.28)";cx.shadowBlur=14;cx.shadowOffsetY=6;}
     var paint=function(txt,x,yy,al){
-      cx.globalAlpha=al*FO;
+      cx.globalAlpha=al*FO*XQF;
       if(t.fx==="contorno"){cx.lineJoin="round";cx.lineWidth=ly.sz*.13;cx.strokeStyle=lum(col)>.6?"#46345B":"#FFFFFF";cx.strokeText(txt,x,yy);}
       cx.fillStyle=col;cx.fillText(txt,x,yy);
     };
@@ -1264,7 +1265,7 @@ function enterTf(kind,a){
 }
 function smallPill(text,x,y,fill,col,lt,delay,sz){
   var a=cl((lt-delay)/.4);if(a<=0||!text.trim())return;
-  cx.save();cx.globalAlpha=a;cx.font=fam("Fredoka",sz);var w=cx.measureText(text).width+64,h=sz+34;
+  cx.save();cx.globalAlpha=a*XQF;cx.font=fam("Fredoka",sz);var w=cx.measureText(text).width+64,h=sz+34;
   cx.translate(x,y-(1-ease(a))*20);cx.shadowColor="rgba(70,52,91,.16)";cx.shadowBlur=16;cx.shadowOffsetY=6;
   cx.fillStyle=fill;rr(cx,-w/2,-h/2,w,h,h/2);cx.fill();cx.shadowColor="transparent";
   cx.fillStyle=col;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,0,2);cx.restore();
@@ -1272,7 +1273,7 @@ function smallPill(text,x,y,fill,col,lt,delay,sz){
 }
 function drawCta(lt,delay,y,x){
   var a=cl((lt-delay)/.4);if(a<=0)return;var pu=1+.04*Math.sin(lt*5),tx="Consultá por WhatsApp";
-  cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.scale(pu,pu);cx.font=fam("Fredoka",44);var w=cx.measureText(tx).width+120,h=84;
+  cx.save();cx.globalAlpha=a*XQF;cx.translate(x,y);cx.scale(pu,pu);cx.font=fam("Fredoka",44);var w=cx.measureText(tx).width+120,h=84;
   cx.shadowColor="rgba(70,52,91,.22)";cx.shadowBlur=18;cx.shadowOffsetY=8;cx.fillStyle="#D1EADD";rr(cx,-w/2,-h/2,w,h,h/2);cx.fill();cx.shadowColor="transparent";
   cx.fillStyle="#2E5A44";cx.beginPath();cx.arc(-w/2+46,0,15,0,7);cx.fill();cx.fillStyle="#D1EADD";cx.beginPath();cx.arc(-w/2+46,0,7,0,7);cx.fill();
   cx.fillStyle="#2E5A44";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(tx,18,2);cx.restore();
@@ -1283,15 +1284,17 @@ function drawPhoto(s,lt){
     a=cl((lt-d)/(card?.75:.55)),u=cl(lt/s.dur),has1=s.t1.text.trim(),has2=s.t2.text.trim(),ly=lay();
   if(s.enter==="none")a=1;
   var g=frameBox(s,im),e=enterTf(s.enter,a),fr=s.frame,bob=s.float?Math.sin(lt*2.2)*6:0;
+  var XQ=0;if(s.expand>0){XQ=ease(cl((lt-s.expand)/.9));fr="redondo";if(XQ>0){var LP=function(x,y){return x+(y-x)*XQ;};g=Object.assign({},g,{fw:LP(g.fw,W),fh:LP(g.fh,H),dw:LP(g.dw,W),dh:LP(g.dh,H),cy:LP(g.cy,H/2),cxm:LP(g.cxm,W/2)});}}
+  XQF=1-XQ;
   cx.save();cx.globalAlpha=e.al;var pz=s.pz||1,pdx=s.pdx||0,pdy=s.pdy||0;if(CURDRAW==="cur")s._pbox={x:g.cxm+pdx,y:g.cy+pdy+bob,w:g.fw*pz,h:g.fh*pz};cx.translate(g.cxm+e.dx+pdx,g.cy+e.dy+bob+pdy);cx.rotate(e.rot+(fr==="polaroid"?-.05:0));cx.scale(e.sc*pz,e.sc*pz);
   var hw=g.fw/2,hh=g.fh/2;
   var path=function(){
     if(fr==="circulo"){cx.beginPath();cx.arc(0,0,hw,0,7);}
     else if(fr==="arco"){var r=hw;cx.beginPath();cx.moveTo(-hw,-hh+r);cx.arc(0,-hh+r,r,Math.PI,0);cx.lineTo(hw,hh-50);cx.arcTo(hw,hh,hw-50,hh,50);cx.lineTo(-hw+50,hh);cx.arcTo(-hw,hh,-hw,hh-50,50);cx.closePath();}
     else if(fr==="sin"){cx.beginPath();cx.rect(-hw,-hh,g.fw,g.fh);}
-    else rr(cx,-hw,-hh,g.fw,g.fh,fr==="polaroid"?18:40);
+    else rr(cx,-hw,-hh,g.fw,g.fh,(fr==="polaroid"?18:40)*(1-XQ));
   };
-  if(fr!=="sin"){cx.shadowColor="rgba(70,52,91,.3)";cx.shadowBlur=54;cx.shadowOffsetY=26;cx.fillStyle=fr==="polaroid"?"#FFFFFF":P.bg1;path();cx.fill();cx.shadowColor="transparent";}
+  if(fr!=="sin"){cx.shadowColor="rgba(70,52,91,.3)";cx.shadowBlur=54*(1-XQ);cx.shadowOffsetY=26;cx.fillStyle=fr==="polaroid"?"#FFFFFF":P.bg1;path();cx.fill();cx.shadowColor="transparent";}
   cx.save();
   var ix=-g.dw/2,iy=-g.dh/2+(fr==="polaroid"?-45:0),iw2=g.dw,ih2=g.dh;
   if(fr==="polaroid"){cx.beginPath();cx.rect(ix,iy,iw2,ih2);}else path();
@@ -1345,7 +1348,7 @@ function drawPhoto(s,lt){
     var y=g.top+g.fh+34;
     if(show1){
       var l1=layout(s.t1,W-200,1,60,40);if(l1.sz<52)l1=layout(s.t1,W-260,2,60,34);var bh=l1.h+44,ca=cl((lt-d-.3)/.45);
-      if(s.t1.box&&ca>0){var bw2=l1.w+100;cx.save();cx.globalAlpha=ca;cx.shadowColor="rgba(70,52,91,.18)";cx.shadowBlur=20;cx.shadowOffsetY=8;cx.fillStyle=P.pill;rr(cx,W/2-bw2/2,y+(1-ease(ca))*30,bw2,bh,bh/2>60?44:bh/2);cx.fill();cx.restore();}
+      if(s.t1.box&&ca>0){var bw2=l1.w+100;cx.save();cx.globalAlpha=ca*XQF;cx.shadowColor="rgba(70,52,91,.18)";cx.shadowBlur=20;cx.shadowOffsetY=8;cx.fillStyle=P.pill;rr(cx,W/2-bw2/2,y+(1-ease(ca))*30,bw2,bh,bh/2>60?44:bh/2);cx.fill();cx.restore();}
       drawLay(s.t1,l1,y+bh/2,lt,d+.4,P.ink,P.ink);y+=bh+10;
     }
     if(has2){var l2=layout(s.t2,W-220,2,54,30);drawLay(s.t2,l2,y+l2.h/2+6,lt,d+.55,P.tx,P.tx);}
@@ -2771,6 +2774,7 @@ var PLANTS=[
  avisoT("Local cerrado por feriado","#FCEEE2","durazno","Local cerrado","Hoy no atendemos por feriado.\nVolvemos a la atención habitual\nel próximo día hábil.","Gracias por su comprensión"),
  avisoT("Cómo hacer tu pedido","#E6F4EC","menta","Cómo hacer tu pedido","1. Elegí en el catálogo\n2. Escribinos por WhatsApp\n3. Coordinamos entrega o retiro","fabiolacotillon.com.ar"),
  avisoT("Horarios de atención · vertical","#E8F1FB","celeste","Horarios de atención","Lunes a viernes\n9:30 a 13 y de 15 a 19\nSábados\n10 a 17","Entre Ríos 118 · Ciudad de Mendoza","9:16"),
+ {n:"Video de armado de decoración",bg:"#E6F4EC",pal:"menta",mus:"f_guitarra",ic:"film",keep:true,g:"Promos y avisos",tip:"Tocá la foto y elegí «Cambiar foto» para poner tu video. Se ve el fondo unos segundos y después ocupa toda la pantalla.",et:["¿Te gustó la decoración?","Escribinos y la armamos para tu fiesta"],b:function(){S.toldo=true;var ps=PRODS.filter(function(p){return p.c==="deco"&&p.img;});var f=photoFor(ps[0]||vitPs(1,"",1)[0],0);f.dur=8;f.expand=3;f.badge=false;f.cat="Decoración";f.t1.text="Armado de decoración";f.t2.text="Así lo dejamos listo";return [f];}},
  fotoT("Foto del producto","#FAEDC3","crema",0,false),
  fotoT("Foto con precio","#EBDDF1","lila",3,true),
  {n:"Video con subtítulos (guía)",bg:"#E8F1FB",pal:"celeste",mus:"dulce",ic:"film",keep:true,g:"Promos y avisos",subs:[[.3,2.5,"Hola, te cuento las novedades"],[2.8,5.2,"Mirá lo que llegó a Fabiola"],[5.4,7.6,"Piñatas, globos y mucho más"],[7.8,9.8,"Escribinos y lo armamos para vos"]],b:function(){var o=[mkTitle("Novedades","con subtítulos",true)];vitPs(8,"",3).forEach(function(p,i){var f=photoFor(p,i);f.dur=2.4;o.push(f);});return o;}},
@@ -2793,6 +2797,7 @@ function plantStart(o){
   S.subs=(o.subs||[]).map(function(x){return {a:x[0],b:x[1],t:x[2]};});S.subOn=true;try{subsUI();$("subon").checked=true;}catch(e){}
   if(o.subs)setTimeout(function(){toast("Los subtítulos se cambian en Audio: tocá una línea y escribí.");},900);
   if(o.mus)useTrack(o.mus);
+  if(o.tip)setTimeout(function(){toast(o.tip);},1200);
   renderAll();setMode("edit",true);seekScene(0);snap();
 }
 function utAll(){try{return JSON.parse(localStorage.getItem("fabUserTpl")||"{}");}catch(e){return {};}}
@@ -3408,6 +3413,7 @@ function addPhotoScene(src,cap){
   var at=endPos(),p=src.p,AC2=["#F8DFCB","#C9DAF3","#D1EADD","#CAB4E0","#FAEDC3"];
   var n=S.scenes.filter(function(x){return x.kind==="photo";}).length;
   var sc=mkPhoto(src,cap,{cat:p?catName(p):"",badge:!!(p&&p.ad&&daysAgo(p.ad)<=45),accent:AC2[n%5],sub:p?(p.c==="pinatas"?"Consultá tamaño y entrega":"Consultá colores y disponibilidad"):""});
+  if(src&&src.video&&sc.expand==null)sc.expand=2.5;
   S.scenes.splice(at,0,sc);S.sel=at;return sc;
 }
 function toggle(p){
@@ -4015,6 +4021,7 @@ function renderEditor(){
       [["Brillo",0],["Contraste",1],["Saturación",2]].forEach(function(x){afs.appendChild(fld(x[0],rangeEl(50,150,5,aj[x[1]],function(v){aj[x[1]]=v;clearTimeout(window.__adjT);window.__adjT=setTimeout(function(){need(s.src,fkey(s)).then(function(){refresh();});},120);},function(v){return v+"%";})));});
       ab.appendChild(afs);}
     t2.appendChild(fld("Forma del recuadro",selectEl(RATIOS,s.ratio||"foto",function(v){s.ratio=v;refresh();})));
+    t2.appendChild(fld("Pasar a pantalla completa (segundos; 0 = no)",rangeEl(0,10,.5,s.expand||0,function(v){s.expand=v;refresh();},function(v){return v>0?("a los "+v+" s"):"no";})));
     ab.appendChild(t2);
     var cr=el("fieldset","fs");cr.appendChild(el("legend","","Recorte de la foto"));
     cr.appendChild(fld("Acercar",rangeEl(1,3,.05,s.cropZ||1,function(v){s.cropZ=v;refresh();},function(v){return Math.round(v*100)+"%";})));
