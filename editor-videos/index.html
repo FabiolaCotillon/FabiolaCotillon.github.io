@@ -2146,17 +2146,17 @@ var HVF={},HVB={};
 async function hvFrames(o){
   if(HVF[o.n])return HVF[o.n];if(HVB[o.n])return null;HVB[o.n]=1;
   try{
-    var sv={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing},sc2=o.b(),pr;
+    var sv={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing},sc2=tplClean(o.b()),pr;
     S.scenes=sc2;if(PAL[o.pal])S.pal=o.pal;try{pr=preload();}finally{S.scenes=sv.sc;S.pal=sv.pal;}
     await pr;
-    var sv2={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing,tl:TL.L,tt:TL.total},out=[];
+    var sv2={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing,cf:S.conf},out=[];
     try{
-      S.scenes=sc2;if(PAL[o.pal])S.pal=o.pal;if(S.fmt!=="9:16"){S.fmt="9:16";dims();}
+      S.scenes=sc2;S.conf=false;if(PAL[o.pal])S.pal=o.pal;if(S.fmt!=="9:16"){S.fmt="9:16";dims();}
       bgCache=null;timeline();playing=true;
       var tot=Math.min(TL.total,5),n=Math.max(8,Math.round(tot*8)),i,c,g;
       for(i=0;i<n;i++){frame(tot*i/n);c=document.createElement("canvas");c.width=118;c.height=210;g=c.getContext("2d");g.drawImage(cv,0,0,118,210);out.push(c);}
     }finally{
-      S.scenes=sv2.sc;S.sel=sv2.sel;S.pal=sv2.pal;playing=sv2.pl;
+      S.scenes=sv2.sc;S.sel=sv2.sel;S.pal=sv2.pal;S.conf=sv2.cf;playing=sv2.pl;
       if(S.fmt!==sv2.fmt){S.fmt=sv2.fmt;dims();}
       bgCache=null;timeline();try{frame(0);}catch(e){}
     }
@@ -2369,24 +2369,30 @@ function prodDelDia(){
   var L=PRODS.filter(function(p){return p.img&&p.ad&&daysAgo(p.ad)<=60;});if(!L.length)L=PRODS.filter(function(p){return p.img;});
   var dd=new Date(),p=L[(dd.getFullYear()*372+dd.getMonth()*31+dd.getDate())%L.length];return p;
 }
-function vitPs(k,cat,n){n=n||3;var L=PRODS.filter(function(p){return p.img&&(!cat||p.c===cat);}).slice().sort(function(a,b){return String(b.ad||"").localeCompare(String(a.ad||""));});if(L.length<n)L=PRODS.filter(function(p){return p.img;});var o=[],i=k*5,g=0;while(o.length<n&&g++<200){var p=L[i%L.length];if(o.indexOf(p)<0)o.push(p);i+=(cat?3:7);}return o;}
+function vitPs(k,cat,n){n=n||3;var L=PRODS.filter(function(p){return p.img&&(!cat||p.c===cat);}).slice().sort(function(a,b){return String(b.ad||"").localeCompare(String(a.ad||""));});if(L.length<n)L=PRODS.filter(function(p){return p.img;});var o=[],i=k*5,g=0;while(o.length<n&&g++<200){var p=L[i%L.length];if(o.indexOf(p)<0)o.push(p);i+=(cat?1:7);}for(i=0;o.length<n&&i<L.length;i++)if(o.indexOf(L[i])<0)o.push(L[i]);return o;}
 function vitT(dsg,k,t1,t2,t3,pal,bg,mus,nm,lay){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsg,b:function(){return [mkVit(dsg,t1,t2,t3,vitPs(k),{lay:lay})];}};}
 var HIST=[["pinatas","Piñatas de tus personajes favoritos","Hechas a mano en telgopor"],["nombres","Nombres con tu color y estilo","Con luz o sin luz"],["carteles","Carteles para cada ocasión","Cumples, bodas y egresos"],["deco","Decoraciones para tu evento","Globos, paneles y luces"],["centros","Centros de mesa y marcos de fotos","Todo personalizado"],["relieve","Dibujos en relieve","Tus personajes en grande"]];
+function histCats(nm,bg,pal,mus,cats,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){S.toldo=false;var a=mkTitle("Piñatas, decoración y cotillón en telgopor","Mendoza",true);a.t1.size=.7;a.t2.size=.8;var o=[a];cats.forEach(function(id,i){o.push(catVit(id,i,dsgs[i%dsgs.length],lays[i%lays.length],true,3.5));});return o;}};}
 function histT(nm,bg,pal,mus,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){
   S.toldo=false;var a=mkTitle("Piñatas, decoración y cotillón en telgopor","Mendoza",true);a.t1.size=.7;a.t2.size=.8;a.deco="confeti";
   var o=[a];HIST.forEach(function(h,i){o.push(mkVit(dsgs[i%dsgs.length],h[1],h[2],"fabiolacotillon.com.ar",vitPs(i,h[0]),{lay:lays[i%lays.length],logo:"fab",dur:3.5}));});return o;}};}
+var CT={pinatas:["Piñatas","Elegí el personaje o tema"],deco:["Armados de decoración","Por temática"],nombres:["Nombres decorados","Para cumples y eventos"],carteles:["Carteles","Para bodas, bautismos y más"],centros:["Centros de mesa","Para cada celebración"],figuras:["Figuras de telgopor","Para decorar mesa y salón"],logos:["Logos personalizados","Para tu evento o emprendimiento"],selfies:["Marcos selfie y fotos","Rincones para tus selfies"],relieve:["Personajes en relieve","Dibujos a tu medida"],globos:["Globos","Globos e infladores"],tortas:["Torta y mesa dulce","Adornos, velas y bolsitas"],efectos:["Ambientación","Cortinas, guirnaldas y más"],disfraces:["Vinchas, coronas y bandas","Para disfrazarte y festejar"],manualidades:["Pulseras y manualidades","Pinturas y materiales"],senaladores:["Señaladores de bienvenida","Personalizados para tu fiesta"]};
+function catVit(id,k,dsg,lay,logo,dur){return mkVit(dsg,CT[id][0],CT[id][1],"fabiolacotillon.com.ar",vitPs(k,id),{lay:lay,logo:logo?"fab":"",dur:dur||3});}
+function catCol(id,k){var c=mkCollage(CT[id][0]);c.srcs=vitPs(k,id,4).map(function(p){return {p:p};});c.dur=3;return c;}
+function listT(nm,bg,pal,mus,cats,dsgs,lays,intro,sub){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){S.toldo=false;var a=mkTitle(intro,sub,true);a.t1.size=.8;var o=[a];cats.forEach(function(id,i){o.push(catVit(id,i,dsgs[i%dsgs.length],lays[i%lays.length],true,2.8));});return o;}};}
+function colT(nm,bg,pal,mus,cats,intro,sub){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:"crema",b:function(){var a=mkTitle(intro,sub,true);a.t1.size=.8;var o=[a];cats.forEach(function(id,i){o.push(catCol(id,i));});return o;}};}
 var PLANTS=[
  {n:"Novedades automáticas",bg:"#EBDDF1",ic:"film",auto:true},
- {n:"Producto del día",bg:"#FAEDC3",pal:"crema",mus:"f_synth",ic:"tag",b:function(){var p=prodDelDia(),a=mkTitle("Producto del día","Hoy en Fabiola",true);a.deco="brillos";var f=photoFor(p,0);f.t2.text="Consultá disponibilidad";f.fx="destello";f.dur=4;S.price=true;S.cta=true;try{$("prc").checked=true;$("cta").checked=true;}catch(e){}return [a,f];}},
- {n:"Oferta relámpago",bg:"#E6F4EC",pal:"menta",mus:"f_synth",ic:"tag",b:function(){var a=mkTitle("¡OFERTA!","Solo por hoy",true);a.deco="explosion";a.fx="destello";a.stk=[stkNew("etiqueta",.2,.2,1.1),stkNew("porc",.8,.22,1.1)];var pr=mkPromo();pr.deco="serpentinas";return [a,pr,mkQR(WA,"Pedí por WhatsApp","Escaneá el código")];}},
- {n:"Cumpleaños",bg:"#FCEEE2",pal:"durazno",mus:"f_pop",ic:"cal",b:function(){var a=mkTitle("¡Feliz cumple!","Todo para tu fiesta",true);a.deco="confeti";a.stk=[stkNew("globos",.2,.2,1.2),stkNew("torta",.8,.24,1.1),stkNew("gorro",.5,.12,.9)];var c=mkCollage("Tu fiesta soñada");c.deco="globos";return [a,c];}},
- {n:"Lanzamiento de producto",bg:"#EBDDF1",pal:"lila",mus:"dulce",ic:"film",b:function(){var a=mkTitle("¡Llegó!","Lo nuevo de Fabiola",true);a.deco="brillos";a.fx="vineta";a.stk=[stkNew("fuegos",.5,.16,1.2)];return [a];}},
- {n:"Lista de precios",bg:"#E8F1FB",pal:"celeste",mus:"dulce",ic:"tag",b:function(){var a=mkTitle("Nuestros precios","Consultá por WhatsApp",true);a.deco="puntitos";return [a,mkPrecios()];}},
- {n:"Horarios y ubicación",bg:"#FAEDC3",pal:"crema",mus:"dulce",ic:"mon",b:function(){var a=mkTitle("Horarios","Escribí acá los horarios",true);var b2=mkTitle("Entre Ríos 118","Mendoza",false);b2.deco="puntitos";return [a,b2,mkQR(WEB,"Mirá el catálogo","Escaneá el código")];}},
- {n:"Sorteo",bg:"#EBDDF1",pal:"lila",mus:"fiestapop",ic:"cal",b:function(){var a=mkTitle("¡SORTEO!","Participá y ganá",true);a.deco="confeti";a.stk=[stkNew("regalo",.5,.15,1.3),stkNew("globos",.18,.8,1.1),stkNew("globos",.82,.8,1.1)];var b2=mkTitle("Cómo participar","1. Seguinos\n2. Compartí\n3. Etiquetá a un amigo",false);b2.deco="brillos";return [a,b2];}},
- {n:"Pedidos por WhatsApp",bg:"#E6F4EC",pal:"menta",mus:"aplausos",ic:"tag",b:function(){var a=mkTitle("Hacé tu pedido","Te lo preparamos con cariño",true);a.deco="burbujas";return [a,mkQR(WA,"Escribinos por WhatsApp","Escaneá el código")];}},
- {n:"Gracias",bg:"#FCEEE2",pal:"durazno",mus:"romantica",ic:"cal",b:function(){var a=mkTitle("¡Gracias!","Por elegirnos siempre",true);a.deco="corazones";a.stk=[stkNew("corazones",.5,.18,1.2),stkNew("flor",.2,.78,1),stkNew("mariposa",.8,.76,1)];return [a];}},
- {n:"Antes y después",bg:"#E8F1FB",pal:"celeste",mus:"dulce",ic:"film",b:function(){var c=mkCollage("Antes y después");c.deco="brillos";return [mkTitle("Mirá la diferencia","Antes y después",true),c];}},
+ {n:"Producto del día",bg:"#FAEDC3",pal:"crema",mus:"f_synth",ic:"tag",b:function(){var f=photoFor(prodDelDia(),0);f.dur=4;S.price=true;return [mkTitle("Producto del día","Hoy en Fabiola",true),f];}},
+ {n:"Oferta relámpago",bg:"#E6F4EC",pal:"menta",mus:"f_synth",ic:"tag",b:function(){var pr=mkPromo();pr.t1.text="Oferta";pr.t2.text="Consultá por WhatsApp\nlos productos en promo";pr.t3.text="Solo por hoy";var f=photoFor(vitPs(2,"",1)[0],1);f.dur=3;return [mkTitle("¡Oferta relámpago!","Solo por hoy",true),f,pr];}},
+ {n:"Cumpleaños",bg:"#FCEEE2",pal:"durazno",mus:"f_pop",ic:"cal",b:function(){var c=mkCollage("Tu fiesta soñada");c.srcs=vitPs(1,"",4).map(function(p){return {p:p};});return [mkTitle("¡Feliz cumple!","Todo para tu fiesta",true),c];}},
+ {n:"Lanzamiento de producto",bg:"#EBDDF1",pal:"lila",mus:"dulce",ic:"film",b:function(){var f=photoFor(vitPs(0,"",1)[0],0);f.dur=4;return [mkTitle("¡Llegó!","Lo nuevo de Fabiola",true),f];}},
+ {n:"Lista de precios",bg:"#E8F1FB",pal:"celeste",mus:"dulce",ic:"tag",b:function(){var pc=mkPrecios();pc.t1.text="Nuestros precios";var L=PRODS.filter(function(p){return p.img&&typeof p.p==="number";}),o=[],i=0;while(o.length<5&&i<L.length){o.push(L[(i*7)%L.length].img);i++;if(o.length&&o.indexOf(L[(i*7)%L.length].img)>-1&&i>L.length)break;}pc.list=o.filter(function(x,q){return o.indexOf(x)===q;});return [mkTitle("Nuestros precios","Consultá por WhatsApp",true),pc];}},
+ {n:"Horarios y ubicación",bg:"#FAEDC3",pal:"crema",mus:"dulce",ic:"mon",b:function(){return [mkTitle("Horarios","Lun a Vie 9:30-13 y 15-19\nSáb 10-17",true),mkTitle("Entre Ríos 118","Ciudad de Mendoza",false),mkQR(WEB,"Mirá el catálogo","Escaneá el código")];}},
+ {n:"Sorteo",bg:"#EBDDF1",pal:"lila",mus:"fiestapop",ic:"cal",b:function(){var f=photoFor(vitPs(3,"",1)[0],2);f.dur=3;return [mkTitle("¡SORTEO!","Participá y ganá",true),f,mkTitle("Cómo participar","1. Seguinos\n2. Compartí\n3. Etiquetá a un amigo",false)];}},
+ {n:"Pedidos por WhatsApp",bg:"#E6F4EC",pal:"menta",mus:"aplausos",ic:"tag",b:function(){return [mkTitle("Hacé tu pedido","Te lo preparamos con cariño",true),mkQR(WA,"Escribinos por WhatsApp","Escaneá el código")];}},
+ {n:"Gracias",bg:"#FCEEE2",pal:"durazno",mus:"romantica",ic:"cal",b:function(){var f=photoFor(vitPs(4,"",1)[0],3);f.dur=3;return [mkTitle("¡Gracias!","Por elegirnos siempre",true),f];}},
+ {n:"Antes y después",bg:"#E8F1FB",pal:"celeste",mus:"dulce",ic:"film",b:function(){var c=mkCollage("Antes y después");c.srcs=vitPs(5,"",2).map(function(p){return {p:p};});return [mkTitle("Mirá la diferencia","Antes y después",true),c];}},
  vitT("crema",0,"Nombres con tu color y estilo","Con luz o sin luz","fabiolacotillon.com.ar","crema","#FFF6DA","dulce","Vitrina · Crema"),
  vitT("cumple",1,"Todo para tu cumple","Piñatas, globos y más","fabiolacotillon.com.ar","lila","#EBDDF1","f_pop","Vitrina · Cumpleaños","fila"),
  vitT("primavera",2,"Lo nuevo de la temporada","Colores que alegran","fabiolacotillon.com.ar","menta","#E6F4EC","dulce","Vitrina · Primavera"),
@@ -2401,13 +2407,27 @@ var PLANTS=[
   L.forEach(function(p){if(o.length>6||seen[p.c])return;seen[p.c]=1;var f=photoFor(p,o.length-1);f.dur=2.1;o.push(f);});return o;}},
  histT("Historias del catálogo","#FFF6DA","crema","dulce",["crema"],["abanico"]),
  histT("Historias del catálogo · Variado","#EBDDF1","lila","f_pop",["crema","cumple","primavera","atardecer","infantil","durazno"],["abanico","fila","grande"]),
+ {n:"Vitrina · Piñatas",bg:"#E8F1FB",pal:"celeste",mus:"f_pop",ic:"film",vit:"infantil",b:function(){return [catVit("pinatas",0,"infantil","fila",false,4.5)];}},
+ {n:"Vitrina · Globos",bg:"#FFFDF7",pal:"celeste",mus:"dulce",ic:"film",vit:"confeti",b:function(){return [catVit("globos",0,"confeti","abanico",false,4.5)];}},
+ {n:"Vitrina · Torta y mesa dulce",bg:"#FCEEE2",pal:"durazno",mus:"romantica",ic:"film",vit:"durazno",b:function(){return [catVit("tortas",0,"durazno","grande",false,4.5)];}},
+ {n:"Vitrina · Nombres",bg:"#FCEEE2",pal:"lila",mus:"dulce",ic:"film",vit:"atardecer",b:function(){return [catVit("nombres",0,"atardecer","fila",false,4.5)];}},
+ {n:"Vitrina · Decoración",bg:"#E6F4EC",pal:"menta",mus:"dulce",ic:"film",vit:"primavera",b:function(){return [catVit("deco",0,"primavera","grande",false,4.5)];}},
+ {n:"Vitrina · Marcos selfie",bg:"#3A2B5A",pal:"lila",mus:"fiestapop",ic:"film",vit:"noche",b:function(){return [catVit("selfies",0,"noche","abanico",false,4.5)];}},
+ listT("Todo lo que ofrecemos · 1","#EBDDF1","lila","dulce",["pinatas","globos","tortas","deco","nombres","carteles","centros","selfies"],["crema","cumple","primavera","atardecer","infantil","durazno","confeti","mar"],["abanico","fila","grande"],"Todo lo que ofrecemos","Fabiola Cotillón · Mendoza"),
+ listT("Todo lo que ofrecemos · 2","#FFF6DA","crema","f_pop",["figuras","logos","relieve","efectos","disfraces","manualidades","senaladores"],["durazno","infantil","crema","mar","cumple","primavera","atardecer"],["grande","abanico","fila"],"Y también","Más de Fabiola Cotillón"),
+ colT("Todo lo que ofrecemos · Colección","#E8F1FB","celeste","dulce",["pinatas","globos","tortas","deco","nombres","carteles","centros"],"Todo lo que ofrecemos","Mirá nuestras categorías"),
+ histCats("Historias · Fiestas infantiles","#E8F1FB","celeste","f_pop",["pinatas","globos","tortas","selfies","efectos","figuras"],["infantil","mar","cumple","confeti"],["abanico","fila","grande"]),
+ histCats("Historias · Elegantes","#3A2B5A","lila","romantica",["nombres","carteles","centros","relieve","deco","logos"],["noche","atardecer","crema"],["abanico","grande","fila"]),
+ histCats("Historias · Colores de primavera","#E6F4EC","menta","dulce",["globos","tortas","deco","manualidades","disfraces","pinatas"],["primavera","durazno","confeti","oferta"],["fila","abanico","grande"]),
  vitT("noche",5,"Noche de fiesta para recordar","Brillo, luces y diversión","fabiolacotillon.com.ar","lila","#3A2B5A","fiestapop","Vitrina · Noche"),
- {n:"Navidad y fiestas",bg:"#E6F4EC",pal:"menta",mus:"navidad",ic:"cal",b:function(){var a=mkTitle("¡Felices fiestas!","Con cariño, Fabiola",true);a.deco="nieve";a.stk=[stkNew("arbol",.2,.2,1.1),stkNew("campana",.8,.22,1),stkNew("santa",.5,.12,.9)];return [a];}}
+ {n:"Navidad y fiestas",bg:"#E6F4EC",pal:"menta",mus:"navidad",ic:"cal",b:function(){var f=photoFor(vitPs(6,"",1)[0],4);f.dur=3;return [mkTitle("¡Felices fiestas!","Con cariño, Fabiola",true),f];}}
 ];
+PLANTS=PLANTS.filter(function(o){return o.vit;}).concat(PLANTS.filter(function(o){return !o.vit;}));
+function tplClean(a){a.forEach(function(sc){sc.deco="ninguna";sc.stk=[];sc.fx="ninguno";});return a;}
 function plantStart(o){
   if(o.auto){autoNovedades();return;}
   newVideo("catalogo");if(PAL[o.pal])S.pal=o.pal;
-  var end=S.scenes[S.scenes.length-1];S.scenes=o.b().concat([end]);S.sel=0;
+  var end=S.scenes[S.scenes.length-1];S.conf=false;S.scenes=tplClean(o.b()).concat([end]);S.sel=0;
   bgCache=null;try{syncUI();}catch(e){}
   if(o.mus)useTrack(o.mus);
   renderAll();setMode("edit",true);seekScene(0);snap();
