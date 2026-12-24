@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
@@ -501,6 +501,8 @@ details.adv>summary,details.adv2>summary{cursor:pointer;font-weight:600;padding:
 button,.btn,.chip,.ib,.tile,.mnav,.msel,.rail,.sc,.th,.ltile,.fbtn,.hm-tile,.hm-chip,summary,label.ltup,.tlhd,.tlw,.atrack,.row.ctr,.toolhd,.edtabs,.ttabs,.pick,.fgrid,canvas,figure,h2,legend{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button,.btn,.chip,.ib,.tile,.ltile,.fbtn,summary{touch-action:manipulation}
 input[type=text],input[type=search],input[type=number],textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 /* celular acostado: video a la izquierda, línea de tiempo o panel a la derecha */
 @media (max-width:999px) and (orientation:landscape) and (max-height:520px){
   .app{display:grid!important;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 12px;overflow:hidden!important;padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}
@@ -2271,6 +2273,15 @@ var TRACKS=[
 {id:"f_uku",file:"musica/ukulele-verano.mp3",name:"Ukulele de verano",desc:"Rasgueo suave con silbido de flauta."},
 {id:"f_piano",file:"musica/piano-swing.mp3",name:"Piano con swing",desc:"Piano y escobillas. Festivo y elegante."},
 {id:"f_vals",file:"musica/vals-circo.mp3",name:"Vals de circo",desc:"Caja de música en tres tiempos. Tierna y alegre."},
+{id:"f_cocina",file:"musica/cocina-feliz.mp3",name:"Cocina feliz",desc:"Alegre y liviana. Para tortas, dulces y cocina."},
+{id:"f_aventura",file:"musica/aventura-divertida.mp3",name:"Aventura divertida",desc:"Juguetona y simpática. Para novedades y juegos."},
+{id:"f_ukefeliz",file:"musica/ukulele-feliz.mp3",name:"Ukulele feliz",desc:"Ukulele alegre y suave. Para videos largos."},
+{id:"f_cumple",file:"musica/feliz-cumple.mp3",name:"Feliz cumpleaños",desc:"La canción de cumpleaños. Para saludos de cumple."},
+{id:"f_energica",file:"musica/alegre-energica.mp3",name:"Alegre y enérgica",desc:"Con mucha energía. Para ofertas y promos."},
+{id:"f_comica",file:"musica/comica-liviana.mp3",name:"Cómica liviana",desc:"Divertida de fondo. Para videos con humor."},
+{id:"f_acordes",file:"musica/acordes-alegres.mp3",name:"Acordes alegres",desc:"Música infantil y alegre. Para fiestas de chicos."},
+{id:"f_guitarra",file:"musica/guitarra-optimista.mp3",name:"Guitarra optimista",desc:"Guitarra acústica positiva. Para novedades y saludos."},
+{id:"f_navinfantil",file:"musica/navidad-infantil.mp3",name:"Navidad infantil",desc:"Jingle navideño de 30 segundos. Para Navidad y fin de año."},
 {id:"fiesta",name:"Fiesta alegre",desc:"Marimba y ritmo liviano. Para novedades y promos.",bpm:118,bar:4,root:72,style:"offbeat",lead:"mar",
  prog:[1,5,6,4,1,5,4,1],
  mel:[[[5,.5],[5,.5],[6,.5],[5,.5],[3,1],[1,1]],[[2,.5],[2,.5],[3,.5],[2,.5],[0,1],[2,1]],[[3,.5],[3,.5],[4,.5],[3,.5],[1,1],[3,1]],[[4,1],[3,1],[2,1],[0,1]],
@@ -2639,18 +2650,18 @@ var HMP=HMP||{};
 function nthSun(y,m,n){var d=new Date(y,m,1);while(d.getDay()!==0)d.setDate(d.getDate()+1);d.setDate(d.getDate()+7*(n-1));return d;}
 function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
 var OCCS=[
- {id:"cumple",n:"Cumpleaños",bg:"#EBDDF1",pal:"lila",mus:"cumple",t1:"¡Feliz cumple!",t2:"Todo para tu fiesta",stk:[["globos",.2,.2,1.2],["torta",.8,.22,1],["gorro",.5,.12,.9]]},
+ {id:"cumple",n:"Cumpleaños",bg:"#EBDDF1",pal:"lila",mus:"f_cumple",t1:"¡Feliz cumple!",t2:"Todo para tu fiesta",stk:[["globos",.2,.2,1.2],["torta",.8,.22,1],["gorro",.5,.12,.9]]},
  {id:"madre",n:"Día de la Madre",bg:"#FCEEE2",pal:"durazno",mus:"romantica",t1:"Feliz Día de la Madre",t2:"Con todo el amor",stk:[["corazones",.2,.2,1.1],["flor",.8,.22,1],["mono",.5,.12,.9]],date:function(y){return nthSun(y,9,3);}},
  {id:"padre",n:"Día del Padre",bg:"#E8F1FB",pal:"celeste",mus:"dulce",t1:"Feliz Día del Padre",t2:"Un detalle para papá",stk:[["corbata",.25,.2,1.1],["regalo",.78,.22,1]],date:function(y){return nthSun(y,5,3);}},
- {id:"nino",n:"Día del Niño",bg:"#FAEDC3",pal:"crema",mus:"fiestapop",t1:"¡Feliz Día del Niño!",t2:"Para festejar a lo grande",stk:[["globos",.2,.2,1.1],["patito",.78,.22,1],["arcoiris",.5,.12,1]],date:function(y){return nthSun(y,7,3);}},
- {id:"navidad",n:"Navidad",bg:"#E6F4EC",pal:"menta",mus:"navidad",t1:"¡Feliz Navidad!",t2:"Con cariño, Fabiola Cotillón",stk:[["arbol",.2,.2,1.1],["campana",.78,.22,1],["santa",.5,.12,.9]],date:function(y){return new Date(y,11,25);}},
- {id:"anio",n:"Año Nuevo",bg:"#E8F1FB",pal:"celeste",mus:"aplausos",t1:"¡Feliz año nuevo!",t2:"Gracias por acompañarnos",stk:[["confeti",.5,.14,1.2],["globos",.2,.22,1]],date:function(y){return new Date(y,0,1);}},
+ {id:"nino",n:"Día del Niño",bg:"#FAEDC3",pal:"crema",mus:"f_acordes",t1:"¡Feliz Día del Niño!",t2:"Para festejar a lo grande",stk:[["globos",.2,.2,1.1],["patito",.78,.22,1],["arcoiris",.5,.12,1]],date:function(y){return nthSun(y,7,3);}},
+ {id:"navidad",n:"Navidad",bg:"#E6F4EC",pal:"menta",mus:"f_navinfantil",t1:"¡Feliz Navidad!",t2:"Con cariño, Fabiola Cotillón",stk:[["arbol",.2,.2,1.1],["campana",.78,.22,1],["santa",.5,.12,.9]],date:function(y){return new Date(y,11,25);}},
+ {id:"anio",n:"Año Nuevo",bg:"#E8F1FB",pal:"celeste",mus:"f_energica",t1:"¡Feliz año nuevo!",t2:"Gracias por acompañarnos",stk:[["confeti",.5,.14,1.2],["globos",.2,.22,1]],date:function(y){return new Date(y,0,1);}},
  {id:"valentin",n:"San Valentín",bg:"#FCEEE2",pal:"durazno",mus:"romantica",t1:"Feliz San Valentín",t2:"Un detalle con amor",stk:[["corazon",.22,.2,1.2],["corazones",.78,.22,1]],date:function(y){return new Date(y,1,14);}},
  {id:"pascua",n:"Pascuas",bg:"#FAEDC3",pal:"crema",mus:"primavera",t1:"¡Felices Pascuas!",t2:"Con mucho cariño",stk:[["huevo",.22,.2,1.1],["conejo",.78,.22,1]],date:function(y){return easter(y);}},
  {id:"primavera",n:"Primavera",bg:"#E6F4EC",pal:"menta",mus:"primavera",t1:"¡Llegó la primavera!",t2:"Flores, colores y alegría",stk:[["flor",.2,.2,1.1],["mariposa",.8,.22,1],["sol",.5,.12,.9]],date:function(y){return new Date(y,8,21);}},
- {id:"amigo",n:"Día del Amigo",bg:"#E6F4EC",pal:"menta",mus:"fiestapop",t1:"¡Feliz Día del Amigo!",t2:"Para compartir y festejar",stk:[["globos",.2,.2,1.1],["regalo",.78,.22,1]],date:function(y){return new Date(y,6,20);}},
- {id:"hallo",n:"Halloween",bg:"#EBDDF1",pal:"lila",mus:"fiestapop",t1:"¡Feliz Halloween!",t2:"Ideas para tu fiesta",stk:[["calabaza",.2,.2,1.1],["fantasma",.78,.22,1],["bruja",.5,.12,.9]],date:function(y){return new Date(y,9,31);}},
- {id:"promo",n:"Promo del día",bg:"#E6F4EC",pal:"menta",mus:"aplausos",t1:"¡Promo del día!",t2:"Consultá por WhatsApp",stk:[["porc",.22,.2,1.1],["etiqueta",.78,.22,1]]}
+ {id:"amigo",n:"Día del Amigo",bg:"#E6F4EC",pal:"menta",mus:"f_aventura",t1:"¡Feliz Día del Amigo!",t2:"Para compartir y festejar",stk:[["globos",.2,.2,1.1],["regalo",.78,.22,1]],date:function(y){return new Date(y,6,20);}},
+ {id:"hallo",n:"Halloween",bg:"#EBDDF1",pal:"lila",mus:"f_comica",t1:"¡Feliz Halloween!",t2:"Ideas para tu fiesta",stk:[["calabaza",.2,.2,1.1],["fantasma",.78,.22,1],["bruja",.5,.12,.9]],date:function(y){return new Date(y,9,31);}},
+ {id:"promo",n:"Promo del día",bg:"#E6F4EC",pal:"menta",mus:"f_energica",t1:"¡Promo del día!",t2:"Consultá por WhatsApp",stk:[["porc",.22,.2,1.1],["etiqueta",.78,.22,1]]}
 ];
 function photoFor(p,i){var AC2=["#F8DFCB","#C9DAF3","#D1EADD","#CAB4E0","#FAEDC3"];return mkPhoto({p:p},p.n,{cat:catName(p),badge:!!(p.ad&&daysAgo(p.ad)<=45),accent:AC2[(i||0)%5],sub:p.c==="pinatas"?"Consultá tamaño y entrega":"Consultá colores y disponibilidad"});}
 function useTrack(id){trackBuf(id).then(function(buf){if(!buf)return;var T=TRACKS.filter(function(t){return t.id===id;})[0];S.music={buf:buf,name:T?T.name:"",id:id};var mn=$("musn");if(mn){mn.textContent=S.music.name;$("musx").hidden=false;}renderMusic();renderAudioTrack();});}
@@ -2759,6 +2770,7 @@ var PLANTS=[
 var MESES={"Año Nuevo":[12,1],"Navidad · estilo del video":[11,12],"Gracias por elegirnos":[12,1],"San Valentín":[1,2],"Pascuas":[3,4],"Día del Padre":[5,6],"Día del Niño":[7,8],"Primavera":[8,9,10],"Día de la Madre":[9,10],"Halloween":[9,10],"Cumpleaños feliz":[1,2,3,4,5,6,7,8,9,10,11,12]};
 var GORD=["Fotos y comunicados","Para esta época","Vitrinas","Historias de catálogo","Todo lo que ofrecemos","Combos y packs","Saludos y fechas","Agradecimientos","Promos y avisos","Más"];
 PLANTS.forEach(function(o){if(o.g)return;var n=o.n;o.g=/^Vitrina/.test(n)?"Vitrinas":/^Historias/.test(n)?"Historias de catálogo":/^Todo lo que/.test(n)?"Todo lo que ofrecemos":/^(Combo|Pack)/.test(n)?"Combos y packs":/^(Producto|Oferta|Lanzamiento|Lista|Horarios|Pedidos|Sorteo|Novedades)/.test(n)?"Promos y avisos":/^(Gracias)/.test(n)?"Agradecimientos":/^(Cumpleaños|Navidad)/.test(n)?"Saludos y fechas":"Más";});
+(function(M){PLANTS.forEach(function(o){if(M[o.n])o.mus=M[o.n];});})({"Vitrina · Cumpleaños": "f_cumple", "Cumpleaños": "f_cumple", "Cumpleaños feliz": "f_cumple", "Combo de cumpleaños": "f_cumple", "Vitrina · Infantil": "f_acordes", "Historias · Fiestas infantiles": "f_acordes", "Día del Niño": "f_acordes", "Vitrina · Globos": "f_acordes", "Pascuas": "f_acordes", "Navidad · estilo del video": "f_navinfantil", "Año Nuevo": "f_energica", "Vitrina · Oferta": "f_energica", "Oferta relámpago": "f_energica", "Producto del día": "f_energica", "Vitrina · Noche": "f_energica", "Sorteo": "f_aventura", "Vitrina · Confeti": "f_aventura", "Historias del catálogo · Variado": "f_aventura", "Lanzamiento de producto": "f_guitarra", "Vitrina · Crema": "f_guitarra", "Vitrina · Nombres": "f_guitarra", "Todo lo que ofrecemos · 2": "f_guitarra", "Pedidos por WhatsApp": "f_guitarra", "Día del Padre": "f_guitarra", "Gracias por elegirnos": "f_guitarra", "Combo de decoración": "f_guitarra", "Vitrina · Torta y mesa dulce": "f_cocina", "Pack para la mesa dulce": "f_cocina", "Vitrina · Primavera": "f_ukefeliz", "Vitrina · Decoración": "f_ukefeliz", "Vitrina · Mar": "f_ukefeliz", "Historias · Colores de primavera": "f_ukefeliz", "Primavera": "f_ukefeliz", "Vitrina · Piñatas": "f_comica", "Vitrina · Marcos selfie": "f_comica", "Antes y después": "f_comica", "Halloween": "f_comica"});
 PLANTS=PLANTS.filter(function(o){return o.vit;}).concat(PLANTS.filter(function(o){return !o.vit;}));
 function tplClean(a){a.forEach(function(sc){sc.deco="ninguna";sc.stk=[];sc.fx="ninguno";if(sc.kind==="title"&&!sc.logo&&sc.t2.text.trim())sc.card=true;});return a;}
 function plantStart(o){
@@ -2780,6 +2792,14 @@ function tplPreview(o,user){
   if(user){newVideo("catalogo");var A=utAll();if(A[user]){try{des(A[user].data);renderAll();hist=[];hi=-1;snap();seekScene(0);}catch(e){}}}else plantStart(o);
   AUTO_ON=false;$("tplDel").hidden=!user;
   (function(){var w=$("tplFm");w.innerHTML="";[["9:16","Vertical (celular)"],["4:5","Cuadrado 4:5"],["16:9","Pantalla del local"]].forEach(function(f){var b=el("button","chip",f[1]);b.type="button";b.setAttribute("aria-pressed",String(S.fmt===f[0]));b.onclick=function(){stopPlay();S.sound=f[0]!=="16:9";try{$("snd").checked=S.sound;}catch(e){}setFmt(f[0]);try{refresh();}catch(e){}Array.prototype.forEach.call(w.children,function(c){c.setAttribute("aria-pressed",String(c===b));});setTimeout(function(){try{if(PVT)play(0);}catch(e){}},300);};w.appendChild(b);});})();
+  (function(){var w=$("tplFm");var sel=document.createElement("select");sel.className="chip";sel.setAttribute("aria-label","Música del video");sel.style.cssText="flex:none;max-width:210px";
+    function op(p,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;p.appendChild(o);}
+    op(sel,"plant","Música: la de la plantilla");op(sel,"none","Sin música");
+    var mi=TRACKS.filter(function(t){return t.mine;}),ot=TRACKS.filter(function(t){return !t.mine;});
+    if(mi.length){var g=document.createElement("optgroup");g.label="Mis sonidos";mi.forEach(function(t){op(g,t.id,t.name);});sel.appendChild(g);}
+    var g2=document.createElement("optgroup");g2.label="Música del editor";ot.forEach(function(t){op(g2,t.id,t.name);});sel.appendChild(g2);
+    sel.onchange=function(){var v=sel.value;stopPlay();if(v==="none"){S.music=null;try{$("musn").textContent="Sin música";$("musx").hidden=true;}catch(e){}renderMusic();}else if(v==="plant"){if(o.mus)useTrack(o.mus);else{S.music=null;try{$("musn").textContent="Sin música";$("musx").hidden=true;}catch(e){}renderMusic();}}else useTrack(v);setTimeout(function(){try{if(PVT)play(0);}catch(e){}},500);};
+    w.appendChild(sel);})();
   $("tplbn").textContent=user||o.n;document.body.classList.add("tplprev");
   setTimeout(function(){try{if(PVT)play(0);}catch(e){}},700);
 }
