@@ -3,6 +3,7 @@
   "short_name": "Videos Fabiola",
   "description": "Armá videos para estados de WhatsApp y la pantalla del local con los productos del catálogo.",
   "lang": "es-AR",
+  "id": "/editor-videos/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
