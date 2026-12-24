@@ -680,7 +680,7 @@ input[type=text],input[type=search],input[type=number],textarea,select{-webkit-u
       </fieldset>
       <fieldset class="fs"><legend>Música</legend>
         <div class="row">
-          <label class="btn sm" style="margin:0;cursor:pointer">＋ Agregar mi propia música<input type="file" id="mus" accept="audio/*" hidden></label>
+          <label class="btn sm" style="margin:0;cursor:pointer">＋ Agregar mi propia música<input type="file" id="mus" hidden></label>
           <span class="msg" id="musn">Sin música</span>
           <button class="btn ghost sm" id="musx" hidden>Quitar</button>
         </div>
@@ -2926,7 +2926,7 @@ HMP.stk=function(b){
 HMP.mus=function(b){
   b.appendChild(el("p","hm-txt","Escuchá las melodías. Con \"Usar en un video nuevo\" se arma un video con esa música."));
   var up=el("label","btn sm","＋ Agregar mi propia música");up.style.cssText="cursor:pointer;display:inline-block;margin-bottom:10px";
-  var uf=el("input");uf.type="file";uf.accept="audio/*";uf.hidden=true;
+  var uf=el("input");uf.type="file";uf.hidden=true;
   uf.onchange=function(){var f=uf.files&&uf.files[0];if(!f)return;newVideo("catalogo");try{var dt=new DataTransfer();dt.items.add(f);$("mus").files=dt.files;$("mus").dispatchEvent(new Event("change"));}catch(e){}};
   up.appendChild(uf);b.appendChild(up);
   var box=el("div","musl");b.appendChild(box);
