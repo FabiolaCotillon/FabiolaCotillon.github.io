@@ -2808,6 +2808,7 @@ function plantStart(o){
   if(o.auto){autoNovedades();return;}
   newVideo("catalogo");if(PAL[o.pal])S.pal=o.pal;
   var end=S.scenes[S.scenes.length-1];S.conf=false;if(o.et&&!o.noEnd){end.t1.text=o.et[0];end.t2.text=o.et[1]||"";end.t3.text=o.et[2]||"";end.logo="uni";end.card=true;}S.scenes=(o.keep?o.b():tplClean(o.b()));if(!o.noEnd)S.scenes=S.scenes.concat([end]);if(o.fmt&&S.fmt!==o.fmt)setFmt(o.fmt);if(o.keep&&o.et){var dd=S.scenes[0].deco;end.deco=dd;}S.sel=0;
+  S.scenes.forEach(function(x){x.sfx="ninguno";});S.sfxVol=.4;
   bgCache=null;try{syncUI();}catch(e){}
   S.subs=(o.subs||[]).map(function(x){return {a:x[0],b:x[1],t:x[2]};});S.subOn=true;try{subsUI();$("subon").checked=true;}catch(e){}
   if(o.subs)setTimeout(function(){toast("Los subtítulos se cambian en Audio: tocá una línea y escribí.");},900);
