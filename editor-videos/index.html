@@ -2339,10 +2339,39 @@ function renderTrack(T){
 }
 function fileTrack(T){var c=audioCtx();if(!c)return Promise.reject(new Error("sin audio"));return fetch(T.file).then(function(r){if(!r.ok)throw new Error("no");return r.arrayBuffer();}).then(function(ab){return new Promise(function(ok,no){c.decodeAudioData(ab,ok,no);});});}
 function trackBuf(id){
-  if(!TRACKBUF[id]){var T=TRACKS.filter(function(x){return x.id===id;})[0];if(!T)return Promise.resolve(null);TRACKBUF[id]=(T.file?fileTrack(T):renderTrack(T)).catch(function(){TRACKBUF[id]=null;return null;});}
+  if(!TRACKBUF[id]){var T=TRACKS.filter(function(x){return x.id===id;})[0];if(!T)return Promise.resolve(null);TRACKBUF[id]=(T.mine?audioCtx().decodeAudioData(T.ab.slice(0)):T.file?fileTrack(T):renderTrack(T)).catch(function(){TRACKBUF[id]=null;return null;});}
   return TRACKBUF[id];
 }
 function stopPreview(){if(PREV){try{PREV.stop();}catch(e){}PREV=null;}if(PREVID){PREVID=null;renderMusic();if(window.__hmRe)window.__hmRe();}}
+/* ===== mis sonidos: se guardan en el dispositivo y, con la sincronización activa, en todos ===== */
+function myList(){return TRACKS.filter(function(t){return t.mine;});}
+function mySave(){return idbSet("myMus",myList().map(function(t){return {id:t.id,name:t.name,type:t.type,ab:t.ab};})).catch(function(){});}
+function myAdd(o){if(TRACKS.some(function(t){return t.id===o.id;}))return;TRACKS.unshift({id:o.id,name:o.name,desc:"Mi música",mine:true,type:o.type||"audio/mpeg",ab:o.ab});}
+function myLoad(){idbGet("myMus").then(function(a){(a||[]).slice().reverse().forEach(myAdd);renderMusic();}).catch(function(){});}
+function b64(ab){var u=new Uint8Array(ab),s="",i;for(i=0;i<u.length;i+=30000)s+=String.fromCharCode.apply(null,u.subarray(i,i+30000));return btoa(s);}
+function unb64(t){var s=atob(t),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+function myPush(T){
+  if(!SY.on||!SY.user||!SY.db||!T||!T.ab)return;
+  if(T.ab.byteLength>5e6)return;
+  var t=b64(T.ab),n=Math.ceil(t.length/600000),col=SY.db.collection("editorVideos"),i;
+  for(i=0;i<n;i++)col.doc("mc_"+T.id+"_"+i).set({d:t.slice(i*600000,(i+1)*600000)}).catch(syncErr);
+  col.doc("m_"+T.id).set({name:T.name,type:T.type,n:n,ts:Date.now()}).catch(syncErr);
+}
+function myPull(id,d){
+  var tid=id.slice(2);if(TRACKS.some(function(t){return t.id===tid;}))return;
+  var col=SY.db.collection("editorVideos"),ps=[],i;
+  for(i=0;i<(d.n||0);i++)ps.push(col.doc("mc_"+tid+"_"+i).get());
+  Promise.all(ps).then(function(r){
+    var txt=r.map(function(x){return x.exists?x.data().d:"";}).join("");if(!txt)return;
+    myAdd({id:tid,name:d.name,type:d.type,ab:unb64(txt).buffer});mySave();renderMusic();
+  }).catch(function(){});
+}
+function myDel(id){
+  var i=TRACKS.findIndex(function(t){return t.id===id;});if(i<0)return;
+  if(S.music&&S.music.id===id){S.music=null;$("musn").textContent="Sin música";$("musx").hidden=true;}
+  TRACKS.splice(i,1);delete TRACKBUF[id];stopPreview();mySave();renderMusic();
+  if(SY.on&&SY.user&&SY.db){var col=SY.db.collection("editorVideos");col.doc("m_"+id).get().then(function(x){var n=x.exists?x.data().n:0;col.doc("m_"+id).delete();for(var k=0;k<n;k++)col.doc("mc_"+id+"_"+k).delete();}).catch(function(){});}
+}
 function renderMusic(){
   var box=$("musl");if(!box)return;box.innerHTML="";
   TRACKS.forEach(function(T){
@@ -2357,7 +2386,9 @@ function renderMusic(){
       b2.textContent="Preparando…";var buf=await trackBuf(T.id);if(!buf){renderMusic();return;}
       S.music={buf:buf,name:T.name,id:T.id};$("musn").textContent=T.name;$("musx").hidden=false;renderMusic();
     };
-    bt.appendChild(b1);bt.appendChild(b2);row.appendChild(bt);box.appendChild(row);
+    bt.appendChild(b1);bt.appendChild(b2);
+    if(T.mine){var b3=el("button","chip","Borrar");b3.type="button";b3.onclick=function(){if(b3.dataset.s!=="1"){b3.dataset.s="1";b3.textContent="¿Seguro?";return;}myDel(T.id);};bt.appendChild(b3);}
+    row.appendChild(bt);box.appendChild(row);
   });
   try{renderAudioTrack();}catch(e){}
 }
@@ -2764,6 +2795,7 @@ HMP.prods=function(b){
 
 
 /* ===== sincronizar entre dispositivos (Firebase de la caja) ===== */
+try{myLoad();}catch(e){}
 var SY={on:false,ready:false,user:null,err:"",db:null,devId:"",lastPush:0,unsub:null,state:"off"};
 try{SY.devId=localStorage.getItem("fabDevId")||("d"+Math.random().toString(36).slice(2,9));localStorage.setItem("fabDevId",SY.devId);}catch(e){SY.devId="d"+Math.random().toString(36).slice(2,9);}
 var SYRULE="match /editorVideos/{doc} {\n  allow read, write: if request.auth != null;\n}";
@@ -2805,6 +2837,7 @@ function syncAttach(){
           try{var data=JSON.parse(d.json);}catch(e){return;}
           idbSet("auto",{ts:d.ts,data:data,blobs:{},thumb:d.thumb||"",n:d.n||0}).then(function(){try{localStorage.setItem("fabVideoAutoMeta",JSON.stringify({ts:d.ts,n:d.n||0}));}catch(e){}if(!$("home").hidden)homeShow();});
         });
+      }else if(id.indexOf("m_")===0&&d.name){myPull(id,d);
       }else if(id.indexOf("p_")===0&&d.name){
         var A=projAll(),l=A[d.name];
         if(!l||(d.ts>(l.ts||0)+500)){try{A[d.name]={ts:d.ts,data:JSON.parse(d.json)};SY.nopush=true;projWrite(A);SY.nopush=false;chg=true;}catch(e){}}
@@ -3959,7 +3992,9 @@ $("musv").oninput=function(){S.musVol=this.value/100;};
 $("vvol").oninput=function(){S.voiceVol=this.value/100;};$("svol").oninput=function(){S.sfxVol=this.value/100;};$("cta").onchange=function(){S.cta=this.checked;refresh();};
 $("mus").onchange=async function(){
   var f=this.files&&this.files[0];this.value="";if(!f)return;
-  try{var ctx=audioCtx();var buf=await ctx.decodeAudioData(await f.arrayBuffer());S.music={buf:buf,name:f.name,id:""};renderMusic();$("musn").textContent=f.name.slice(0,34);$("musx").hidden=false;}
+  try{var ctx=audioCtx();var ab=await f.arrayBuffer(),id="u"+Date.now().toString(36),nm=f.name.replace(/\.[^.]+$/,"").slice(0,40);
+    var buf=await ctx.decodeAudioData(ab.slice(0));myAdd({id:id,name:nm,type:f.type,ab:ab});TRACKBUF[id]=Promise.resolve(buf);mySave();myPush(TRACKS[0]);
+    S.music={buf:buf,name:nm,id:id};renderMusic();$("musn").textContent=nm;$("musx").hidden=false;}
   catch(e){$("musn").textContent="No se pudo leer ese audio. Probá con un mp3 o m4a.";}
 };
 $("musx").onclick=function(){S.music=null;$("musn").textContent="Sin música";this.hidden=true;renderMusic();};
