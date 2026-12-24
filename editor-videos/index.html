@@ -1433,6 +1433,12 @@ var SCALE=[0,2,4,5,7,9,11];
 function mnote(root,deg){var d=deg-1,o=Math.floor(d/7),i=((d%7)+7)%7;return root+SCALE[i]+12*o;}
 function mhz(m){return 440*Math.pow(2,(m-69)/12);}
 var TRACKS=[
+{id:"f_pop",file:"musica/fiesta-pop.mp3",name:"Fiesta pop",desc:"Bombo, aplausos y campanitas. Alegre y bailable."},
+{id:"f_samba",file:"musica/samba-marimba.mp3",name:"Samba con marimba",desc:"Ritmo de carnaval con tambores y marimba."},
+{id:"f_synth",file:"musica/synth-dance.mp3",name:"Sintetizador de fiesta",desc:"Arpegios rápidos y redoble. Para ofertas y sorteos."},
+{id:"f_uku",file:"musica/ukulele-verano.mp3",name:"Ukulele de verano",desc:"Rasgueo suave con silbido de flauta."},
+{id:"f_piano",file:"musica/piano-swing.mp3",name:"Piano con swing",desc:"Piano y escobillas. Festivo y elegante."},
+{id:"f_vals",file:"musica/vals-circo.mp3",name:"Vals de circo",desc:"Caja de música en tres tiempos. Tierna y alegre."},
 {id:"fiesta",name:"Fiesta alegre",desc:"Marimba y ritmo liviano. Para novedades y promos.",bpm:118,bar:4,root:72,style:"offbeat",lead:"mar",
  prog:[1,5,6,4,1,5,4,1],
  mel:[[[5,.5],[5,.5],[6,.5],[5,.5],[3,1],[1,1]],[[2,.5],[2,.5],[3,.5],[2,.5],[0,1],[2,1]],[[3,.5],[3,.5],[4,.5],[3,.5],[1,1],[3,1]],[[4,1],[3,1],[2,1],[0,1]],
@@ -1544,8 +1550,9 @@ function renderTrack(T){
     return out;
   });
 }
+function fileTrack(T){var c=audioCtx();if(!c)return Promise.reject(new Error("sin audio"));return fetch(T.file).then(function(r){if(!r.ok)throw new Error("no");return r.arrayBuffer();}).then(function(ab){return new Promise(function(ok,no){c.decodeAudioData(ab,ok,no);});});}
 function trackBuf(id){
-  if(!TRACKBUF[id]){var T=TRACKS.filter(function(x){return x.id===id;})[0];if(!T)return Promise.resolve(null);TRACKBUF[id]=renderTrack(T).catch(function(){TRACKBUF[id]=null;return null;});}
+  if(!TRACKBUF[id]){var T=TRACKS.filter(function(x){return x.id===id;})[0];if(!T)return Promise.resolve(null);TRACKBUF[id]=(T.file?fileTrack(T):renderTrack(T)).catch(function(){TRACKBUF[id]=null;return null;});}
   return TRACKBUF[id];
 }
 function stopPreview(){if(PREV){try{PREV.stop();}catch(e){}PREV=null;}if(PREVID){PREVID=null;renderMusic();if(window.__hmRe)window.__hmRe();}}
