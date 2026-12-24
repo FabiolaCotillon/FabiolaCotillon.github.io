@@ -3729,6 +3729,15 @@ function renderEditor(){
   if(!s){w.appendChild(el("p","hint","Todavía no hay escenas. Elegí productos a la izquierda o sumá un texto desde \"Más escenas\"."));return;}
   var h2=el("h2","","Escena "+(S.sel+1)+" de "+S.scenes.length+" · "+sceneLabel(s));h2.dataset.sec="all";w.appendChild(h2);
   var stb=el("button","btn ghost sm","Guardar esta escena como foto");stb.type="button";stb.style.margin="0 0 10px";stb.dataset.sec="all";stb.onclick=saveStill;w.appendChild(stb);
+  (function(){
+    var bx=el("div","fs");bx.dataset.sec="all";bx.style.cssText="padding:10px 12px;margin:0 0 10px;border:2px solid var(--line);border-radius:16px";
+    var cur=s.sfx||(s.kind==="photo"?"popcampana":s.kind==="end"?"final":"campana");
+    bx.appendChild(fld("Sonido al pasar a esta escena",selectEl(SFX,S.sound?cur:"ninguno",function(v){if(v!=="ninguno")S.sound=true;s.sfx=v;$("snd").checked=S.sound;refresh();renderEditor();})));
+    var r=el("div","bt");
+    var b1=el("button","chip","Quitar de todas las escenas");b1.type="button";b1.onclick=function(){S.scenes.forEach(function(x){x.sfx="ninguno";});renderEditor();refresh();toast("Sin sonido al pasar de escena");};
+    var b2=el("button","chip",S.sound?"Apagar todos los sonidos":"Encender los sonidos");b2.type="button";b2.onclick=function(){S.sound=!S.sound;$("snd").checked=S.sound;renderEditor();toast(S.sound?"Sonidos encendidos":"Sonidos apagados");};
+    r.appendChild(b1);r.appendChild(b2);bx.appendChild(r);w.appendChild(bx);
+  })();
   w.appendChild(fld("Duración",rangeEl(1,15,.5,s.dur,function(v){s.dur=v;refresh();},function(v){return fmtS(v)+" segundos";})));
   if(s.kind==="title"){var cdi=el("input");cdi.type="date";cdi.value=s.cd||"";cdi.onchange=function(){s.cd=cdi.value||"";renderEditor();refresh();};var cdw=fld("Cuenta regresiva hasta (el título dice solo cuántos días faltan)",cdi);if(s.cd){var cdx=el("button","chip","Quitar cuenta regresiva");cdx.type="button";cdx.onclick=function(){s.cd="";renderEditor();refresh();};cdw.appendChild(cdx);}w.appendChild(cdw);}
   var quick=el("div","quick");quick.dataset.sec="trans";
@@ -3882,7 +3891,6 @@ function renderEditor(){
   var bP=el("button","chip","Pegar estilo");bP.type="button";bP.disabled=!STYLECB;bP.onclick=function(){applyStyle(s,STYLECB);renderEditor();refresh();replayScene();toast("Estilo pegado");};
   var bA=el("button","chip","Usar en todas");bA.type="button";bA.title="Aplica el estilo de esta escena a todas las demás";bA.onclick=function(){var st=styleOf(s);S.scenes.forEach(function(x){if(x!==s)applyStyle(x,st);});renderEditor();refresh();toast("Estilo aplicado a todas");};
   cs.appendChild(bC);cs.appendChild(bP);cs.appendChild(bA);quick.appendChild(cs);
-  quick.appendChild(fld("Sonido al aparecer",selectEl(SFX,s.sfx||"campana",function(v){s.sfx=v;refresh();})));
   if(S.music)quick.appendChild(fld("Volumen de la música en esta escena",rangeEl(0,100,5,s.mvol==null?100:s.mvol,function(v){s.mvol=v;},function(v){return v+"%";})));
   w.appendChild(quick);
   w.appendChild(stickersEditor(s));
