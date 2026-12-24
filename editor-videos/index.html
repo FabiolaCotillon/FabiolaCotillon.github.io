@@ -82,6 +82,14 @@ video{width:100%;max-height:60vh;border-radius:14px;background:#000}
 .bt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 
 /* ===== tipografías y chips ===== */
+.ltgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.ltile{font:inherit;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0}
+.ltile i{display:grid;place-items:center;width:100%;height:58px;border-radius:9px;background:var(--soft);overflow:hidden}
+.ltile i img{max-width:88%;max-height:88%;object-fit:contain}.ltile i svg{width:26px;height:26px;color:var(--tx)}
+.ltile span{font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ltile[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.ttabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px;border-bottom:2px solid var(--line)}.ttabs .chip{flex:0 0 auto}
+.ltup i{border:2px dashed var(--line);background:transparent}
 #pals{gap:10px}#pals .sw{width:46px;height:46px;border-radius:50%}
 .pn-sty fieldset:first-of-type{border-color:var(--ac)}
 .fsx .sub{margin:12px 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--tx)}
@@ -89,6 +97,7 @@ video{width:100%;max-height:60vh;border-radius:14px;background:#000}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;max-height:230px;overflow:auto;padding:2px}
 fieldset.fs,.fpick{min-width:0}
 .fbtn{border-style:solid;font-family:inherit;font-size:19px;line-height:1.15;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 6px;cursor:pointer;min-height:48px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fgrid .fbtn{border:2px solid var(--line)!important;border-style:solid!important}.fgrid .fbtn[aria-pressed=true]{border-color:var(--ac)!important}
 .fbtn[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac);background:var(--soft)}
 .hm-chips{display:flex;flex-wrap:wrap;gap:8px}
 .hm-chip{font:inherit;font-weight:700;font-size:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:9px 15px;border-radius:999px;white-space:nowrap;cursor:pointer;box-shadow:var(--sh)}
@@ -748,7 +757,7 @@ function base(k,dur,trans,deco,sfx){return {id:UID++,kind:k,dur:dur,trans:trans,
 function T(text,o){return Object.assign({text:text||"",font:"Fredoka",size:1,color:"",fx:"normal",anim:"pop",dy:0,box:true},o||{});}
 function mkTitle(a,b,logo){var c=base("title",2.6,"fade","ninguna","campana");c.logo=logo?"fab":"";c.t1=T(a);c.t2=T(b,{anim:"subir"});return c;}
 function mkPhoto(src,cap,o){o=o||{};var c=base("photo",2.4,"tarjeta","ninguna","popcampana");Object.assign(c,{src:src,frame:"redondo",motion:"zoom",enter:"tarjeta",filter:"ninguno",float:true,cat:o.cat||"",badge:!!o.badge,accent:o.accent||"#F8DFCB",ratio:"tarjeta",cropZ:1,cropX:0,cropY:0});c.t1=T(cap,{anim:"subir",size:1.27,box:false});c.t2=T(o.sub||"",{anim:"fade",size:.9});return c;}
-function mkEnd(a,b,c2){var c=base("end",3.6,"fade","ninguna","final");c.logo="fab";c.pillCol="menta";c.t1=T(a);c.t2=T(b,{anim:"subir"});c.t3=T(c2==null?PILL:c2,{anim:"pop"});c.t4=T("Entre Ríos 118 · Mendoza\nfabiolacotillon.com.ar",{anim:"fade",size:.8});return c;}
+function mkEnd(a,b,c2){var c=base("end",3.6,"fade","ninguna","final");c.logo="uni";c.pillCol="menta";c.t1=T(a);c.t2=T(b,{anim:"subir"});c.t3=T(c2==null?PILL:c2,{anim:"pop"});c.t4=T("Entre Ríos 118 · Mendoza\nfabiolacotillon.com.ar",{anim:"fade",size:.8});return c;}
 function mkPromo(){var c=base("promo",3,"zoom","ninguna","popcampana");c.t1=T("Promo",{size:1});c.t2=T("Escribí acá el detalle de la promo",{anim:"subir"});c.t3=T("Escribí hasta cuándo",{anim:"pop"});return c;}
 function mkQR(url,a,b){var c=base("qr",4,"zoom","ninguna","campana");c.url=url;c.t1=T(a);c.t2=T(b,{anim:"subir"});return c;}
 function mkPrecios(){var c=base("precios",5,"tarjeta","ninguna","campana");c.list=[];c.t1=T("Precios",{anim:"pop"});return c;}
@@ -2122,7 +2131,7 @@ function brandApply(){
   var b=brandLoad();if(!b)return;
   if(PAL[b.pal])S.pal=b.pal;if(b.toldo!=null)S.toldo=b.toldo;if(b.footer!=null)S.footer=b.footer;
   var e=null;for(var i=S.scenes.length-1;i>=0;i--)if(S.scenes[i].kind==="end"){e=S.scenes[i];break;}
-  if(e&&b.end){["t1","t2","t3","t4"].forEach(function(k){if(b.end[k]!=null)e[k].text=b.end[k];});if(b.logo!=null)e.logo=b.logo;}
+  if(e&&b.end){["t1","t2","t3","t4"].forEach(function(k){if(b.end[k]!=null)e[k].text=b.end[k];});}
 }
 function brandUI(){var b=brandLoad();$("brandClr").hidden=!b;$("brandMsg").textContent=b?"Se aplica a cada video nuevo":"";}
 $("brandSave").onclick=function(){
@@ -2793,7 +2802,7 @@ function fontPicker(t){
 function chipRow(opts,val,on){var r=el("div","bt");opts.forEach(function(o){var b=el("button","chip",o[1]);b.type="button";b.setAttribute("aria-pressed",String(o[0]===val));b.onclick=function(){r.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false");});b.setAttribute("aria-pressed","true");on(o[0]);};r.appendChild(b);});return r;}
 function textEditor(t,title,opts){
   opts=opts||{};
-  var fs=el("fieldset","fs fsx");fs.appendChild(el("legend","",esc(title)));
+  var fs=el("fieldset","fs fsx");fs._t=t;fs.appendChild(el("legend","",esc(title)));
   if(!opts.style){var ta=el("textarea");ta.rows=opts.rows||2;ta.value=t.text;ta.maxLength=140;ta.oninput=function(){t.text=ta.value;refresh();};
   fs.appendChild(ta);}
   fs.appendChild(el("h4","sub","Letra"));fs.appendChild(fontPicker(t));
@@ -2851,7 +2860,7 @@ function chipList(items,labelF,onDel){
   return w;
 }
 function textSimple(t,title,rows){
-  var d=el("div");d.appendChild(el("label","",esc(title)));
+  var d=el("div");d._t=t;d._ttl=title;d.appendChild(el("label","",esc(title)));
   var ta=el("textarea");ta.rows=rows||2;ta.value=t.text;ta.maxLength=140;ta.oninput=function(){t.text=ta.value;refresh();};d.appendChild(ta);return d;
 }
 function logoOpts(){var o=[["","Sin logo"],["fab","Fabiola (nombre)"],["uni","Unicornio"]];LOGOS.forEach(function(l){o.push([l.id,l.name]);});return o;}
@@ -2867,27 +2876,40 @@ function addLogo(f){
 }
 function logoEl(s){
   var w=el("div");w.dataset.sec="logo";
-  w.appendChild(fld("Logo",selectEl(logoOpts(),s.logo||"",function(v){s.logo=v;logoNeed(v).then(function(){refresh();});renderEditor();refresh();replayScene();})));
-  var lab=el("label","btn ghost sm","Subir mi logo (PNG sin fondo)");lab.style.cssText="cursor:pointer;margin-top:6px;display:inline-block";
+  var grid=el("div","ltgrid");
+  function tile(id,name,src,bg){
+    var b=el("button","ltile");b.type="button";b.title=name;b.setAttribute("aria-pressed",String((s.logo||"")===id));
+    var i=el("i");if(bg)i.style.background=bg;if(src){var im=el("img");im.src=src;im.alt="";i.appendChild(im);}else i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>';
+    b.appendChild(i);b.appendChild(el("span","",esc(name)));
+    b.onclick=function(){s.logo=id;if(id)logoNeed(id).then(function(){refresh();});renderEditor();refresh();replayScene();};grid.appendChild(b);
+  }
+  tile("","Sin logo","",null);
+  BUILTIN.forEach(function(x){tile(x[0],x[1].replace(/\s*\(.*\)/,""),x[2],x[0]==="uni"?"#B394C4":"#fff");});
+  LOGOS.forEach(function(l){tile(l.id,l.name,l.url,"#fff");});
+  var up=el("label","ltile ltup");up.style.cursor="pointer";up.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><span>Subir logo</span>';
   var f=el("input");f.type="file";f.accept="image/*";f.hidden=true;
   f.onchange=async function(){var fl=f.files&&f.files[0];f.value="";if(!fl)return;var l=await addLogo(fl);if(l){s.logo=l.id;await logoNeed(l.id);renderLogos();renderEditor();refresh();}};
-  lab.appendChild(f);w.appendChild(lab);
-  if(s.logo)w.appendChild(fld("Tamaño del logo",rangeEl(.4,1.6,.05,s.logoSize||1,function(v){s.logoSize=v;refresh();},function(v){return Math.round(v*100)+"%";})));
+  up.appendChild(f);grid.appendChild(up);
+  var fs0=el("fieldset","fs fsx");fs0.appendChild(el("legend","","Elegí el logo"));fs0.appendChild(grid);fs0.appendChild(el("p","hint","PNG sin fondo para subir el tuyo."));w.appendChild(fs0);
   if(s.logo){
+    var fs=el("fieldset","fs fsx");fs.appendChild(el("legend","","Opciones del logo elegido"));
+    fs.appendChild(el("h4","sub","Tamaño"));
+    fs.appendChild(rangeEl(.4,1.6,.05,s.logoSize||1,function(v){s.logoSize=v;refresh();},function(v){return Math.round(v*100)+"%";}));
+    fs.appendChild(el("h4","sub","Color"));
     var pf={get color(){return s.logoFill||"";},set color(v){s.logoFill=v;}};
-    w.appendChild(fld(s.logo==="uni"?"Color del unicornio (lila)":"Color del logo",colorEl(pf,function(){refresh();},"Original")));
+    fs.appendChild(fld(s.logo==="uni"?"Unicornio (lila)":"Color del logo",colorEl(pf,function(){refresh();},"Original")));
     if(s.logo==="uni"){
-      w.appendChild(checkEl("Con relleno amarillo",!s.logoNoY,function(v){s.logoNoY=!v;renderEditor();refresh();}));
-      if(!s.logoNoY){var pf2={get color(){return s.logoFill2||"";},set color(v){s.logoFill2=v;}};w.appendChild(fld("Color del relleno (amarillo)",colorEl(pf2,function(){refresh();},"Original")));}
+      fs.appendChild(checkEl("Con relleno amarillo",!s.logoNoY,function(v){s.logoNoY=!v;renderEditor();refresh();}));
+      if(!s.logoNoY){var pf2={get color(){return s.logoFill2||"";},set color(v){s.logoFill2=v;}};fs.appendChild(fld("Relleno (amarillo)",colorEl(pf2,function(){refresh();},"Original")));}
     }
-  }
-  if(s.logo){
-    w.appendChild(checkEl("Agregar borde (delineado)",!!s.logoOutline,function(v){s.logoOutline=v;renderEditor();refresh();}));
-    w.appendChild(fld("Sombra",selectEl([["ninguna","Sin sombra"],["suave","Suave"],["solida","Sólida"]],s.logoShadow||"ninguna",function(v){s.logoShadow=v;renderEditor();refresh();})));
+    fs.appendChild(el("h4","sub","Borde y sombra"));
+    fs.appendChild(chipRow([["ninguna","Sin sombra"],["suave","Sombra suave"],["solida","Sombra sólida"]],s.logoShadow||"ninguna",function(v){s.logoShadow=v;renderEditor();refresh();}));
+    fs.appendChild(checkEl("Agregar borde (delineado)",!!s.logoOutline,function(v){s.logoOutline=v;renderEditor();refresh();}));
     if(s.logoOutline||(s.logoShadow&&s.logoShadow!=="ninguna")){
       var pl={get color(){return s.logoLine||"";},set color(v){s.logoLine=v;}};
-      w.appendChild(fld("Color del borde y la sombra",colorEl(pl,function(){refresh();},"Violeta")));
+      fs.appendChild(fld("Color del borde y la sombra",colorEl(pl,function(){refresh();},"Violeta")));
     }
+    w.appendChild(fs);
   }
   return w;
 }
@@ -2971,11 +2993,11 @@ function renderEditor(){
     cT.appendChild(textSimple(s.t1,"Nombre del producto",2));
     cT.appendChild(textSimple(s.t2,"Texto debajo",2));
     var ci=el("input");ci.type="text";ci.value=s.cat;ci.maxLength=40;ci.oninput=function(){s.cat=ci.value;refresh();};
-    cT.appendChild(fld("Etiqueta de arriba (categoría)",ci));
+    var etq={};var fci=fld("Etiqueta de arriba (categoría)",ci);fci._t=etq;fci._ttl="Etiqueta y cartelito";cT.appendChild(fci);
     if(s.src&&s.src.p&&typeof s.src.p.p==="number")cE.appendChild(checkEl("Mostrar el precio en esta escena",s.price!=null?s.price:S.price,function(v){s.price=v;refresh();}));
     var chg=el("fieldset","fs");chg.appendChild(el("legend","","Cambiar de producto"));chg.appendChild(el("p","hint","Cambia la foto y el nombre. Los efectos y el resto quedan igual."));
     chg.appendChild(pickerEl(function(p){s.src={p:p};s.t1.text=p.n;s.cat=catName(p);s.price=null;renderEditor();refresh();seekScene(S.sel);toast("Producto cambiado");}));cE.appendChild(chg);
-    cT.appendChild(checkEl("Cartelito NUEVO",s.badge,function(v){s.badge=v;refresh();replayScene();}));
+    var cnw=checkEl("Cartelito NUEVO",s.badge,function(v){s.badge=v;refresh();replayScene();});cnw._t=etq;cT.appendChild(cnw);
     cT.appendChild(textEditor(s.t1,"Letra del nombre",{box:true,style:true}));
     cT.appendChild(textEditor(s.t2,"Letra del texto de abajo",{style:true}));
     var t2=el("div","two");
@@ -3012,7 +3034,7 @@ function renderEditor(){
     cT.appendChild(textEditor(s.t2,"Letra del texto de abajo",{style:true}));
     cT.appendChild(textEditor(s.t3,"Letra del botón",{style:true}));
     cT.appendChild(textEditor(s.t4,"Letra de la dirección",{style:true}));
-    cT.appendChild(fld("Color del botón",selectEl([["menta","Menta"],["durazno","Durazno"],["celeste","Celeste"],["lila","Lila"],["violeta","Violeta"]],s.pillCol||"menta",function(v){s.pillCol=v;refresh();})));
+    var fcb=fld("Color del botón",selectEl([["menta","Menta"],["durazno","Durazno"],["celeste","Celeste"],["lila","Lila"],["violeta","Violeta"]],s.pillCol||"menta",function(v){s.pillCol=v;refresh();}));fcb._t=s.t3;cT.appendChild(fcb);
   }else if(k==="promo"){
     cT.appendChild(textSimple(s.t1,"Texto grande (ej: el nombre de la promo)",1));
     cT.appendChild(textSimple(s.t2,"Detalle",2));
@@ -3052,6 +3074,16 @@ function renderEditor(){
     cT.appendChild(textEditor(s.t1,"Letra del título",{style:true}));
     cT.appendChild(textEditor(s.t2,"Letra del texto de abajo",{style:true}));
   }
+  (function(){
+    var kids=[].slice.call(cT.children),groups=[],map=new Map();
+    kids.forEach(function(n){var t=n._t||n;var g=map.get(t);if(!g){g={t:t,nodes:[],name:""};map.set(t,g);groups.push(g);}g.nodes.push(n);if(n._ttl&&!g.name)g.name=n._ttl;});
+    groups.forEach(function(g,i){if(!g.name)g.name="Texto "+(i+1);g.name=g.name.replace(/\s*\(.*\)/,"").replace(/^Texto grande.*/,"Texto grande").replace(/^Vigencia.*/,"Vigencia").replace(/^Dirección y web.*/,"Dirección");});
+    cT.innerHTML="";if(!groups.length)return;
+    if(S.txtTab==null||S.txtTab>=groups.length)S.txtTab=0;
+    if(groups.length>1){var tabs=el("div","ttabs");groups.forEach(function(g,i){var b=el("button","chip",esc(g.name));b.type="button";b.setAttribute("aria-pressed",String(i===S.txtTab));b.onclick=function(){S.txtTab=i;renderEditor();};tabs.appendChild(b);});cT.appendChild(tabs);}
+    var gs=groups[S.txtTab];
+    gs.nodes.forEach(function(n){if(n.tagName==="FIELDSET"&&n._t&&n.firstChild&&n.firstChild.tagName==="LEGEND")n.firstChild.textContent="Letra y estilo";cT.appendChild(n);});
+  })();
   var qt=el("div","two");
   qt.appendChild(tileGrid("trans",TRANS,s.trans,function(v){s.trans=v;refresh();replayScene();syncAllT();},"Transición de entrada"));
   var ap=el("button","chip","Aplicar a todas las escenas");ap.type="button";ap.style.alignSelf="end";ap.style.marginBottom="6px";
