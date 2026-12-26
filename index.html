@@ -2508,6 +2508,7 @@ html:root:root .ncard span{font-size:1.1rem!important}
 html:root:root .hero-in{max-width:760px!important;gap:16px!important}
 html:root:root .hero-search{max-width:600px!important}
 html:root:root:not(.xmas) .hero-search{margin-top:36px!important}
+@media (min-width:1024px){html:root:root:root:not(.xmas) .hero-search{margin-top:130px!important}}
 html:root:root .hero-search span.disp{font-size:clamp(1.5rem,2.2vw,2rem)!important}
 html:root:root .hero-search input,html:root:root .hero .search{min-height:56px!important;font-size:1.05rem!important}
 html:root:root .pinata{width:175px!important}
@@ -4798,7 +4799,7 @@ function cmCover(id,ms){var key=ms?id+"/"+ms:id,g=GROUPS[id],list=[],i;
   if(COVER[key]){var f2=PRODUCTS.filter(function(p){return p.img&&p.img.indexOf(COVER[key])>-1;})[0];if(f2)return f2.img;}
   if(g&&!ms){g.members.forEach(function(m){list=list.concat(inCat(m));});}else list=inCat(id,ms||undefined);
   for(i=0;i<list.length;i++)if(list[i].img)return list[i].img;return "";}
-function cmSeason(){var d=new Date(),m=d.getMonth()+1,dd=d.getDate();if(m===12||(m===1&&dd<=6))return"navidad";if(m===8)return"nino";if(m>=9&&m<=11)return"primavera";return"base";}
+function cmSeason(){var d=new Date(),m=d.getMonth()+1,dd=d.getDate();if(m===8)return"nino";if(m>=9&&m<=11)return"primavera";return"base";}
 function cmHap(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
 function buildMenu(){
   var X='<button type="button" class="px-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>';
@@ -5569,9 +5570,7 @@ oList.addEventListener("click",function(e){
 <script>
 /* Navidad */
 (function(){
-  var d=new Date(),on=d>=new Date(2026,10,25)&&d<new Date(2027,0,2); /* del 25/11/2026 al 1/1/2027 inclusive; el 2/1/2027 se apaga solo (toldo y banderines quedan) */
-  if(/[?&]navidad=1/.test(location.search))on=true;
-  if(/[?&]navidad=0/.test(location.search))on=false;
+  var d=new Date(),on=false; /* sin adornos navideños (pedido de Fabiola, 26/12/2026) */
   if(!on)return;
   document.documentElement.classList.add("xmas");
   /* desde el 24/12 se oculta el aviso de pedidos; desde el 26/12 el cartel pasa a "Feliz 2027" (todo automático por fecha) */
