@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-0400">
+<meta name="build" content="20261226-0415">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#161618">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -213,7 +213,7 @@ body.tplprev .tplbar{display:block;position:fixed;inset:0;z-index:175;background
 .tpv-who{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;white-space:nowrap}.tpv-who span{overflow:hidden;text-overflow:ellipsis}
 .tpv-who img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#EBDDF1}
 .tpv-mus{display:flex;align-items:center;gap:10px;font-size:16px;color:#fff;min-width:0}.tpv-mus svg{width:20px;height:20px;flex:none}.tpv-mus span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tplOk{flex:none;display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:0;border-radius:999px;padding:8px 9px 8px 16px;font-weight:700;font-size:17px;line-height:1;font-family:inherit;cursor:pointer}
+#tplOk{flex:none;display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:0;border-radius:999px;padding:15px 24px;font-weight:700;font-size:17px;line-height:1;font-family:inherit;cursor:pointer}
 #tplOk i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#9B72C4;color:#fff}#tplOk i svg{width:22px;height:22px}
 .tpv-sh{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}.tpv-sh[hidden]{display:none}
 .tpv-pn{width:100%;background:#1f1f22;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:12px}
@@ -772,6 +772,19 @@ body.trkb .tlt{top:24px!important}
   .hmnav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 32px));bottom:14px;border:1px solid var(--line,#E2D4F0);border-radius:22px;box-shadow:0 6px 22px rgba(98,64,128,.16)}
   #hmBan{min-height:170px;padding-top:64px}
 }
+@media (min-width:1000px){
+  .home{padding-left:96px!important;padding-bottom:40px!important}
+  #home:has(#hmMain[hidden]),#home:has(#hmPage:not([hidden])){padding-left:0!important}
+  .hm-in{max-width:1180px}
+  .hmnav{left:0;right:auto;top:0;bottom:0;transform:none;width:92px;flex-direction:column;justify-content:flex-start;gap:8px;padding:22px 8px;border:0;border-right:1px solid var(--line,#E2D4F0);border-radius:0;box-shadow:none}
+  .hmnav button{flex:none;padding:12px 2px;font-size:11.5px}
+  #hmBan{min-height:190px;padding:76px 30px 22px}#hmBan b{font-size:28px}#hmBan small{font-size:15px}
+  .hm-main{display:flex!important;gap:14px}.hm-big{flex:1 1 0;min-height:140px}
+  .hmg{gap:14px;margin:18px 0 12px}.hmg button{font-size:13.5px;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:28px 8px;gap:12px}.hmg button svg{width:32px;height:32px}
+  #hmPl .hm-row,#hmProj,#hmRec{flex-wrap:wrap;overflow:visible}
+  .hm-acc{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .hm-in h2{font-size:18px;margin-top:30px}
+}
 
 #updBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:#46345B;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
 #updBar span{white-space:nowrap}
@@ -935,7 +948,7 @@ html.cc:root{--bg:#161618;--card:#212124;--ink:#F2F2F5;--tx:#B9B9C0;--line:#3232
 <div class="tplbar" id="tplbar"><div class="tpv-box" id="tpvBox"><canvas id="tpvCv"></canvas><div class="tpv-pl" id="tpvPl" hidden><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div>
 <div class="tpv-top"><button type="button" id="tplNo" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><b id="tplbn">Vista previa de plantilla</b></div>
 <button type="button" class="tpv-more" id="tpvMore" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
-<div class="tpv-bot" id="tpvBot"><div class="tpv-row"><div class="tpv-ft"><div class="tpv-who"><img src="../icon-192.png" alt=""><span>Fabiola Cotillón</span></div><div class="tpv-mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="17" r="3.2"/><path d="M11.2 17V4l6 3"/></svg><span id="tpvMus"></span></div></div><button type="button" id="tplOk"><span id="tplOkT">Usar plantilla</span><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></i></button></div></div>
+<div class="tpv-bot" id="tpvBot"><div class="tpv-row"><div class="tpv-ft"><div class="tpv-who"><img src="../icon-192.png" alt=""><span>Fabiola Cotillón</span></div><div class="tpv-mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="17" r="3.2"/><path d="M11.2 17V4l6 3"/></svg><span id="tpvMus"></span></div></div><button type="button" id="tplOk"><span id="tplOkT">Usar plantilla</span></button></div></div>
 <div class="tpv-sh" id="tpvSh" hidden><div class="tpv-pn"><h4>Formato y música</h4><span id="tplFm" class="tplfm"></span><button type="button" id="tplDel" hidden>Borrar esta plantilla</button></div></div></div></div>
 
 <header class="hd">
@@ -3583,19 +3596,20 @@ var YR=(function(){var d=new Date();return d.getMonth()>=8?d.getFullYear()+1:d.g
 function msgT(nm,bg,pal,mus,deco,sc,et,g){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"cal",keep:true,g:g||"Saludos y fechas",et:et,b:function(){S.toldo=true;var o=[];sc.forEach(function(a,i){var c=a[7]?mkTitle(a[2],a[1],true):mkTitle(a[1],a[2],i===0&&!!a[3]);c.card=true;if(a[8])c.t1.color=a[8];c.deco=deco;c.dur=a[4]||3;c.t1.size=a[5]||1;if(a[1].length>26)c.t1.size=.78;c.t2.size=.9;c.card=true;if(a[0]){var sk=stkNew(a[0],.5,.3,a[6]||1.15);sk.ac=true;c.stk=[sk];}if(i===0&&a[3]){c.stk=[];c.card=false;}o.push(c);});return o;}};}
 function montT(nm,bg,pal,mus,n,dur,trs,o){o=o||{};return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",keep:true,g:"Decoraciones",fmt:"9:16",tip:"Cambiá cada escena por tus fotos o videos: tocala y elegí «Cambiar foto». Para más escenas, «Otra escena igual».",b:function(){S.toldo=false;var ps=vitPs(o.k||1,"deco",n),out=[];if(o.title)out.push(mkTitle(o.title,o.sub||"",true));ps.forEach(function(p,i){var f=photoFor(p,i);f.full=true;f.dur=dur;f.trans=trs[i%trs.length];f.enter="none";f.float=false;f.badge=false;f.sfx=o.sfx||"ninguno";if(o.fx)f.fx=o.fx;if(o.ken===false)f.motion="none";out.push(f);});return out;}};}
 function stepT(nm,bg,pal,mus,steps,o){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",keep:true,g:"Decoraciones",fmt:"9:16",tip:"Tocá cada foto y elegí «Cambiar foto» para poner tu video o foto de ese paso.",b:function(){S.toldo=true;var ps=vitPs(2,"deco",steps.length),out=[mkTitle(o.title,o.sub,true)];ps.forEach(function(p,i){var f=photoFor(p,i);f.dur=o.dur||4.5;f.expand=2;f.badge=false;f.cat="Paso "+(i+1);f.t1.text=steps[i][0];f.t2.text=steps[i][1];f.trans=["tarjeta","zoomblur","destello"][i%3];out.push(f);});return out;}};}
-function reelT(nm,bg,mus,ds,trs,o){o=o||{};var fxA=[].concat(o.fx||"ninguno"),mo=o.mo||["zoom"],ft=o.filter||"ninguno";
+function reelPs(ix,n){var L=PRODS.filter(function(p){return p.img;}).slice().sort(function(a,b){return String(b.ad||"").localeCompare(String(a.ad||""));}),m=L.length,st=7,o=[];if(!m)return o;while(m%st===0)st++;for(var j=0;j<n;j++){o.push(L[((ix*28+j)*st)%m]);}return o;}
+function reelT(nm,bg,mus,ds,trs,o){o=o||{};var RIX=reelT.n=(reelT.n||0)+1;var fxA=[].concat(o.fx||"ninguno"),mo=(o.mo||["zoom"]).concat(["izq","der"]),ft="ninguno";
   ds=ds.map(function(d){return Math.round((1.25+.45*Math.min(1,d/1.3))*100)/100;});
   while(ds.length>15&&ds.reduce(function(x,y){return x+y;},0)>24)ds.pop();
-  var HT={negativo:1,negroflash:1,enfocar:1,none:1,destello:1,mosaico:1,rebotar:1,giro:1,corazon:1,voltear:1,diag:1},SOFT=["fade","zoom","izq","subir","abrir","fade","cortina","zoom"],HF={flash:"glow",destello:"glow",lente:"polvo",pulso:"glow",rayas:"polvo",luces:"brillos",neon:"glow",vhs:"vineta"};
-  function softT(t,i){return HT[t]?SOFT[(i+nm.length)%SOFT.length]:t;}
+  var HT={negativo:1,negroflash:1,none:1,corte:1,destello:1,mosaico:1,rebotar:1,giro:1,voltear:1,temblor:1},SOFT=["zoomblur","fade","izq","zoomout","circulo","abrir","subir","rotar","persianas","barrido","cortina","diag","der","esquina","zoom","enfocar"],HF={flash:"glow",destello:"glow",lente:"polvo",pulso:"glow",rayas:"polvo",luces:"brillos",neon:"glow",vhs:"vineta"};
+  function softT(t,i){return (HT[t]||i%2)?SOFT[(i*3+RIX*5)%SOFT.length]:t;}
   function mkSlots(d2){return d2.map(function(d,i){var fx=fxA[i%fxA.length],m=mo[i%mo.length];return [d,softT(trs[i%trs.length],i),HF[fx]||fx,m==="latido"?"alejar":m,ft];});}
-  function build(slots){return function(){S.toldo=false;var ps=vitPs(1,"",Math.min(slots.length,30)),out=[];slots.forEach(function(sl,i){var f=photoFor(ps[i%Math.max(1,ps.length)],i);f.full=true;f.dur=sl[0];f.trans=sl[1];f.enter="none";f.float=false;f.badge=false;f.sfx="ninguno";f.fx=sl[2];f.motion=sl[3];f.filter=sl[4];out.push(f);});return out;};}
+  function build(slots){return function(){S.toldo=false;var ps=reelPs(RIX,Math.min(slots.length,30)),out=[];slots.forEach(function(sl,i){var f=photoFor(ps[i%Math.max(1,ps.length)],i);f.full=true;f.dur=sl[0];f.trans=sl[1];f.enter="none";f.float=false;f.badge=false;f.sfx="ninguno";f.fx=sl[2];f.motion=sl[3];f.filter=sl[4];out.push(f);});return out;};}
   var slots=mkSlots(ds);
   return {n:nm,bg:bg,pal:"lila",mus:mus,ic:"film",keep:true,g:"Reels con tus fotos",fmt:"9:16",reel:slots,tip:"Así quedan tus fotos y videos. Tocá «Usar plantilla» y elegí los tuyos.",mkSlots:mkSlots,build:build,b:build(slots)};}
 var PLANTS=[
  reelT("Corte al ritmo","#FDEEF0","f_energica",[0.72,0.32,0.46,0.42,0.82,0.42,0.42,0.82,0.85,0.82,0.82,0.29,0.56,0.24,0.72,0.72,0.32,0.46,0.42,0.82,0.42,0.42,0.82,0.85,0.82,0.82],["none"],{fx:["pulso","ninguno","ninguno"],filter:"vivo",mo:["zoom","latido"]}),
  reelT("Cine oscuro","#3A2B5A","f_aventura",[0.68,0.17,0.66,0.52,0.14,0.92,1.62,0.96,1.18,0.99,0.77,0.33,0.56,0.68,0.17,0.66,0.52,0.14,0.92,1.62,0.96,1.18],["none","enfocar","none"],{fx:["vineta","ninguno","polvo","ninguno"],mo:["zoom","alejar"]}),
- reelT("Flash negativo","#E8F1FB","f_pop",[0.26,1.74,0.75,0.69,0.69,0.62,0.79,0.69,0.69,0.69,0.43,0.22,0.22,0.48,0.69,0.69,0.69,0.56,0.79,0.35,0.35,0.35,1.27,0.26,1.74],["negativo","none","negroflash","none","enfocar"],{fx:["ninguno","flash","ninguno","ninguno"],mo:["zoom"]}),
+ reelT("Flash","#E8F1FB","f_pop",[0.26,1.74,0.75,0.69,0.69,0.62,0.79,0.69,0.69,0.69,0.43,0.22,0.22,0.48,0.69,0.69,0.69,0.56,0.79,0.35,0.35,0.35,1.27,0.26,1.74],["negativo","none","negroflash","none","enfocar"],{fx:["ninguno","flash","ninguno","ninguno"],mo:["zoom"]}),
  reelT("Enfoque y negro","#E4F3FA","f_synth",[1.25,1.56,0.97,0.85,0.78,0.94,0.55,0.12,0.9,0.82,0.85,0.67,1.11,0.85,0.2,0.48,1.25,1.56],["enfocar","none","negativo","none","negroflash"],{fx:["vineta","ninguno","ninguno","lente"],mo:["zoom","alejar"]}),
  reelT("Brillo suave","#FCEEE2","f_uku",[0.63,0.58,0.54,0.54,1.17,1.17,0.63,0.27,0.77,0.4,0.63,0.58,0.54,0.54,1.17,1.17,0.63,0.27,0.77,0.63,0.58,0.54,0.54,1.17],["enfocar","none"],{fx:["glow","ninguno","brillos","ninguno"],filter:"vivo",mo:["zoom"]}),
  reelT("Destellos y rayos","#EBDDF1","f_samba",[0.2,1.54,1.75,1.67,1.67,0.2,1.54,1,0.4,0.81,0.54,2.05,1.67,0.54,0.42],["negativo","negroflash","none","destello"],{fx:["rayas","ninguno","ninguno","destello","ninguno"],mo:["zoom","latido"]}),
