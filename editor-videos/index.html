@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1345">
+<meta name="build" content="20261226-1400">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1207,13 +1207,13 @@ html:not(.cc){background:#F1E7F8}
 
 /* animación al deslizar el Inicio (como CapCut): banner se desvanece, botones se achican a solo ícono, íconos aparecen/desaparecen bajo la barra */
 @media (max-width:999px){
-#home{--p:0}
-#hmBan{opacity:calc(1 - var(--p)*1.15);transform:translateY(calc(var(--p)*-16px)) scale(calc(1 - var(--p)*.05));transform-origin:50% 0;will-change:transform,opacity}
-.hm-main{margin-bottom:calc(6px - var(--p)*34px)!important;box-shadow:0 calc(var(--p)*6px) calc(var(--p)*16px) rgba(98,64,128,calc(var(--p)*.14))}
-.hm-main #hmNew,.hm-main #hmFoto{min-height:0!important;height:calc(80px - var(--p)*34px);padding-top:0;padding-bottom:0;gap:calc(5px*(1 - var(--p)));font-size:calc(15px*(1 - var(--p)));color:color-mix(in srgb,var(--ink) calc((1 - var(--p))*100%),transparent);border-radius:calc(20px - var(--p)*6px)}
+#home{--p:0;--pa:0;--pt:0;--pb:0}
+#hmBan{opacity:calc(1 - var(--pa)*1);transform:translateY(calc(var(--p)*-22px)) scale(calc(1 - var(--p)*.06));filter:blur(calc(var(--pa)*3px));transform-origin:50% 0;will-change:transform,opacity}
+.hm-main{margin-bottom:calc(6px - var(--p)*34px)!important;background:rgba(240,231,248,calc(var(--pb)*.94))!important;-webkit-backdrop-filter:blur(calc(var(--pb)*14px));backdrop-filter:blur(calc(var(--pb)*14px));box-shadow:0 calc(var(--pb)*5px) calc(var(--pb)*14px) rgba(98,64,128,calc(var(--pb)*.13))}
+.hm-main #hmNew,.hm-main #hmFoto{min-height:0!important;height:calc(80px - var(--p)*34px);padding-top:0;padding-bottom:0;gap:calc(5px*(1 - var(--pt)));font-size:calc(15px*(1 - var(--pt)));color:color-mix(in srgb,var(--ink) calc((1 - var(--pt))*100%),transparent);border-radius:calc(20px - var(--p)*6px)}
 .hm-main #hmNew svg,.hm-main #hmFoto svg{color:var(--ink);width:calc(26px - var(--p)*3px);height:calc(26px - var(--p)*3px)}
-.hm-main::after{content:"";position:absolute;left:0;right:0;top:100%;height:30px;background:linear-gradient(rgba(240,231,248,.94),rgba(240,231,248,0));pointer-events:none}
-.hmg button,#hmRec .hm-pl{will-change:transform,opacity}
+.hm-main::after{content:"";position:absolute;left:0;right:0;top:100%;height:34px;background:linear-gradient(rgba(240,231,248,calc(var(--pb)*.94)),rgba(240,231,248,0));pointer-events:none}
+.hmg button,#hmRec .hm-pl,#hmMain .hm-calr,#hmCont,#hmContF{will-change:transform,opacity}
 }
 
 /* ventana Por categoría: tarjetas ordenadas en 2 columnas */
@@ -6412,6 +6412,7 @@ function endDrag(e){
     if(tp.h.k==="bdg"){inlOpen({get text(){return tp.h.o.badgeText||"NUEVO";},set text(v){tp.h.o.badgeText=v;}});return;}
     if(tp.h.k==="cat"){inlOpen({get text(){return tp.h.o.cat||"";},set text(v){tp.h.o.cat=v;}});return;}
     if(tp.h.k==="ex"&&tp.h.o.shape==="texto"){frame(curT());if(tp.was)inlOpen(tp.h.o);else{try{txSelect(S.sel,tp.h.o);}catch(x){}}return;}
+    if(tp.h.k==="photo"){S.selT=null;frame(curT());return;}
     frame(curT());if(tp.h.k!=="photo"&&window.objShow&&objShow(tp.h))return;tapOpen(tp.h);return;}}
   TAP=null;
   if(pinch){if(Object.keys(PTR).length<2){pinch=null;renderEditor();refresh();}return;}
@@ -7463,15 +7464,16 @@ function beatCut(){
     if(!mob()){home.style.removeProperty("--p");return;}
     var ban=document.getElementById("hmBan"),bar=document.querySelector(".hm-main");if(!bar)return;
     var mx,st=home.scrollTop,H=(ban&&ban.offsetHeight)||118,mx=Math.max(1,home.scrollHeight-home.clientHeight),p=Math.max(0,Math.min(1,st/Math.min(H*.85,mx)));
-    home.style.setProperty("--p",p.toFixed(3));
+    var ss=function(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+    home.style.setProperty("--p",ss(0,1,p).toFixed(3));home.style.setProperty("--pa",ss(0,.7,p).toFixed(3));home.style.setProperty("--pt",ss(0,.4,p).toFixed(3));home.style.setProperty("--pb",ss(.35,1,p).toFixed(3));
     var top=bar.getBoundingClientRect().bottom,hh=window.innerHeight;
-    var it=home.querySelectorAll(".hmg button,#hmRec .hm-pl");
+    var it=home.querySelectorAll(".hmg button,#hmRec .hm-pl,#hmMain .hm-calr,#hmCont,#hmContF");
     for(var i=0;i<it.length;i++){
       var b=it[i],r=b.getBoundingClientRect();
       if(!r.height||b.offsetParent===null)continue;
-      var d=(r.top+r.height*.5)-top,f=d<0?0:d>64?1:d/64;
+      var d=(r.top+Math.min(r.height,70)*.5)-top,f=d<0?0:d>78?1:d/78;f=f*f*(3-2*f);
       if(f>=1){if(b.__f!==1){b.style.opacity="";b.style.transform="";b.__f=1;}continue;}
-      b.__f=f;b.style.opacity=(.15+.85*f).toFixed(2);b.style.transform="scale("+(.84+.16*f).toFixed(3)+")";
+      b.__f=f;b.style.opacity=f.toFixed(2);b.style.transform="scale("+(.86+.14*f).toFixed(3)+")";
     }
   }
   home.addEventListener("scroll",function(){if(!busy){busy=true;requestAnimationFrame(upd);}},{passive:true});
