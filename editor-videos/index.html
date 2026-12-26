@@ -7,12 +7,13 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-0200">
+<meta name="build" content="20261226-0300">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<meta name="theme-color" content="#7FA8DC">
+<meta name="theme-color" content="#161618">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Videos Fabiola">
-<script>try{if(localStorage.getItem("fabVideoView")==="edit")document.documentElement.className+=" bootedit";var th0=localStorage.getItem("fabTheme");if(th0==="dark"||th0==="light")document.documentElement.setAttribute("data-theme",th0);}catch(e){}</script>
+<script>try{if(localStorage.getItem("fabVideoView")==="edit")document.documentElement.className+=" bootedit";var th0=localStorage.getItem("fabTheme");if(th0==="dark"||th0==="light")document.documentElement.setAttribute("data-theme",th0);if(localStorage.getItem("fabVideoView")==="edit"){document.documentElement.className+=" cc";document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&family=Lobster&family=Baloo+2:wght@600;700&family=Chewy&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Dancing+Script:wght@700&family=Poppins:wght@600;700&family=Comfortaa:wght@600;700&family=Righteous&family=Luckiest+Guy&family=Satisfy&family=Sniglet:wght@800&family=Caveat:wght@700&family=Permanent+Marker&family=Bangers&family=Lilita+One&family=Fugaz+One&family=Amatic+SC:wght@700&family=Courgette&family=Great+Vibes&family=Oswald:wght@600&family=Montserrat:wght@800&family=Quicksand:wght@700&family=Nunito:wght@800&family=Paytone+One&family=Kalam:wght@700&family=Bubblegum+Sans&family=Abril+Fatface&family=Shadows+Into+Light&family=Cookie&family=Shrikhand&family=Knewave&family=Chango&family=Titan+One&family=Rammetto+One&family=Sansita+Swashed:wght@700&family=Gloria+Hallelujah&family=Rock+Salt&family=Sacramento&family=Allura&family=Parisienne&family=Yellowtail&family=Kaushan+Script&family=Cinzel:wght@700&family=Raleway:wght@800&family=Anton&family=Gochi+Hand&family=Patrick+Hand&family=Fredericka+the+Great&family=Boogaloo&family=Sigmar+One&family=Lemon&family=Pangolin&display=swap" rel="stylesheet">
@@ -833,6 +834,7 @@ body.peon .toast{z-index:400}
 .pe-del{position:absolute;right:calc(50% - 60px);width:44px!important;height:44px}
 .pe-bar{position:relative}.pe-bar .pe-del{left:auto;right:64px;top:3px;width:40px!important;height:44px}
 .pe-del2{display:block;margin:6px auto 0;border:0;background:#3a2226;color:#ff8a8a;border-radius:15px;font-size:12.5px;padding:7px 14px}
+html.cc:root{--bg:#161618;--card:#212124;--ink:#F2F2F5;--tx:#B9B9C0;--line:#323236;--soft:#2A2A2D;--sh:0 6px 22px rgba(0,0,0,.5)}html.cc body{background:#161618}
 </style>
 </head>
 <body data-m="add">
@@ -1071,8 +1073,8 @@ body.peon .toast{z-index:400}
 <nav class="mnav msel" id="msel" aria-label="Escena seleccionada">
   <button title="Listo" aria-label="Listo" type="button" id="selBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Listo</span></button>
   <button title="Duplicar" aria-label="Duplicar" type="button" id="selDup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Duplicar</span></button>
-  <button title="Borrar" aria-label="Borrar" type="button" id="selDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Borrar</span></button>
-  <button title="Dividir" aria-label="Dividir" type="button" id="selSplit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8l-3 4 3 4M17 8l3 4-3 4"/></svg><span>Dividir</span></button>
+  <button title="Borrar" aria-label="Borrar" type="button" id="selDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 4h5M7 7v12.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V7"/></svg><span>Borrar</span></button>
+  <button title="Dividir" aria-label="Dividir" type="button" id="selSplit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3v16H5M19 4h-3v16h3"/></svg><span>Dividir</span></button>
   <button title="Mover atrás" aria-label="Mover atrás" type="button" id="selL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Atrás</span></button>
   <button title="Mover adelante" aria-label="Mover adelante" type="button" id="selR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Adelante</span></button>
   <button title="Títulos de la escena" aria-label="Títulos de la escena" type="button" data-sg="txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Títulos</span></button>
@@ -1093,9 +1095,9 @@ body.peon .toast{z-index:400}
 <nav class="mnav" id="mmain" aria-label="Herramientas">
   <button data-m="add" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg><span>Agregar</span></button>
   <button data-m="edit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg><span>Escena</span></button>
-  <button data-go="txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Texto</span></button>
+  <button data-go="txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14M12 5v15"/></svg><span>Texto</span></button>
   <button data-go="stk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg><span>Elementos</span></button>
-  <button data-go="mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Audio</span></button>
+  <button data-go="mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="17" r="3.2"/><path d="M11.2 17V4l6 3"/></svg><span>Audio</span></button>
   <button data-go="trans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="11" height="12" rx="2.5"/><rect x="10" y="6" width="11" height="12" rx="2.5"/></svg><span>Transición</span></button>
   <button data-go="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 15c1-4 3-6 5-6s4 2 5 6"/></svg><span>Logo</span></button>
   <button data-m="sty" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c-5 0-8.5 3.6-8.5 8 0 4 3 6.5 6 6.5h1.3a1.7 1.7 0 0 1 1.2 2.9c-.7.8-.2 2.1.9 2.1 5 0 8.600-3.600 8.600-8.500C21.500 6.700 17.500 3.500 12 3.500z"/><circle cx="8" cy="11" r="1.200"/><circle cx="12" cy="8" r="1.200"/><circle cx="16" cy="11" r="1.200"/></svg><span>Fondo</span></button>
@@ -1248,22 +1250,71 @@ function loadImg(src){
   IMG[src]=new Promise(function(ok){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){ok(null);};i.src=src;});
   return IMG[src];
 }
+function bgKm(P,k){
+  var n=P.length/3,C=[],i,j,t,it,idx=[];for(i=0;i<n;i++)idx.push(i);
+  idx.sort(function(x,y){return (P[x*3]+P[x*3+1]+P[x*3+2])-(P[y*3]+P[y*3+1]+P[y*3+2]);});
+  for(j=0;j<k;j++){var q=idx[Math.min(n-1,Math.floor((j+.5)/k*n))];C.push([P[q*3],P[q*3+1],P[q*3+2],0,0,0,0]);}
+  for(it=0;it<7;it++){
+    C.forEach(function(c){c[3]=c[4]=c[5]=c[6]=0;});
+    for(i=0;i<n;i++){var r=P[i*3],g=P[i*3+1],b=P[i*3+2],bd=1e9,bj=0;for(j=0;j<k;j++){var c=C[j],d=(r-c[0])*(r-c[0])+(g-c[1])*(g-c[1])+(b-c[2])*(b-c[2]);if(d<bd){bd=d;bj=j;}}var cc=C[bj];cc[3]+=r;cc[4]+=g;cc[5]+=b;cc[6]++;}
+    C.forEach(function(c){if(c[6]>0){c[0]=c[3]/c[6];c[1]=c[4]/c[6];c[2]=c[5]/c[6];}});
+  }
+  return C;
+}
+function bgBlur(F,w,h,r){
+  var T=new Float32Array(F.length),x,y,k,s,n;
+  for(y=0;y<h;y++){for(x=0;x<w;x++){s=0;n=0;for(k=-r;k<=r;k++){var xx=x+k;if(xx>=0&&xx<w){s+=F[y*w+xx];n++;}}T[y*w+x]=s/n;}}
+  for(x=0;x<w;x++){for(y=0;y<h;y++){s=0;n=0;for(k=-r;k<=r;k++){var yy=y+k;if(yy>=0&&yy<h){s+=T[yy*w+x];n++;}}F[y*w+x]=s/n;}}
+}
 function bgMask(a,w,h,tol){
-  var n=w*h,M=new Uint8Array(n),vis=new Uint8Array(n),q=new Int32Array(n),qh=0,qt=0,i,x,y,sr=0,sg=0,sb=0,cnt=0;
-  for(i=0;i<n;i++)M[i]=255;
-  function samp(p){sr+=a[p*4];sg+=a[p*4+1];sb+=a[p*4+2];cnt++;}
-  for(x=0;x<w;x+=3){samp(x);samp((h-1)*w+x);}for(y=0;y<h;y+=3){samp(y*w);samp(y*w+w-1);}
-  var mr=sr/cnt,mg=sg/cnt,mb=sb/cnt;
-  function dm(p){var dr=a[p*4]-mr,dg=a[p*4+1]-mg,db=a[p*4+2]-mb;return Math.sqrt(dr*dr+dg*dg+db*db);}
-  function dn(p,o){var dr=a[p*4]-a[o*4],dg=a[p*4+1]-a[o*4+1],db=a[p*4+2]-a[o*4+2];return Math.sqrt(dr*dr+dg*dg+db*db);}
-  function seed(p){if(!vis[p]&&dm(p)<=tol*1.7){vis[p]=1;M[p]=0;q[qt++]=p;}}
-  for(x=0;x<w;x++){seed(x);seed((h-1)*w+x);}for(y=0;y<h;y++){seed(y*w);seed(y*w+w-1);}
-  var tn=tol*.42,tg=tol*2.3;
-  while(qh<qt){var p=q[qh++],px=p%w,py=(p-px)/w,np;
-    if(px>0){np=p-1;if(!vis[np]&&dn(np,p)<=tn&&dm(np)<=tg){vis[np]=1;M[np]=0;q[qt++]=np;}}
-    if(px<w-1){np=p+1;if(!vis[np]&&dn(np,p)<=tn&&dm(np)<=tg){vis[np]=1;M[np]=0;q[qt++]=np;}}
-    if(py>0){np=p-w;if(!vis[np]&&dn(np,p)<=tn&&dm(np)<=tg){vis[np]=1;M[np]=0;q[qt++]=np;}}
-    if(py<h-1){np=p+w;if(!vis[np]&&dn(np,p)<=tn&&dm(np)<=tg){vis[np]=1;M[np]=0;q[qt++]=np;}}}
+  var st=Math.max(1,Math.ceil(Math.max(w,h)/420)),sw=Math.max(8,Math.floor(w/st)),sh=Math.max(8,Math.floor(h/st)),n=sw*sh,i,x,y,xx,yy,R=new Float32Array(n*3);
+  for(y=0;y<sh;y++)for(x=0;x<sw;x++){var sr=0,sg=0,sb=0,cn=0;for(yy=0;yy<st;yy++)for(xx=0;xx<st;xx++){var p=((y*st+yy)*w+(x*st+xx))*4;if(p<a.length){sr+=a[p];sg+=a[p+1];sb+=a[p+2];cn++;}}R[(y*sw+x)*3]=sr/cn;R[(y*sw+x)*3+1]=sg/cn;R[(y*sw+x)*3+2]=sb/cn;}
+  var cx0=sw/2,cy0=sh/2,seedF=new Uint8Array(n),seedB=new Uint8Array(n),rad=new Float32Array(n);
+  for(y=0;y<sh;y++)for(x=0;x<sw;x++){var q=y*sw+x,dx=(x-cx0)/(sw/2),dy=(y-cy0)/(sh/2),rr=Math.sqrt(dx*dx+dy*dy);rad[q]=rr;
+    if(rr<.2)seedF[q]=1;if(x<sw*.04||x>=sw*.96||y<sh*.04||y>=sh*.96)seedB[q]=1;}
+  function samples(lab,val,max){var arr=[],step=Math.max(1,Math.floor(n/max)),k2;for(k2=0;k2<n;k2+=step)if(lab[k2]===val||(val===2&&lab[k2]!==undefined&&false))arr.push(R[k2*3],R[k2*3+1],R[k2*3+2]);return arr;}
+  var lab=new Uint8Array(n);for(i=0;i<n;i++)lab[i]=seedF[i]?1:(seedB[i]?0:2);
+  var S=new Float32Array(n),bias=((+tol||60)/1.5-40)*.9,fgC,bgC,it,k;
+  for(it=0;it<7;it++){
+    var fp=[],bp=[],stp=Math.max(1,Math.floor(n/2500)),fin=it>=4;
+    for(i=0;i<n;i+=stp){if(lab[i]===1){if(fin){var cx2=i%sw,cy2=(i-cx2)/sw;if(!(cx2>0&&cx2<sw-1&&cy2>0&&cy2<sh-1&&lab[i-1]===1&&lab[i+1]===1&&lab[i-sw]===1&&lab[i+sw]===1))continue;}fp.push(R[i*3],R[i*3+1],R[i*3+2]);}else if(lab[i]===0)bp.push(R[i*3],R[i*3+1],R[i*3+2]);}
+    if(fp.length<30||bp.length<30)break;
+    fgC=bgKm(fp,fin?7:5);bgC=bgKm(bp,7);
+    for(i=0;i<n;i++){var r=R[i*3],g=R[i*3+1],b=R[i*3+2],df=1e9,db=1e9,d;
+      for(k=0;k<fgC.length;k++){var c=fgC[k];d=(r-c[0])*(r-c[0])+(g-c[1])*(g-c[1])+(b-c[2])*(b-c[2]);if(d<df)df=d;}
+      for(k=0;k<bgC.length;k++){var c2=bgC[k];d=(r-c2[0])*(r-c2[0])+(g-c2[1])*(g-c2[1])+(b-c2[2])*(b-c2[2]);if(d<db)db=d;}
+      S[i]=Math.sqrt(db)-Math.sqrt(df)+(0.95-rad[i])*(fin?6:26);}
+    if(fin)bgBlur(S,sw,sh,1);else{bgBlur(S,sw,sh,2);bgBlur(S,sw,sh,2);}
+    for(i=0;i<n;i++){if(seedF[i])lab[i]=1;else if(seedB[i])lab[i]=0;else lab[i]=S[i]>bias?1:0;}
+  }
+  /* quedarse con la pieza principal y rellenar huecos */
+  var comp=new Int32Array(n),cs=[],q2=new Int32Array(n),nc=0;
+  for(i=0;i<n;i++){if(lab[i]!==1||comp[i])continue;nc++;var qh=0,qt=0;q2[qt++]=i;comp[i]=nc;var cnt=0;
+    while(qh<qt){var pp=q2[qh++],px=pp%sw,py=(pp-px)/sw;cnt++;
+      if(px>0&&lab[pp-1]===1&&!comp[pp-1]){comp[pp-1]=nc;q2[qt++]=pp-1;}if(px<sw-1&&lab[pp+1]===1&&!comp[pp+1]){comp[pp+1]=nc;q2[qt++]=pp+1;}
+      if(py>0&&lab[pp-sw]===1&&!comp[pp-sw]){comp[pp-sw]=nc;q2[qt++]=pp-sw;}if(py<sh-1&&lab[pp+sw]===1&&!comp[pp+sw]){comp[pp+sw]=nc;q2[qt++]=pp+sw;}}
+    cs[nc]=cnt;}
+  var big=0;for(i=1;i<=nc;i++)if(cs[i]>big)big=cs[i];
+  var keep=new Uint8Array(n);for(i=0;i<n;i++)if(comp[i]&&cs[comp[i]]>=big*.18)keep[i]=1;
+  /* huecos: fondo que no toca el borde y es chico */
+  var vis=new Uint8Array(n),qh2=0,qt2=0;
+  for(x=0;x<sw;x++){[x,(sh-1)*sw+x].forEach(function(p){if(!keep[p]&&!vis[p]){vis[p]=1;q2[qt2++]=p;}});}
+  for(y=0;y<sh;y++){[y*sw,y*sw+sw-1].forEach(function(p){if(!keep[p]&&!vis[p]){vis[p]=1;q2[qt2++]=p;}});}
+  while(qh2<qt2){var p3=q2[qh2++],ax=p3%sw,ay=(p3-ax)/sw;
+    if(ax>0&&!keep[p3-1]&&!vis[p3-1]){vis[p3-1]=1;q2[qt2++]=p3-1;}if(ax<sw-1&&!keep[p3+1]&&!vis[p3+1]){vis[p3+1]=1;q2[qt2++]=p3+1;}
+    if(ay>0&&!keep[p3-sw]&&!vis[p3-sw]){vis[p3-sw]=1;q2[qt2++]=p3-sw;}if(ay<sh-1&&!keep[p3+sw]&&!vis[p3+sw]){vis[p3+sw]=1;q2[qt2++]=p3+sw;}}
+  var hole=new Uint8Array(n),hq=new Int32Array(n);
+  for(i=0;i<n;i++){if(keep[i]||vis[i]||hole[i])continue;var h0=0,h1=0;hq[h1++]=i;hole[i]=1;
+    while(h0<h1){var pp2=hq[h0++],hx=pp2%sw,hy=(pp2-hx)/sw;
+      if(hx>0&&!keep[pp2-1]&&!vis[pp2-1]&&!hole[pp2-1]){hole[pp2-1]=1;hq[h1++]=pp2-1;}if(hx<sw-1&&!keep[pp2+1]&&!vis[pp2+1]&&!hole[pp2+1]){hole[pp2+1]=1;hq[h1++]=pp2+1;}
+      if(hy>0&&!keep[pp2-sw]&&!vis[pp2-sw]&&!hole[pp2-sw]){hole[pp2-sw]=1;hq[h1++]=pp2-sw;}if(hy<sh-1&&!keep[pp2+sw]&&!vis[pp2+sw]&&!hole[pp2+sw]){hole[pp2+sw]=1;hq[h1++]=pp2+sw;}}
+    if(h1>=n*.012){for(var z=0;z<h1;z++){hole[hq[z]]=2;}}}
+  var sc=document.createElement("canvas");sc.width=sw;sc.height=sh;var sg2=sc.getContext("2d"),sd=sg2.createImageData(sw,sh);
+  for(i=0;i<n;i++){var fgv=(keep[i]||(!vis[i]&&hole[i]!==2))?255:0;sd.data[i*4]=sd.data[i*4+1]=sd.data[i*4+2]=255;sd.data[i*4+3]=fgv;}
+  sg2.putImageData(sd,0,0);
+  var fc=document.createElement("canvas");fc.width=w;fc.height=h;var fg=fc.getContext("2d",{willReadFrequently:true});fg.imageSmoothingEnabled=true;fg.imageSmoothingQuality="high";fg.drawImage(sc,0,0,w,h);
+  var fd=fg.getImageData(0,0,w,h).data,M=new Uint8Array(w*h),v;
+  for(i=0;i<w*h;i++){v=(fd[i*4+3]-128)*3.4+128;M[i]=v<0?0:v>255?255:v;}
   return M;
 }
 function bgSmooth(M,w,h){
@@ -3027,7 +3078,7 @@ function hvAttach(b,o){
   b.addEventListener("pointerenter",go);b.addEventListener("pointerleave",stop);b.addEventListener("focus",go);b.addEventListener("blur",stop);
   b.addEventListener("touchstart",go,{passive:true});b.addEventListener("touchend",function(){setTimeout(stop,2200);},{passive:true});
 }
-function homeShow(){try{closeClip();}catch(e){}document.body.classList.remove("pho");try{weekUI();}catch(e){}try{histUI();prodPickUI();cloudUI();}catch(e){}
+function homeShow(){ccTheme(false);try{closeClip();}catch(e){}document.body.classList.remove("pho");try{weekUI();}catch(e){}try{histUI();prodPickUI();cloudUI();}catch(e){}
   document.documentElement.classList.remove("bootedit");
   try{localStorage.setItem("fabVideoView","home");}catch(e){}
   var h=$("home");h.hidden=false;try{hmClose();}catch(e){}
@@ -3087,7 +3138,8 @@ function lstRender(){
 }
 $("lstb").onclick=function(){lstRender();$("lstm").hidden=false;};
 $("lstx").onclick=function(){$("lstm").hidden=true;try{renderEditor();seekScene(S.sel);}catch(e){}};
-function homeHide(){document.documentElement.classList.remove("bootedit");if(window.__photoEd)document.body.classList.add("pho");AUTO_ON=true;try{localStorage.setItem("fabVideoView","edit");}catch(e){}if(typeof setSheet==="function")document.body.classList.remove("sheet");$("home").hidden=true;stopPlay();stopPreview();if(typeof fitCv==="function")fitCv();refresh();}
+function ccTheme(on){var d=document.documentElement;if(on){d.classList.add("cc");d.setAttribute("data-theme","dark");}else{d.classList.remove("cc");var t=null;try{t=localStorage.getItem("fabTheme");}catch(e){}if(t==="dark"||t==="light")d.setAttribute("data-theme",t);else d.removeAttribute("data-theme");}}
+function homeHide(){ccTheme(true);document.documentElement.classList.remove("bootedit");if(window.__photoEd)document.body.classList.add("pho");AUTO_ON=true;try{localStorage.setItem("fabVideoView","edit");}catch(e){}if(typeof setSheet==="function")document.body.classList.remove("sheet");$("home").hidden=true;stopPlay();stopPreview();if(typeof fitCv==="function")fitCv();refresh();}
 function newVideo(t){window.__photoEd=false;document.body.classList.remove("pho");try{var lb=$("rec").querySelector(".lb");if(lb)lb.textContent="Crear video";}catch(e){}
   stopPlay();S.scenes=[mkTitle("Novedades","ya en el catálogo",true),mkEnd("¿Te gustó algo?","Escribinos y lo hacemos",PILL)];S.sel=0;S.music=null;S.voice=null;S.cover=null;S.exSel=null;S.stkSel=null;
   if(S.fmt!=="9:16")setFmt("9:16");
@@ -3223,7 +3275,7 @@ function clDraw(){
   }
 }
 (function(){var N=$("msel");if(!N)return;
-  var I={rot:'<path d="M20 9V4M20 9h-5"/><path d="M19 9a8 8 0 1 0 1 6"/>',anim:'<path d="M5 19l4-14 3 9 7-3"/><circle cx="19" cy="11" r="1.6"/>',fx:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',filt:'<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/>',adj:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',crop:'<path d="M7 3v14h14M3 7h14v14"/>',subs:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',dur:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M9 3h6"/>'};
+  var I={rot:'<path d="M20 9V4M20 9h-5"/><path d="M19 9a8 8 0 1 0 1 6"/>',anim:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>',fx:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',filt:'<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/>',adj:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',crop:'<path d="M7 3v14h14M3 7h14v14"/>',subs:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',dur:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M9 3h6"/>'};
   var L=[["anim","Animaciones","selDup"],["fx","Efectos","selDup"],["filt","Filtros","selDup"],["adj","Ajustar","selDup"],["rot","Girar","selDup"],["crop","Recortar","selDup"],["subs","Sustituir","selDup"],["dur","Duración","selDel"]];
   var pb=el("button","");pb.type="button";pb.id="pedSave";pb.setAttribute("aria-label","Guardar foto");pb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Guardar</span>';pb.onclick=function(){saveStill();};N.appendChild(pb);
   L.forEach(function(q){var b=el("button","");b.type="button";b.dataset.cl=q[0];b.title=q[1];b.setAttribute("aria-label",q[1]);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I[q[0]]+'</svg><span>'+q[1]+'</span>';b.onclick=function(){if(CLK===q[0]){closeClip();return;}openClip(q[0]);};N.insertBefore(b,$(q[2]));});
