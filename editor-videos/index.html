@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-0330">
+<meta name="build" content="20261226-0345">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#161618">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -185,11 +185,40 @@ html.bootedit #home{display:none!important}
 .hm-pl i em{position:absolute;left:0;right:0;top:0;height:22px;background:repeating-linear-gradient(90deg,#CAB4E0 0 20%,#FAEDC3 20% 40%,#D1EADD 40% 60%,#C9DAF3 60% 80%,#F8DFCB 80% 100%);border-radius:0 0 10px 10px;opacity:.9}
 .hm-pl b{display:block;font-size:13px;line-height:1.15}.hm-pl small{font-size:11.5px;color:var(--tx);font-weight:600}
 .hm-more{margin:6px 0}.hm-more summary{cursor:pointer;font-weight:700;color:var(--tx);padding:6px 2px;font-size:14px}.hm-more .hm-grid{margin-top:8px}
-.tplbar{display:none;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;z-index:25}
-.tplbar b{font-size:14px;color:var(--ink)}
-.tplbar{flex-wrap:wrap}.tplfm{display:flex;gap:6px;flex:1 1 100%;order:3;overflow-x:auto}.tplfm .chip{flex:none;white-space:nowrap}
-body.tplprev .tplbar{display:flex}body.tplprev .shell>.hd{display:none}
-@media (min-width:1000px){.shell>.tplbar{grid-column:1/-1;grid-row:1}}
+.tplbar{display:none}
+body.tplprev .shell>.hd{display:none}
+body.tplprev .tplbar{display:block;position:fixed;inset:0;z-index:175;background:#000;color:#fff}
+.tpv-box{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,calc(100vh*9/16));width:min(100vw,calc(100dvh*9/16));overflow:hidden;background:#000}
+.tpv-box canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.tpv-box canvas.cov{object-fit:cover}
+.tpv-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 28px;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0));z-index:2}
+.tpv-top #tplNo{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 6px);width:44px;height:44px;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.tpv-top #tplNo svg{width:28px;height:28px}
+.tpv-top b{font-size:20px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpv-more{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 184px);width:48px;height:48px;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.tpv-more svg{width:30px;height:30px}
+.tpv-pl{position:absolute;left:50%;top:44%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;pointer-events:none;z-index:1}
+.tpv-pl[hidden]{display:none}.tpv-pl svg{width:34px;height:34px;margin-left:4px}
+.tpv-bot{position:absolute;left:0;right:0;bottom:0;padding:34px 14px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72));z-index:2}
+.tplinfo{display:flex;flex-direction:column;gap:8px;margin:0 -14px 14px}.tplinfo[hidden]{display:none}
+.tslots{position:relative;display:flex;gap:4px;height:36px;padding:0 0}.tslots i{display:block;border-radius:6px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);min-width:4px}
+.tslots u{position:absolute;top:-5px;bottom:-5px;left:0;width:3px;margin-left:-1px;border-radius:2px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.5);pointer-events:none}
+.tplinfo small{display:flex;justify-content:center;gap:34px;font-size:14px;font-weight:700;color:#fff}
+.tpv-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.tpv-ft{min-width:0;display:flex;flex-direction:column;gap:12px}
+.tpv-who{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;white-space:nowrap}.tpv-who span{overflow:hidden;text-overflow:ellipsis}
+.tpv-who img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#EBDDF1}
+.tpv-mus{display:flex;align-items:center;gap:10px;font-size:16px;color:#fff;min-width:0}.tpv-mus svg{width:20px;height:20px;flex:none}.tpv-mus span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tplOk{flex:none;display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:0;border-radius:999px;padding:8px 9px 8px 16px;font-weight:700;font-size:17px;line-height:1;font-family:inherit;cursor:pointer}
+#tplOk i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#9B72C4;color:#fff}#tplOk i svg{width:22px;height:22px}
+.tpv-sh{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}.tpv-sh[hidden]{display:none}
+.tpv-pn{width:100%;background:#1f1f22;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:12px}
+.tpv-pn h4{margin:0;font-size:16px;color:#fff}
+.tplfm{display:flex;flex-wrap:wrap;gap:8px}
+.tpv-pn .chip{background:#2c2c30;color:#fff;border:1px solid #3a3a3e;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.tpv-pn .chip[aria-pressed="true"]{background:#9B72C4;border-color:#9B72C4}
+.tpv-pn select.chip{max-width:100%!important}
+.tpv-pn #tplDel{background:none;border:1px solid #6b3a3a;color:#ff9c9c;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;align-self:flex-start}
 /* ===== cuadritos animados ===== */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:4px 0 8px}
 .tile{font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:3px 3px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);min-width:0}
@@ -743,9 +772,6 @@ body.trkb .tlt{top:24px!important}
 #updBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:#46345B;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
 #updBar span{white-space:nowrap}
 #updBar button{font:inherit;font-weight:600;border:0;border-radius:999px;background:#EBDDF1;color:#46345B;padding:7px 14px;cursor:pointer}
-.tplinfo{flex:1 1 100%;order:4;display:flex;flex-direction:column;gap:4px}.tplinfo[hidden]{display:none}
-.tslots{display:flex;gap:2px;height:26px}.tslots i{display:block;border-radius:4px;background:var(--soft);border:1px solid var(--line);min-width:4px}
-.tplinfo small{font-size:12px;color:var(--tx)}
 .reelbusy{position:fixed;inset:0;z-index:500;background:rgba(40,28,56,.72);display:grid;place-items:center}.reelbusy[hidden]{display:none}
 .reelbusy>div{background:#fff;color:#46345B;border-radius:22px;padding:22px 26px;text-align:center;max-width:260px}
 .reelbusy i{display:block;width:30px;height:30px;margin:0 auto 12px;border-radius:50%;border:3px solid #E2D4F0;border-top-color:#9A6FC0;animation:rbs .8s linear infinite}
@@ -902,7 +928,12 @@ html.cc:root{--bg:#161618;--card:#212124;--ink:#F2F2F5;--tx:#B9B9C0;--line:#3232
   <button type="button" data-t="aj" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Ajustes</span></button>
 </nav>
 </div>
-<div class="tplbar" id="tplbar"><b id="tplbn">Vista previa de plantilla</b><span id="tplFm" class="tplfm"></span><span style="display:flex;gap:8px"><button type="button" class="btn ghost sm" id="tplDel" hidden>Borrar</button><button type="button" class="btn ghost sm" id="tplNo">Volver</button><button type="button" class="btn sm" id="tplOk">Usar esta plantilla</button></span></div>
+<div class="tplbar" id="tplbar"><div class="tpv-box" id="tpvBox"><canvas id="tpvCv"></canvas><div class="tpv-pl" id="tpvPl" hidden><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div>
+<div class="tpv-top"><button type="button" id="tplNo" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><b id="tplbn">Vista previa de plantilla</b></div>
+<button type="button" class="tpv-more" id="tpvMore" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+<div class="tpv-bot" id="tpvBot"><div class="tpv-row"><div class="tpv-ft"><div class="tpv-who"><img src="../icon-192.png" alt=""><span>Fabiola Cotillón</span></div><div class="tpv-mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="17" r="3.2"/><path d="M11.2 17V4l6 3"/></svg><span id="tpvMus"></span></div></div><button type="button" id="tplOk"><span id="tplOkT">Usar plantilla</span><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></i></button></div></div>
+<div class="tpv-sh" id="tpvSh" hidden><div class="tpv-pn"><h4>Formato y música</h4><span id="tplFm" class="tplfm"></span><button type="button" id="tplDel" hidden>Borrar esta plantilla</button></div></div></div></div>
+
 <header class="hd">
   <div class="hd-l"><button class="ib" id="hmBack" title="Inicio" aria-label="Inicio" style="margin-right:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button><h1>Editor de videos</h1></div>
   <div class="hd-r">
@@ -3665,9 +3696,9 @@ function utAll(){try{return JSON.parse(localStorage.getItem("fabUserTpl")||"{}")
 function utWrite(a){try{localStorage.setItem("fabUserTpl",JSON.stringify(a));return true;}catch(e){return false;}}
 var PVT=null;
 function reelTot(o){return o.reel.reduce(function(a,x){return a+x[0];},0)+3.6;}
-function tplInfo(o){var w=$("tplInfo");if(!w){w=el("div","tplinfo");w.id="tplInfo";$("tplbar").appendChild(w);}
-  if(!o||!o.reel){w.hidden=true;$("tplOk").textContent="Usar esta plantilla";return;}
-  w.hidden=false;var tot=reelTot(o);w.innerHTML='<div class="tslots">'+o.reel.map(function(x){return '<i style="flex:'+x[0]+'"></i>';}).join("")+'</div><small>Duración: '+tot.toFixed(1).replace(".",",")+' s (con cierre) · Medios: '+o.reel.length+' · Podés elegir más y se alarga</small>';$("tplOk").textContent="Usar plantilla";}
+function tplInfo(o){var w=$("tplInfo");if(!w){w=el("div","tplinfo");w.id="tplInfo";var bt=$("tpvBot");bt.insertBefore(w,bt.firstChild);}
+  if(!o||!o.reel){w.hidden=true;return;}
+  w.hidden=false;var tot=reelTot(o);w.innerHTML='<div class="tslots" id="tpvSl">'+o.reel.map(function(x){return '<i style="flex:'+x[0]+'"></i>';}).join("")+'<u id="tpvHd"></u></div><small><span>Duración: '+tot.toFixed(0)+' s</span><span>Medios: '+o.reel.length+'</span></small>';}
 var CROPST=null;
 function cropEnd(cancel){var o=$("cropOv"),b=$("cropBar");if(o)o.remove();if(b)b.remove();CROPST=null;if(CLK==="crop"){CLK=null;try{updSelBar();}catch(e){}}}
 function cropStart(){
@@ -3768,11 +3799,11 @@ function tplPreview(o,user){
     var g2=document.createElement("optgroup");g2.label="Música del editor";ot.forEach(function(t){op(g2,t.id,t.name);});sel.appendChild(g2);
     sel.onchange=function(){var v=sel.value;stopPlay();if(v==="none"){S.music=null;try{$("musn").textContent="Sin música";$("musx").hidden=true;}catch(e){}renderMusic();}else if(v==="plant"){if(o.mus)useTrack(o.mus);else{S.music=null;try{$("musn").textContent="Sin música";$("musx").hidden=true;}catch(e){}renderMusic();}}else useTrack(v);setTimeout(function(){try{if(PVT)play(0);}catch(e){}},500);};
     w.appendChild(sel);})();
-  $("tplbn").textContent=user||o.n;tplInfo(user?null:o);document.body.classList.add("tplprev");
+  $("tplbn").textContent=user||o.n;tplInfo(user?null:o);$("tpvSh").hidden=true;document.body.classList.add("tplprev");
   (function(){var pv=PVT;Promise.race([preload(),new Promise(function(r){setTimeout(r,4000);})]).then(function(){if(PVT===pv){try{play(0);}catch(e){}}});})();
 }
 function tplEnd(use){
-  var v=PVT;PVT=null;try{tplInfo(null);}catch(e){}document.body.classList.remove("tplprev");stopPlay();
+  var v=PVT;PVT=null;try{tplInfo(null);}catch(e){}document.body.classList.remove("tplprev");$("tpvSh").hidden=true;stopPlay();
   if(use){AUTO_ON=true;try{autoSave();}catch(e){}toast("Plantilla lista. Cambiá lo que quieras.");return;}
   if(v&&v.prev){try{des(JSON.parse(v.prev));renderAll();hist=[];hi=-1;snap();}catch(e){}}
   homeShow();hmRestore();
@@ -5898,6 +5929,18 @@ function peBg(){
 
 (function(){var __f=frame;frame=function(){var r=__f.apply(this,arguments);if(window.__peOn)peDraw();return r;};
   var __uu=updUndo;updUndo=function(){__uu();try{peUndoUI();}catch(e){}};var __a=homeShow,__b=homeHide;homeShow=function(){var r=__a.apply(this,arguments);try{peSync();}catch(e){}return r;};homeHide=function(){var r=__b.apply(this,arguments);try{peSync();}catch(e){}return r;};})();
+(function(){
+  var last=0;
+  function tpvDraw(t){var c=$("tpvCv");if(!c||!cv.width)return;if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height;}
+    c.className=S.fmt==="9:16"?"cov":"";c.getContext("2d").drawImage(cv,0,0);
+    if(typeof t==="number"){last=t;var h=$("tpvHd");if(h&&TL&&TL.total)h.style.left=Math.min(100,t/TL.total*100)+"%";}
+    var m=$("musn").textContent,e=$("tpvMus");if(e&&e.textContent!==m)e.textContent=m;}
+  var __f=frame;frame=function(){var r=__f.apply(this,arguments);if(document.body.classList.contains("tplprev")){try{tpvDraw(arguments[0]);}catch(e){}}return r;};
+  var __sp=setPlayIc;setPlayIc=function(on){__sp.apply(this,arguments);var e=$("tpvPl");if(e)e.hidden=!!on||!document.body.classList.contains("tplprev");};
+  $("tpvBox").addEventListener("click",function(e){if(e.target.closest("button,.tpv-sh"))return;if(playing)stopPlay();else play(TL&&last>=TL.total-.1?0:last);});
+  $("tpvMore").onclick=function(){$("tpvSh").hidden=false;};
+  $("tpvSh").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
+})();
 </script>
 </body>
 </html>
