@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1415">
+<meta name="build" content="20261226-1430">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1281,6 +1281,17 @@ html:not(.cc){background:#F1E7F8}
 .hmg button svg{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;box-sizing:border-box!important;width:27px!important;height:27px!important;stroke-width:1.35!important;color:#46345B}
 #hmRecH{font-size:12.5px!important;font-weight:400!important;margin:14px 2px 8px!important;color:#7E64A3}
 }
+
+/* portada solo imagen, a todo el ancho y difuminada abajo */
+#hmBan.bn{padding:0!important;display:block!important;background:#E8D8F1!important}
+#hmBan.bn::before{display:none!important}
+#hmBan.bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;transition:opacity .9s ease;border-radius:0}
+#hmBan.bn img.on{opacity:1}
+#hmBan.bn .bn-fade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,rgba(238,227,247,0) 0,rgba(238,227,247,.55) 55%,#EEE3F7 100%);pointer-events:none}
+@media (max-width:999px){#hmBan.bn{height:calc(env(safe-area-inset-top,0px) + 300px)!important;padding:0!important}}
+@media (min-width:1000px){#hmBan.bn{height:260px!important;min-height:0!important}}
+/* "Seguir editando" y "Se viene" van como íconos */
+#hmCont,#hmContF,#hmCal{display:none!important}
 </style>
 </head>
 <body data-m="add">
@@ -4801,7 +4812,7 @@ var HMNAVF=null;
 function hmOpen(tool){
   var pg=$("hmPage");pg.hidden=false;pg.innerHTML="";
   var top=el("div","hm-ptop"),bk=el("button","ib","‹");bk.type="button";bk.setAttribute("aria-label","Volver");bk.onclick=hmClose;top.appendChild(bk);
-  top.appendChild(el("h2","",{up:"Subir fotos o videos",stk:"Elementos y decoración",mus:"Música",logos:"Mis logos",prods:"Video con productos",collage:"Collage de fotos",frame:"Captura de fotograma",rec:"Grabar voz",cam:"Cámara",cover:"Creador de portadas",tel:"Teleprompter",tipo:"Tipo de video"}[tool]));pg.appendChild(top);
+  top.appendChild(el("h2","",{up:"Subir fotos o videos",stk:"Elementos y decoración",mus:"Música",logos:"Mis logos",prods:"Video con productos",collage:"Collage de fotos",frame:"Captura de fotograma",rec:"Grabar voz",cam:"Cámara",cover:"Creador de portadas",tel:"Teleprompter",tipo:"Tipo de video",cal:"Se viene"}[tool]));pg.appendChild(top);
   var body=el("div");pg.appendChild(body);window.__hmRe=null;HMP[tool](body);pg.scrollTop=0;
   if(!HMNAVF){HMNAVF=function(){HMNAVF=null;hmCloseReal();};navPush(HMNAVF);}
 }
@@ -4817,6 +4828,13 @@ function hmDet(title,d){
   window.__hmRe=null;pg.scrollTop=0;
   if(!HMNAVF){HMNAVF=function(){HMNAVF=null;hmCloseReal();};navPush(HMNAVF);}
 }
+HMP.cal=function(b){
+  b.appendChild(el("p","hm-txt","Fechas especiales que se acercan. Tocá una y se abre una plantilla lista para armar tu video."));
+  var now=new Date();now.setHours(0,0,0,0);var n=0;
+  var L=calDates(now.getFullYear()).concat(calDates(now.getFullYear()+1)).map(function(x){return {n:x[0],d:x[1],k:Math.round((x[1]-now)/864e5)};}).filter(function(x){return x.k>=0;}).sort(function(a,c){return a.k-c.k;}).slice(0,10);
+  L.forEach(function(x){var o=PLANTS.filter(function(q){return q.n===x.n&&!q.auto;})[0];if(!o)return;n++;var r=el("button","hm-calr");r.type="button";r.innerHTML='<span class="cd"><b>'+x.d.getDate()+'</b><i>'+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][x.d.getMonth()]+'</i></span><span class="cn"><b>'+esc(x.n)+'</b><small>'+(x.k===0?"Es hoy":x.k===1?"Mañana":"En "+x.k+" días")+' · armar video</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';r.onclick=function(){tplPreview(o);};b.appendChild(r);});
+  if(!n)b.appendChild(el("p","hm-empty","No hay fechas cerca."));
+};
 HMP.tipo=function(b){
   var INF={catalogo:["Novedades","Lo más nuevo del catálogo, listo para armar","film","#EBDDF1"],ocasion:["Fecha especial","Día de la Madre, Navidad, Año Nuevo y más","cal","#FCEEE2"],local:["Pantalla del local","Para mostrar en el local o en una pantalla","mon","#E8F1FB"],promo:["Promo","Un producto destacado con su oferta","tag","#E6F4EC"]};
   function back(){draw1();}
@@ -7524,7 +7542,7 @@ function beatCut(){
   function ss(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
   function upd(){
     busy=false;
-    if(!mob()){home.style.removeProperty("--p");return;}
+    if(!mob()){home.style.removeProperty("--p");if(home.__m){home.__m=0;home.style.removeProperty("--cs");[].forEach.call(home.querySelectorAll(".hmg,.hmg button,#hmMain > *"),function(e){e.style.opacity="";e.style.transform="";e.style.marginTop="";e.style.animation="";e.style.pointerEvents="";});}return;}home.__m=1;
     var ban=document.getElementById("hmBan"),bar=document.querySelector(".hm-main");if(!bar)return;
     var st=home.scrollTop,H=(ban&&ban.offsetHeight)||118,mx=Math.max(1,home.scrollHeight-home.clientHeight),p=Math.max(0,Math.min(1,st/Math.min(H*.85,mx)));
     var v=st-lastTop;lastTop=st;
@@ -7550,9 +7568,9 @@ function beatCut(){
       var py=b.__ty||0,bt=r.top-py;
       var d=(bt+Math.min(r.height,70)*.5)-top,f=d<0?0:d>78?1:d/78;f=f*f*(3-2*f);
       var rel=Math.max(0,Math.min(1,bt/hh)),ty=-sp*(1-rel)*1.0;
-      if(f>=1&&Math.abs(ty)<.2){if(b.__f!==1||b.__ty){b.style.opacity="";b.style.transform="";b.__f=1;b.__ty=0;}continue;}
+      if(f>=1&&Math.abs(ty)<.2&&Math.abs(sp)<.3){if(b.__f!==1||b.__ty){b.style.opacity="";b.style.transform="";b.__f=1;b.__ty=0;}continue;}
       b.__f=f;b.__ty=ty;b.style.opacity=f>=1?"":f.toFixed(2);
-      b.style.transform="translateY("+ty.toFixed(1)+"px) scale("+(.86+.14*f).toFixed(3)+(f>=1?"":"")+") scaleY("+(1+Math.abs(sp)*.004*(1-rel)).toFixed(3)+")";
+      b.style.transform="translateY("+ty.toFixed(1)+"px) scale("+((.86+.14*f)*Math.max(.9,Math.min(1.1,1+sp*.0055))).toFixed(3)+")";
     }
     if(Math.abs(sp)>.15&&!run){run=true;requestAnimationFrame(tick);}
   }
@@ -7561,7 +7579,7 @@ function beatCut(){
   window.addEventListener("resize",upd);
 })();
 
-/* banner de novedades: pasa solo con los productos más nuevos, sin acción al tocar */
+/* banner de novedades: solo imágenes a todo el ancho, con difuminado abajo, sin acción al tocar */
 (function(){
   var started=false;
   function init(){
@@ -7569,18 +7587,14 @@ function beatCut(){
     var L=PRODS.filter(function(p){return p.img&&p.ad;}).sort(function(a,b){return (b.ad||"")<(a.ad||"")?-1:1;}).slice(0,6);
     if(L.length<2)return;started=true;
     ban.classList.add("bn");ban.innerHTML="";
-    var ph=document.createElement("div");ph.className="bn-ph";var im=[0,1].map(function(){var i=document.createElement("img");i.alt="";i.decoding="async";ph.appendChild(i);return i;});
-    var tx=document.createElement("div");tx.className="bn-tx";tx.innerHTML="<small>Novedades</small><b></b><span>Ya en el catálogo</span>";
-    var dots=document.createElement("div");dots.className="bn-d";L.forEach(function(){dots.appendChild(document.createElement("i"));});
-    ban.appendChild(ph);ban.appendChild(tx);ban.appendChild(dots);
-    var nm=tx.querySelector("b"),k=0,cur=0;
-    function show(n){
-      var p=L[n],nx=im[1-cur],ol=im[cur];
-      nx.onerror=function(){nx.onerror=null;nx.src="../"+p.img;};
-      nx.src=thumb(p);nx.classList.add("on");ol.classList.remove("on");cur=1-cur;
-      nm.style.opacity=0;setTimeout(function(){nm.textContent=p.n;nm.style.opacity=1;},180);
-      [].forEach.call(dots.children,function(d,i){d.classList.toggle("on",i===n);});
+    var im=[0,1].map(function(){var i=document.createElement("img");i.alt="";i.decoding="async";ban.appendChild(i);return i;});
+    var fd=document.createElement("div");fd.className="bn-fade";ban.appendChild(fd);
+    var cur=0,k=0;
+    function src(im1,p){
+      var base=p.img.split("/").pop(),tries=["../img/hd/"+base,"../"+p.img,thumb(p)],n=0;
+      im1.onerror=function(){n++;if(n<tries.length)im1.src=tries[n];else im1.onerror=null;};im1.src=tries[0];
     }
+    function show(n){var nx=im[1-cur],ol=im[cur];src(nx,L[n]);nx.classList.add("on");ol.classList.remove("on");cur=1-cur;}
     show(0);
     setInterval(function(){
       var h=document.getElementById("home");if(document.hidden||!h||h.hidden||ban.offsetParent===null)return;
@@ -7589,6 +7603,7 @@ function beatCut(){
   }
   try{catReady.then(function(){setTimeout(init,50);});}catch(e){}
 })();
+
 
 /* orden del Inicio como CapCut: portada y paneles, tira de proyectos, íconos; lo demás va después */
 (function(){
@@ -7599,6 +7614,23 @@ function beatCut(){
     return true;
   }
   var n=0,t=setInterval(function(){if(fix()||++n>40)clearInterval(t);},150);
+})();
+
+/* "Seguir editando" y "Se viene" como íconos al comienzo de la grilla */
+(function(){
+  function mk(txt,svg,fn){var b=document.createElement("button");b.type="button";b.innerHTML=svg+"<span>"+txt+"</span>";b.onclick=fn;return b;}
+  function avail(){var c=document.getElementById("hmCont");return !!(c&&c.style.display!=="none");}
+  var done=false;
+  function add(){
+    var g=document.querySelector("#hmMain > .hmg");if(!g||done)return false;done=true;
+    var hs=document.querySelector("#hmCont svg"),sv=hs?hs.outerHTML:icoSvg("film");
+    var t1=mk("Seguir editando",sv,function(){var c=document.getElementById("hmCont"),f=document.getElementById("hmContF");if(avail())c.click();else if(f&&f.style.display!=="none")f.click();else toast("Todavía no tenés nada para seguir editando.");});
+    var t2=mk("Se viene",icoSvg("cal"),function(){hmOpen("cal");});
+    g.insertBefore(t2,g.firstChild);g.insertBefore(t1,g.firstChild);
+    function vis(){t1.style.display=avail()?"":"none";}vis();setInterval(vis,1000);
+    return true;
+  }
+  var n=0,t=setInterval(function(){if(add()||++n>40)clearInterval(t);},150);
 })();
 </script>
 </body>
