@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1020">
+<meta name="build" content="20261226-1035">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#EBDDF1">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1000,9 +1000,10 @@ body.trkb .tlt{top:24px!important}
 .reelbusy p{margin:0;font-size:14px}@keyframes rbs{to{transform:rotate(360deg)}}
 /* editor de fotos tipo CapCut */
 html.peblk,html.peblk body{background:#000!important}
-html.cc body::before,html.peblk body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#000;z-index:2147483000;pointer-events:none}
-html body.tplprev::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#000!important;z-index:2147483000;pointer-events:none}
-html:not(.cc):not(.peblk) body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#EBDDF1;z-index:2147483000;pointer-events:none}html:not(.cc):not(.peblk),html:not(.cc):not(.peblk) body{background-color:#EBDDF1}
+html.cc body::before,html.peblk body::before{content:"";position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),4px);background:#000;z-index:2147483000;pointer-events:none}
+html.cc,html:has(body.tplprev){background-color:#000}
+html body.tplprev::before{content:"";position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),4px);background:#000!important;z-index:2147483000;pointer-events:none}
+html:not(.cc):not(.peblk) body::before{content:"";position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top,0px),4px);background:#EBDDF1;z-index:2147483000;pointer-events:none}html:not(.cc):not(.peblk),html:not(.cc):not(.peblk) body{background-color:#EBDDF1}
 #pe{position:fixed;inset:0;z-index:160;background:#000000;color:#fff;display:flex;flex-direction:column;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #pe[hidden],#pe [hidden]{display:none!important}
 #pe button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1423,6 +1424,7 @@ html.cc .home{--ink:#F2F2F5;--tx:#B9B9C0;--card:#1C1C1E;--bg:#000000;--line:#3A3
   <div class="xo-bot">
     <div class="row">
       <button class="btn" id="share" hidden>Compartir en WhatsApp o Estados</button>
+      <button class="btn ghost" id="saveGal" type="button">Guardar en la galería</button>
       <button class="btn ghost" id="savePic" type="button">Guardar como foto</button>
       <a class="btn ghost" id="dl" download="video-fabiola.mp4">Descargar archivo</a>
       <button class="btn ghost" id="cloudv" type="button" hidden>Guardar en la nube</button>
@@ -3747,7 +3749,7 @@ function lstRender(){
 }
 $("lstb").onclick=function(){lstRender();$("lstm").hidden=false;};
 $("lstx").onclick=function(){$("lstm").hidden=true;try{renderEditor();seekScene(S.sel);}catch(e){}};
-function ccTheme(on){var d=document.documentElement,h=document.getElementById("home"),ht=h&&h.dataset.hmt;if(on){d.classList.add("cc");d.setAttribute("data-theme","dark");}else{d.classList.remove("cc");d.removeAttribute("data-theme");}try{var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute("content",d.classList.contains("cc")?"#000000":"#EBDDF1");}catch(e){}}
+function ccTheme(on){var d=document.documentElement,h=document.getElementById("home"),ht=h&&h.dataset.hmt;if(on){d.classList.add("cc");d.setAttribute("data-theme","dark");}else{d.classList.remove("cc");d.removeAttribute("data-theme");}try{var col=d.classList.contains("cc")?"#000000":"#EBDDF1",tc=document.querySelector('meta[name=theme-color]');if(tc){var nm=document.createElement("meta");nm.name="theme-color";nm.content=col;tc.parentNode.replaceChild(nm,tc);}}catch(e){}}
 function homeHide(){ccTheme(true);document.documentElement.classList.remove("bootedit");if(window.__photoEd)document.body.classList.add("pho");AUTO_ON=true;try{localStorage.setItem("fabVideoView","edit");}catch(e){}if(typeof setSheet==="function")document.body.classList.remove("sheet");$("home").hidden=true;stopPlay();stopPreview();if(typeof fitCv==="function")fitCv();refresh();}
 function newVideo(t){window.__curPN=null;window.__photoEd=false;document.body.classList.remove("pho");try{var lb=$("rec").querySelector(".lb");if(lb)lb.textContent="Crear video";}catch(e){}
   stopPlay();S.scenes=[mkTitle("Novedades","ya en el catálogo",true),mkEnd("¿Te gustó algo?","Escribinos y lo hacemos",PILL)];S.sel=0;S.music=null;S.voice=null;S.cover=null;S.exSel=null;S.stkSel=null;
@@ -4996,6 +4998,10 @@ async function recordOne(){
     if(can){navigator.share({files:[file],title:"Video Fabiola"}).catch(function(){});}
     else{var m=$("fmtnote");m.textContent="Tu navegador no deja compartir directo. Tocá Descargar archivo y después subilo a WhatsApp.";m.className="msg";}
   };}}catch(e){}
+  (function(){var g=$("saveGal");g.onclick=function(){var f=null;try{f=new File([blob],dl.download,{type:type});}catch(e){}
+    var ok=false;try{ok=!!(f&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]})));}catch(e){}
+    if(ok){toast("Tocá «Guardar video» en la hoja que se abre.");navigator.share({files:[f],title:"Video Fabiola"}).catch(function(){});}
+    else{dl.click();toast("Se descargó el video. Lo ves en la galería o en Archivos.");}};})();
   $("st").textContent="Video listo ("+(blob.size/1048576).toFixed(1).replace(".",",")+" MB). "+(TL.total<=30.05?"Dura "+Math.round(TL.total)+" s: entra en un estado de WhatsApp.":"Dura "+Math.round(TL.total)+" s: WhatsApp lo corta a los 30 s en los estados.");$("st").className="msg ok";LASTREC={url:url,name:dl.download,fmt:S.fmt,blob:blob,type:type};
   (function(){var cb=$("cloudv");cb.hidden=!(SY.on&&SY.user);cb.disabled=false;cb.textContent="Guardar en la nube";var rc=LASTREC;cb.onclick=function(){cloudPush(rc);};})();
   REC=false;$("rec").disabled=false;$("play").disabled=false;
