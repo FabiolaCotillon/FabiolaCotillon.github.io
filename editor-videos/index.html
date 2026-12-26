@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1507">
+<meta name="build" content="20261226-1810">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1361,6 +1361,7 @@ html:not(.cc){background:#F1E7F8}
 html.cc .hm-s{box-shadow:none}
 /* grupos de colores para chips de Música y Elementos (solo editor) */
 html:not(.cc) .hm-chips .hm-chip[aria-pressed="true"]{background:#9B72C4;border-color:#9B72C4;color:#fff}
+@media (min-width:1000px){#cPan.partp{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(560px,92vw);border-radius:22px;border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.45);z-index:95;padding:14px 20px 18px}}
 </style>
 </head>
 <body data-m="add">
@@ -3429,14 +3430,14 @@ function desSrc(o){
   var p=PBY[o.img];return p?{p:p}:null;
 }
 function ser(store){
-  return {v:3,tmov:S.tmov===false?0:1,pho:window.__photoEd?1:0,iw:S.iw||0,ih:S.ih||0,cover:S.cover==null?null:S.cover,pal:S.pal,fmt:S.fmt,bgs:S.bgs,bgImg:S.bgImg?serSrc(S.bgImg,store):null,bgVelo:S.bgVelo,conf:S.conf,toldo:S.toldo,footer:S.footer,sound:S.sound,price:S.price,quality:S.quality,clock:S.clock,musVol:S.musVol,musFi:S.musFi,musFo:S.musFo,voiceVol:S.voiceVol,sfxVol:S.sfxVol,cta:S.cta,subs:S.subs,subOn:S.subOn,subSt:S.subSt||null,musId:(S.music&&S.music.id)||"",
+  return {v:3,tmov:S.tmov===false?0:1,pho:window.__photoEd?1:0,iw:S.iw||0,ih:S.ih||0,cover:S.cover==null?null:S.cover,pal:S.pal,fmt:S.fmt,bgs:S.bgs,bgImg:S.bgImg?serSrc(S.bgImg,store):null,bgVelo:S.bgVelo,conf:S.conf,toldo:S.toldo,footer:S.footer,sound:S.sound,price:S.price,quality:S.quality,clock:S.clock,musVol:S.musVol,musFi:S.musFi,musFo:S.musFo,voiceVol:S.voiceVol,sfxVol:S.sfxVol,cta:S.cta,subs:S.subs,subOn:S.subOn,subSt:S.subSt||null,musId:(S.music&&S.music.id)||"",musSt:(S.music&&S.music.st)||0,
     scenes:S.scenes.map(function(s){
       var c=JSON.parse(JSON.stringify(s,function(k,v){return (k==="src"||k==="srcs"||k==="more"||k==="_box"||k==="_lbox"||k==="_pbox"||k==="_cbox"||k==="_nbox")?undefined:v;}));
       if(s.more&&s.more.length)c.more=s.more.map(function(x){return serSrc(x,store);});if(s.src)c.src=serSrc(s.src,store);if(s.srcs)c.srcs=s.srcs.map(function(x){return serSrc(x,store);});return c;})};
 }
 function des(o){
   window.__photoEd=!!o.pho;try{var hm=$("home");if(o.pho){if(hm&&hm.hidden)document.body.classList.add("pho");}else document.body.classList.remove("pho");var lb=$("rec").querySelector(".lb");if(lb)lb.textContent=o.pho?"Guardar foto":"Crear video";}catch(e){}
-  S.cover=o.cover==null?null:o.cover;S.pal=PAL[o.pal]?o.pal:"lila";S.tmov=o.tmov!==0;S.iw=o.iw||0;S.ih=o.ih||0;S.fmt=o.fmt||"9:16";if(S.fmt==="img"&&!(S.iw&&S.ih))S.fmt="9:16";S.bgs=o.bgs||"rayas";S.bgImg=o.bgImg?desSrc(o.bgImg):null;if(S.bgs==="foto"&&!S.bgImg)S.bgs="rayas";S.bgVelo=o.bgVelo!=null?o.bgVelo:.25;S.conf=o.conf!==false;S.toldo=o.toldo!==false;S.footer=o.footer!==false;S.sound=o.sound!==false;S.price=!!o.price;S.quality=o.quality||"alta";S.clock=!!o.clock;S.musVol=o.musVol==null?.45:o.musVol;S.musFi=o.musFi==null?1:o.musFi;S.musFo=o.musFo==null?1.5:o.musFo;S.voiceVol=o.voiceVol==null?1:o.voiceVol;S.sfxVol=o.sfxVol==null?1:o.sfxVol;S.cta=!!o.cta;S.subs=o.subs||[];S.subOn=o.subOn!==false;S.subSt=o.subSt||null;if(!(S.music&&S.music.id===o.musId)){if(S.music&&S.music.id)S.music=null;if(o.musId){trackBuf(o.musId).then(function(b){if(b){S.music={buf:b,name:o.musId,id:o.musId};renderMusic();var T=TRACKS.filter(function(x){return x.id===o.musId;})[0];$("musn").textContent=T?T.name:"";$("musx").hidden=false;}});}}
+  S.cover=o.cover==null?null:o.cover;S.pal=PAL[o.pal]?o.pal:"lila";S.tmov=o.tmov!==0;S.iw=o.iw||0;S.ih=o.ih||0;S.fmt=o.fmt||"9:16";if(S.fmt==="img"&&!(S.iw&&S.ih))S.fmt="9:16";S.bgs=o.bgs||"rayas";S.bgImg=o.bgImg?desSrc(o.bgImg):null;if(S.bgs==="foto"&&!S.bgImg)S.bgs="rayas";S.bgVelo=o.bgVelo!=null?o.bgVelo:.25;S.conf=o.conf!==false;S.toldo=o.toldo!==false;S.footer=o.footer!==false;S.sound=o.sound!==false;S.price=!!o.price;S.quality=o.quality||"alta";S.clock=!!o.clock;S.musVol=o.musVol==null?.45:o.musVol;S.musFi=o.musFi==null?1:o.musFi;S.musFo=o.musFo==null?1.5:o.musFo;S.voiceVol=o.voiceVol==null?1:o.voiceVol;S.sfxVol=o.sfxVol==null?1:o.sfxVol;S.cta=!!o.cta;S.subs=o.subs||[];S.subOn=o.subOn!==false;S.subSt=o.subSt||null;o.musId=MUSALIAS[o.musId]||o.musId;if(S.music&&S.music.id===o.musId)S.music.st=o.musSt||0;if(!(S.music&&S.music.id===o.musId)){if(S.music&&S.music.id)S.music=null;if(o.musId){trackBuf(o.musId).then(function(b){if(b){S.music={buf:b,name:o.musId,id:o.musId,st:o.musSt||0};renderMusic();var T=TRACKS.filter(function(x){return x.id===o.musId;})[0];$("musn").textContent=T?T.name:"";$("musx").hidden=false;}});}}
   var mid=0;S.scenes=[];
   (o.scenes||[]).forEach(function(c){
     var sc=JSON.parse(JSON.stringify(c));
@@ -3500,69 +3501,46 @@ var SCALE=[0,2,4,5,7,9,11];
 function mnote(root,deg){var d=deg-1,o=Math.floor(d/7),i=((d%7)+7)%7;return root+SCALE[i]+12*o;}
 function mhz(m){return 440*Math.pow(2,(m-69)/12);}
 var TRACKS=[
-{id:"f_pop",file:"musica/fiesta-pop.mp3",name:"Fiesta pop",desc:"Bombo, aplausos y campanitas. Alegre y bailable."},
-{id:"f_samba",file:"musica/samba-marimba.mp3",name:"Samba con marimba",desc:"Ritmo de carnaval con tambores y marimba."},
-{id:"f_synth",file:"musica/synth-dance.mp3",name:"Sintetizador de fiesta",desc:"Arpegios rápidos y redoble. Para ofertas y sorteos."},
-{id:"f_uku",file:"musica/ukulele-verano.mp3",name:"Ukulele de verano",desc:"Rasgueo suave con silbido de flauta."},
-{id:"f_piano",file:"musica/piano-swing.mp3",name:"Piano con swing",desc:"Piano y escobillas. Festivo y elegante."},
-{id:"f_vals",file:"musica/vals-circo.mp3",name:"Vals de circo",desc:"Caja de música en tres tiempos. Tierna y alegre."},
-{id:"f_cocina",file:"musica/cocina-feliz.mp3",name:"Cocina feliz",desc:"Alegre y liviana. Para tortas, dulces y cocina."},
-{id:"f_aventura",file:"musica/aventura-divertida.mp3",name:"Aventura divertida",desc:"Juguetona y simpática. Para novedades y juegos."},
-{id:"f_ukefeliz",file:"musica/ukulele-feliz.mp3",name:"Ukulele feliz",desc:"Ukulele alegre y suave. Para videos largos."},
-{id:"f_cumple",file:"musica/feliz-cumple.mp3",name:"Feliz cumpleaños",desc:"La canción de cumpleaños. Para saludos de cumple."},
-{id:"f_energica",file:"musica/alegre-energica.mp3",name:"Alegre y enérgica",desc:"Con mucha energía. Para ofertas y promos."},
-{id:"f_comica",file:"musica/comica-liviana.mp3",name:"Cómica liviana",desc:"Divertida de fondo. Para videos con humor."},
-{id:"f_acordes",file:"musica/acordes-alegres.mp3",name:"Acordes alegres",desc:"Música infantil y alegre. Para fiestas de chicos."},
-{id:"f_guitarra",file:"musica/guitarra-optimista.mp3",name:"Guitarra optimista",desc:"Guitarra acústica positiva. Para novedades y saludos."},
-{id:"f_navinfantil",file:"musica/navidad-infantil.mp3",name:"Navidad infantil",desc:"Jingle navideño de 30 segundos. Para Navidad y fin de año."},
-{id:"fiesta",name:"Fiesta alegre",desc:"Marimba y ritmo liviano. Para novedades y promos.",bpm:118,bar:4,root:72,style:"offbeat",lead:"mar",
- prog:[1,5,6,4,1,5,4,1],
- mel:[[[5,.5],[5,.5],[6,.5],[5,.5],[3,1],[1,1]],[[2,.5],[2,.5],[3,.5],[2,.5],[0,1],[2,1]],[[3,.5],[3,.5],[4,.5],[3,.5],[1,1],[3,1]],[[4,1],[3,1],[2,1],[0,1]],
-      [[8,1],[7,.5],[8,.5],[5,1],[3,1]],[[7,1],[6,.5],[7,.5],[5,1],[2,1]],[[6,1],[5,.5],[6,.5],[4,1],[6,1]],[[5,1],[3,1],[1,2]]]},
-{id:"cumple",name:"Cumpleaños",desc:"Vals alegre con caja de música. Para cumples y bautismos.",bpm:112,bar:3,root:79,style:"waltz",lead:"box",
- prog:[1,5,6,4,1,5,4,1],
- mel:[[[3,1],[5,1],[8,1]],[[7,1],[6,.5],[5,.5],[2,1]],[[6,1],[5,.5],[6,.5],[3,1]],[[4,1],[3,.5],[4,.5],[6,1]],
-      [[5,1],[8,1],[10,1]],[[9,1.5],[8,.5],[7,1]],[[6,1],[4,1],[6,1]],[[5,1],[3,1],[1,1]]]},
-{id:"caja",name:"Caja de música",desc:"Suave y dulce. Para bebés y momentos tiernos.",bpm:76,bar:4,root:77,style:"arp",lead:"box",
- prog:[1,6,4,5,1,6,4,1],
- mel:[[[5,1],[3,1],[5,1],[8,1]],[[6,1],[8,1],[6,1],[3,1]],[[4,1],[6,1],[8,1],[6,1]],[[5,1],[7,1],[9,1],[7,1]],
-      [[8,2],[5,1],[3,1]],[[6,2],[3,1],[6,1]],[[4,1],[6,1],[8,1],[10,1]],[[8,3],[null,1]]]},
-{id:"navidad",name:"Campanitas",desc:"Campanas suaves. Para Navidad y fin de año.",bpm:100,bar:4,root:79,style:"bells",lead:"bell",
- prog:[1,4,5,1,1,4,5,1],
- mel:[[[3,.5],[5,.5],[8,1],[5,.5],[3,.5],[5,1]],[[4,.5],[6,.5],[8,1],[6,.5],[4,.5],[6,1]],[[5,.5],[7,.5],[9,1],[7,.5],[5,.5],[7,1]],[[8,2],[5,1],[3,1]],
-      [[3,.5],[5,.5],[8,1],[10,1],[8,1]],[[8,1],[6,1],[8,1],[6,1]],[[7,1],[9,1],[7,1],[5,1]],[[8,2],[5,2]]]},
-{id:"pop",name:"Pop pastel",desc:"Moderna y alegre. Para promos y productos nuevos.",bpm:108,bar:4,root:74,style:"pop",lead:"lead",
- prog:[1,5,6,4,1,5,4,5],
- mel:[[[null,.5],[3,.5],[5,.5],[3,.5],[8,1],[5,1]],[[null,.5],[7,.5],[9,.5],[7,.5],[5,1],[2,1]],[[null,.5],[6,.5],[8,.5],[6,.5],[3,1],[6,1]],[[null,.5],[4,.5],[6,.5],[4,.5],[8,1],[6,1]],
-      [[3,.5],[3,.5],[5,.5],[3,.5],[8,1],[10,1]],[[9,1],[7,.5],[5,.5],[7,1],[2,1]],[[6,1],[4,.5],[6,.5],[8,1],[6,1]],[[5,1],[7,1],[9,2]]]},
-{id:"tarde",name:"Tarde de manualidades",desc:"Tranquila, con guitarrita. Para tutoriales y trabajos hechos a mano.",bpm:88,bar:4,root:72,style:"strum",lead:"pluck",
- prog:[1,4,1,5,6,4,5,1],
- mel:[[[3,1],[5,.5],[3,.5],[1,2]],[[4,1],[6,.5],[4,.5],[1,2]],[[5,1],[3,1],[5,1],[8,1]],[[7,1.5],[5,.5],[2,2]],
-      [[6,1],[8,.5],[6,.5],[3,2]],[[4,1],[6,1],[8,2]],[[7,1],[5,1],[7,1],[9,1]],[[8,3],[null,1]]]},
-{id:"verano",name:"Verano",desc:"Marimba soleada. Para promos de temporada.",bpm:124,bar:4,root:74,style:"offbeat",lead:"mar",
- prog:[1,6,4,5,1,6,4,5],
- mel:[[[5,.5],[6,.5],[8,1],[6,1],[5,1]],[[6,.5],[8,.5],[9,1],[8,1],[6,1]],[[4,.5],[6,.5],[8,1],[6,1],[4,1]],[[5,1],[7,1],[5,1],[2,1]],
-      [[5,.5],[6,.5],[8,1],[10,1],[8,1]],[[9,.5],[8,.5],[6,1],[8,1],[9,1]],[[8,1],[6,1],[4,1],[6,1]],[[7,1],[5,1],[2,2]]]},
-{id:"dulce",name:"Dulce hogar",desc:"Guitarrita y cajita. Para regalos y detalles hechos a mano.",bpm:92,bar:4,root:72,style:"strum",lead:"box",
- prog:[1,5,6,4,1,5,4,1],
- mel:[[[3,1],[5,1],[8,2]],[[7,1],[5,1],[2,2]],[[6,1],[8,1],[6,1],[3,1]],[[4,1],[6,1],[4,2]],
-      [[5,1],[3,1],[5,1],[8,1]],[[8,1],[7,1],[5,2]],[[6,1],[4,1],[6,2]],[[5,2],[3,1],[1,1]]]},
-{id:"fiestapop",name:"Fiesta pop",desc:"Ritmo alegre y moderno. Para videos de fiesta y novedades.",bpm:122,bar:4,root:70,style:"pop",lead:"lead",
- prog:[1,4,5,4,1,4,5,1],
- mel:[[[5,.5],[5,.5],[6,.5],[5,.5],[8,1],[5,1]],[[4,.5],[4,.5],[5,.5],[4,.5],[6,1],[4,1]],[[5,.5],[5,.5],[7,.5],[5,.5],[9,1],[7,1]],[[8,1],[6,1],[5,1],[3,1]],
-      [[5,.5],[5,.5],[6,.5],[5,.5],[8,1],[10,1]],[[9,.5],[8,.5],[6,.5],[4,.5],[6,1],[8,1]],[[7,1],[9,1],[7,1],[5,1]],[[8,2],[null,1],[5,1]]]},
-{id:"romantica",name:"Románticos",desc:"Lenta y delicada. Para San Valentín y aniversarios.",bpm:66,bar:4,root:74,style:"arp",lead:"bell",
- prog:[1,6,4,5,1,6,4,1],
- mel:[[[5,2],[3,1],[5,1]],[[6,2],[8,1],[6,1]],[[4,2],[6,1],[8,1]],[[7,2],[5,2]],
-      [[8,2],[10,1],[8,1]],[[9,2],[8,1],[6,1]],[[6,1],[8,1],[6,1],[4,1]],[[5,3],[null,1]]]},
-{id:"primavera",name:"Primavera",desc:"Vals liviano con marimba. Para Pascuas y el Día de la Madre.",bpm:104,bar:3,root:76,style:"waltz",lead:"mar",
- prog:[1,4,5,1,1,4,5,1],
- mel:[[[5,1],[8,1],[5,1]],[[6,1],[8,1],[6,1]],[[7,1],[9,1],[7,1]],[[8,2],[5,1]],
-      [[5,1],[8,1],[10,1]],[[9,1],[8,1],[6,1]],[[7,1],[5,1],[7,1]],[[8,2],[null,1]]]},
-{id:"aplausos",name:"Aplausos",desc:"Enérgica y festiva. Para ofertas y cierres con ganas.",bpm:134,bar:4,root:72,style:"pop",lead:"mar",
- prog:[1,5,4,5,1,5,4,1],
- mel:[[[8,.5],[8,.5],[10,.5],[8,.5],[5,1],[8,1]],[[7,.5],[7,.5],[9,.5],[7,.5],[5,1],[7,1]],[[6,.5],[6,.5],[8,.5],[6,.5],[4,1],[6,1]],[[7,1],[5,1],[7,1],[9,1]],
-      [[8,.5],[8,.5],[10,.5],[8,.5],[12,1],[10,1]],[[9,1],[7,.5],[9,.5],[7,1],[5,1]],[[6,1],[8,1],[6,1],[4,1]],[[8,2],[5,1],[8,1]]]}
+{id:"m_alegre-brillante",file:"musica/alegre-brillante.mp3",name:"Alegre brillante",desc:"Alegre y luminosa."},
+{id:"m_infantil-juguetona",file:"musica/infantil-juguetona.mp3",name:"Infantil juguetona",desc:"Infantil y divertida."},
+{id:"m_estetica-suave",file:"musica/estetica-suave.mp3",name:"Estética suave",desc:"Tranquila y suave."},
+{id:"m_ambiental-calma",file:"musica/ambiental-calma.mp3",name:"Ambiental en calma",desc:"Tranquila y suave."},
+{id:"m_chill-relajada",file:"musica/chill-relajada.mp3",name:"Chill relajada",desc:"Tranquila y suave."},
+{id:"m_comercial-dinamica",file:"musica/comercial-dinamica.mp3",name:"Comercial dinámica",desc:"Con ritmo, para promos."},
+{id:"m_moda-ritmo",file:"musica/moda-ritmo.mp3",name:"Moda con ritmo",desc:"Con ritmo, para promos."},
+{id:"m_moda-elegante",file:"musica/moda-elegante.mp3",name:"Moda elegante",desc:"Tranquila y suave."},
+{id:"m_estilo-de-vida",file:"musica/estilo-de-vida.mp3",name:"Estilo de vida",desc:"Tranquila y suave."},
+{id:"m_lofi-tranquila",file:"musica/lofi-tranquila.mp3",name:"Lofi tranquila",desc:"Tranquila y suave."},
+{id:"m_synthwave-retro",file:"musica/synthwave-retro.mp3",name:"Synthwave retro",desc:"Festiva, para fiestas."},
+{id:"m_vlog-energico",file:"musica/vlog-energico.mp3",name:"Vlog enérgico",desc:"Alegre y luminosa."},
+{id:"m_romantica-dulce",file:"musica/romantica-dulce.mp3",name:"Romántica dulce",desc:"Dulce y romántica."},
+{id:"m_dibujitos-suave",file:"musica/dibujitos-suave.mp3",name:"Dibujitos suave",desc:"Infantil y divertida."},
+{id:"m_dibujitos-alegre",file:"musica/dibujitos-alegre.mp3",name:"Dibujitos alegre",desc:"Infantil y divertida."},
+{id:"m_cumple-festivo",file:"musica/cumple-festivo.mp3",name:"Cumpleaños festivo",desc:"Festiva, para fiestas."},
+{id:"m_dibujitos-infantil",file:"musica/dibujitos-infantil.mp3",name:"Dibujitos infantil",desc:"Infantil y divertida."},
+{id:"m_buena-onda",file:"musica/buena-onda.mp3",name:"Buena onda",desc:"Alegre y luminosa."},
+{id:"m_infantil-alegre",file:"musica/infantil-alegre.mp3",name:"Infantil alegre",desc:"Infantil y divertida."},
+{id:"m_animada-larga",file:"musica/animada-larga.mp3",name:"Animada con fuerza",desc:"Alegre y luminosa."},
+{id:"m_halloween",file:"musica/halloween.mp3",name:"Halloween",desc:"Festiva, para fiestas."},
+{id:"m_feliz-navidad",file:"musica/feliz-navidad.mp3",name:"Feliz Navidad",desc:"Navideña."},
+{id:"m_infantil-saltarina",file:"musica/infantil-saltarina.mp3",name:"Infantil saltarina",desc:"Infantil y divertida."},
+{id:"m_instrumental-suave",file:"musica/instrumental-suave.mp3",name:"Instrumental suave",desc:"Tranquila y suave."},
+{id:"m_cumple-infantil",file:"musica/cumple-infantil.mp3",name:"Cumpleaños infantil",desc:"Festiva, para fiestas."},
+{id:"m_navidad-swing",file:"musica/navidad-swing.mp3",name:"Navidad con swing",desc:"Navideña."},
+{id:"m_infantil-de-fondo",file:"musica/infantil-de-fondo.mp3",name:"Infantil de fondo",desc:"Infantil y divertida."},
+{id:"m_alegre-infantil-feliz",file:"musica/alegre-infantil-feliz.mp3",name:"Alegre infantil y feliz",desc:"Infantil y divertida."},
+{id:"m_instrumental-calma",file:"musica/instrumental-calma.mp3",name:"Instrumental tranquila",desc:"Tranquila y suave."},
+{id:"m_infantil-divertida",file:"musica/infantil-divertida.mp3",name:"Infantil divertida",desc:"Infantil y divertida."},
+{id:"m_alegre-animada",file:"musica/alegre-animada.mp3",name:"Alegre animada",desc:"Alegre y luminosa."},
+{id:"m_infantil-con-ritmo",file:"musica/infantil-con-ritmo.mp3",name:"Infantil con ritmo",desc:"Infantil y divertida."},
+{id:"m_pop-animada",file:"musica/pop-animada.mp3",name:"Pop animado",desc:"Alegre y luminosa."},
+{id:"m_intro-navidena",file:"musica/intro-navidena.mp3",name:"Intro navideña",desc:"Navideña."},
+{id:"m_alegre-larga",file:"musica/alegre-larga.mp3",name:"Alegre larga",desc:"Alegre y luminosa."},
+{id:"m_alegre-luminosa",file:"musica/alegre-luminosa.mp3",name:"Alegre luminosa",desc:"Alegre y luminosa."},
+{id:"m_infantil-suave",file:"musica/infantil-suave.mp3",name:"Infantil suave",desc:"Infantil y divertida."},
+{id:"m_cumple-suave",file:"musica/cumple-suave.mp3",name:"Cumpleaños suave",desc:"Festiva, para fiestas."},
+{id:"m_animada-rapida",file:"musica/animada-rapida.mp3",name:"Animada rápida",desc:"Con ritmo, para promos."},
+{id:"m_alegre-simpatica",file:"musica/alegre-simpatica.mp3",name:"Alegre y simpática",desc:"Alegre y luminosa."}
 ];
 var TRACKBUF={},PREV=null,PREVID=null;
 function iNote(oc,out,t,f,d,v,kind){
@@ -3628,6 +3606,7 @@ function renderTrack(T){
 }
 function fileTrack(T){var c=audioCtx();if(!c)return Promise.reject(new Error("sin audio"));return fetch(T.file).then(function(r){if(!r.ok)throw new Error("no");return r.arrayBuffer();}).then(function(ab){return new Promise(function(ok,no){c.decodeAudioData(ab,ok,no);});});}
 function trackBuf(id){
+  id=(typeof MUSALIAS!=="undefined"&&MUSALIAS[id])||id;
   if(!TRACKBUF[id]){var T=TRACKS.filter(function(x){return x.id===id;})[0];if(!T)return Promise.resolve(null);TRACKBUF[id]=(T.mine?audioCtx().decodeAudioData(T.ab.slice(0)):T.file?fileTrack(T):renderTrack(T)).catch(function(){TRACKBUF[id]=null;return null;});}
   return TRACKBUF[id];
 }
@@ -3661,7 +3640,7 @@ function myDel(id){
   TRACKS.splice(i,1);delete TRACKBUF[id];stopPreview();mySave();renderMusic();
   if(SY.on&&SY.user&&SY.db){var col=SY.db.collection("editorVideos");col.doc("m_"+id).get().then(function(x){var n=x.exists?x.data().n:0;col.doc("m_"+id).delete();for(var k=0;k<n;k++)col.doc("mc_"+id+"_"+k).delete();}).catch(function(){});}
 }
-var MSMAP={f_pop:"alegre fiesta",f_samba:"fiesta alegre",f_synth:"promo fiesta",f_uku:"alegre suave",f_piano:"suave fiesta",f_vals:"infantil suave",f_cocina:"alegre",f_aventura:"alegre infantil",f_ukefeliz:"suave alegre",f_cumple:"fiesta infantil",f_energica:"promo alegre",f_comica:"alegre",f_acordes:"infantil fiesta",f_guitarra:"alegre suave",f_navinfantil:"navidad infantil",fiesta:"fiesta alegre",cumple:"fiesta infantil",caja:"suave infantil",navidad:"navidad suave",pop:"alegre promo",tarde:"suave",verano:"alegre",dulce:"suave",fiestapop:"fiesta promo",romantica:"romantica suave",primavera:"suave alegre",aplausos:"promo fiesta"};
+var MSMAP={"m_alegre-brillante":"alegre promo","m_infantil-juguetona":"infantil alegre","m_estetica-suave":"suave","m_ambiental-calma":"suave","m_chill-relajada":"suave","m_comercial-dinamica":"promo alegre","m_moda-ritmo":"promo alegre","m_moda-elegante":"suave","m_estilo-de-vida":"suave alegre","m_lofi-tranquila":"suave","m_synthwave-retro":"fiesta promo","m_vlog-energico":"alegre promo","m_romantica-dulce":"romantica suave","m_dibujitos-suave":"infantil suave","m_dibujitos-alegre":"infantil alegre","m_cumple-festivo":"fiesta infantil","m_dibujitos-infantil":"infantil","m_buena-onda":"alegre","m_infantil-alegre":"infantil alegre","m_animada-larga":"alegre promo fiesta","m_halloween":"fiesta","m_feliz-navidad":"navidad","m_infantil-saltarina":"infantil alegre","m_instrumental-suave":"suave","m_cumple-infantil":"fiesta infantil","m_navidad-swing":"navidad","m_infantil-de-fondo":"infantil suave","m_alegre-infantil-feliz":"infantil alegre","m_instrumental-calma":"suave","m_infantil-divertida":"infantil alegre","m_alegre-animada":"alegre fiesta promo","m_infantil-con-ritmo":"infantil","m_pop-animada":"alegre promo fiesta","m_intro-navidena":"navidad","m_alegre-larga":"alegre","m_alegre-luminosa":"alegre","m_infantil-suave":"infantil suave","m_cumple-suave":"fiesta suave","m_animada-rapida":"promo fiesta","m_alegre-simpatica":"alegre"};
 var MSCAT=[["todas","Todas"],["alegre","Alegre"],["fiesta","Fiestas"],["infantil","Infantil"],["suave","Suave"],["navidad","Navidad"],["promo","Ofertas"],["romantica","Románticas"]];
 var MSTAB="mus",MSCS="todas",MSQ="",MSOPEN=false,PEAKS={},PREVT0=0,MSSV=null;
 var NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
@@ -3670,7 +3649,7 @@ function favGet(){try{return JSON.parse(localStorage.getItem("fabFavMus")||"[]")
 function favTog(id){var a=favGet(),i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);try{localStorage.setItem("fabFavMus",JSON.stringify(a));}catch(e){}}
 function mmss(x){x=Math.round(x);return Math.floor(x/60)+":"+("0"+(x%60)).slice(-2);}
 function trHue(T){var h=0,i;for(i=0;i<T.id.length;i++)h=(h*31+T.id.charCodeAt(i))%360;return h;}
-function covStyle(T){var h=trHue(T);return "linear-gradient(135deg,hsl("+h+",62%,70%),hsl("+((h+45)%360)+",58%,60%))";}
+function covStyle(T){return "#9B72C4";}
 function mDur(T){
   if(T.dur)return T.dur;
   if(T.ab&&TRACKBUF[T.id]){TRACKBUF[T.id].then(function(b){if(b&&!T.dur){T.dur=b.duration;if(MSOPEN)renderSheet();}});}
@@ -4164,7 +4143,7 @@ function clDraw(){
 /* ===== audio compacto (barra y panel chico, como CapCut) ===== */
 var AUDP=null,CDT=null;
 function svgI(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';}
-var AI={back:'<path d="M15 5l-7 7 7 7"/>',ext:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',son:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',efe:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',voz:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',sub:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4M7 10h2M11 10h6"/>',del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'};
+var AI={par:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',back:'<path d="M15 5l-7 7 7 7"/>',ext:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',son:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',efe:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',voz:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',sub:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4M7 10h2M11 10h6"/>',del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'};
 function audMode(on){document.body.classList.toggle("audbar",!!on);try{fitCv();}catch(e){}}
 function closeAud(){recAbort();AUDP=null;document.body.classList.remove("audbar","audpan","txpan");var cp0=$("cPan");if(cp0)cp0.className="";var c=$("cPan");if(c)c.innerHTML="";try{fitCv();updSelBar();}catch(e){}}
 function audRefresh(){var k=(S.music?1:0)+","+(S.voice?1:0);if(document.body.classList.contains("audbar")&&k!==window.__audk)openAud();}
@@ -4174,6 +4153,7 @@ function openAud(){window.__audk=(S.music?1:0)+","+(S.voice?1:0);
   document.body.classList.remove("audpan");AUDP=null;
   var N=$("maud");N.innerHTML="";
   var L=[["Listo","back",closeAud],["Extraer","ext",function(){var f=el("input");f.type="file";f.accept="video/*";f.onchange=function(){var fl=f.files&&f.files[0];if(fl)addMyFile(fl,true);};f.click();}],["Sonidos","son",function(){openMusSheet("mus");}],["Efectos de sonido","efe",function(){openPan("fx");}],["Grabar","voz",function(){openPan("rec");}],["Volumen","vol",function(){openPan("vol");}],["Subtítulos","sub",function(){closeAud();goTool2("mus");setTimeout(function(){var f=$("subon");if(f)f.scrollIntoView({block:"center"});},350);}]];
+  if(S.music)L.splice(3,0,["Parte de la canción","par",function(){openPan("part");}]);
   if(S.music)L.push(["Quitar música","del",function(){stopPreview();S.music=null;$("musn").textContent="Sin música";$("musx").hidden=true;renderMusic();snap();openAud();}]);
   if(S.voice)L.push(["Quitar voz","del",function(){$("vclr").click();openAud();}]);
   L.forEach(function(q){var b=el("button","");b.type="button";b.title=q[0];b.innerHTML=svgI(AI[q[1]])+"<span>"+q[0]+"</span>";b.onclick=q[2];N.appendChild(b);});
@@ -4181,8 +4161,8 @@ function openAud(){window.__audk=(S.music?1:0)+","+(S.voice?1:0);
 }
 function recAbort(){clearInterval(CDT);CDT=null;if(vrec&&vrec.state==="recording"){try{$("vstop").click();}catch(e){}}else if(!vrec||vrec.state==="inactive"){micOff();}}
 function openPan(k){
-  var P=$("cPan");if(!P)return;if(AUDP==="rec"&&k!=="rec")recAbort();AUDP=k;P.innerHTML="";
-  var hd=el("div","cph"),ttl={rec:"",vol:"Volumen",fx:"Efectos de sonido",cover:"Portada"}[k];
+  var P=$("cPan");if(!P)return;if(AUDP==="rec"&&k!=="rec")recAbort();AUDP=k;P.innerHTML="";P.classList.remove("partp");
+  var hd=el("div","cph"),ttl={rec:"",part:"Parte de la canción",vol:"Volumen",fx:"Efectos de sonido",cover:"Portada"}[k];
   var left=el("button","cpx",k==="rec"?"Eliminar":esc(ttl));left.type="button";
   if(k==="rec"){left.disabled=!S.voice;left.onclick=function(){recAbort();$("vclr").click();openPan("rec");};}else{left.disabled=true;left.style.opacity=1;left.style.fontWeight=700;left.style.color="var(--ink)";}
   var ok=el("button","cpok","");ok.type="button";ok.setAttribute("aria-label","Listo");ok.innerHTML=svgI('<path d="M5 12l5 5 9-10"/>');ok.onclick=function(){recAbort();if(k==="cover"){snap();closeAud();coverThumb();return;}document.body.classList.remove("audpan");P.innerHTML="";AUDP=null;document.body.classList.add("audbar");try{fitCv();}catch(e){}};
@@ -4202,6 +4182,29 @@ function openPan(k){
     rr.oninput=function(){var t=parseFloat(rr.value);S.cover=t;lb.textContent="Elegí qué momento del video queda de portada: "+fmtS(t)+" s";stopPlay();var pl=playing;playing=true;try{frame(t);}finally{playing=pl;}setScrub(t);};
     var sv=el("button","btn ghost sm","Guardar la portada como foto");sv.type="button";sv.onclick=function(){var t=parseFloat(rr.value);stopPlay();var pl=playing;playing=true;try{frame(t);}finally{playing=pl;}cv.toBlob(function(b){if(!b){toast("No se pudo guardar la foto");return;}var nm="Fabiola-portada.png",f=null;try{f=new File([b],nm,{type:"image/png"});}catch(e){}function dl(){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);toast("Foto guardada");}if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=="AbortError")dl();});}else dl();},"image/png");};
     g3.appendChild(lb);g3.appendChild(rr);g3.appendChild(sv);P.appendChild(g3);}
+  else if(k==="part"&&S.music&&S.music.buf){
+    var g4=el("div","cpcv"),mb0=S.music.buf,D=mb0.duration;P.classList.add("partp");stopPlay();timeline();
+    var Vd=Math.max(.5,TL.total||10),W2=Math.min(Vd,D),kp="p160_"+S.music.id,pk=PEAKS[kp]||(PEAKS[kp]=peaksOf(mb0,160));
+    var cvp=el("canvas","");cvp.width=640;cvp.height=76;cvp.style.cssText="width:100%;height:76px;touch-action:none;border-radius:14px;background:rgba(155,114,196,.08);cursor:ew-resize";
+    var lbp=el("div","cph2","");lbp.style.cssText="font-size:12.5px;font-weight:600;color:var(--ink)";
+    var rp=el("input");rp.type="range";rp.min=0;rp.max=Math.max(0,Math.floor((D-W2)*10)/10);rp.step=.1;rp.value=Math.min(S.music.st||0,parseFloat(rp.max));
+    var PSRC=null;
+    function stopPart(){if(PSRC){try{PSRC.stop();}catch(e){}PSRC=null;}pb.textContent="Escuchar";}
+    function drawP(){var g=cvp.getContext("2d"),w=cvp.width,h=cvp.height,n=pk.length,bw=w/n,st=parseFloat(rp.value),x0=st/D*w,x1=(st+W2)/D*w,i;g.clearRect(0,0,w,h);g.fillStyle="rgba(155,114,196,.2)";g.fillRect(x0,0,x1-x0,h);
+      for(i=0;i<n;i++){var hh=Math.max(2,pk[i]*h*.8),x=i*bw;g.fillStyle=(x+bw/2>=x0&&x+bw/2<x1)?"#7B55B8":"rgba(123,85,184,.32)";g.fillRect(x+bw*.18,(h-hh)/2,bw*.64,hh);}
+      g.strokeStyle="#7B55B8";g.lineWidth=3;g.strokeRect(x0+1.5,1.5,Math.max(4,x1-x0-3),h-3);
+      lbp.textContent="Empieza en "+mmss(st)+" · termina en "+mmss(Math.min(D,st+Vd))+" · la canción dura "+mmss(D);}
+    function setSt(v,fin){v=Math.max(0,Math.min(parseFloat(rp.max),v));rp.value=v;S.music.st=Math.round(v*10)/10;drawP();if(fin){try{renderAudioTrack();}catch(e){}snap();}}
+    rp.oninput=function(){setSt(parseFloat(rp.value),false);stopPart();};rp.onchange=function(){setSt(parseFloat(rp.value),true);};
+    var dragP=false;function atX(e){var r=cvp.getBoundingClientRect();return ((e.clientX-r.left)/r.width)*D-W2/2;}
+    cvp.onpointerdown=function(e){dragP=true;try{cvp.setPointerCapture(e.pointerId);}catch(x){}stopPart();setSt(atX(e),false);};
+    cvp.onpointermove=function(e){if(dragP)setSt(atX(e),false);};
+    cvp.onpointerup=cvp.onpointercancel=function(){if(dragP){dragP=false;setSt(parseFloat(rp.value),true);}};
+    var pb=el("button","btn ghost sm","Escuchar");pb.type="button";
+    pb.onclick=function(){if(PSRC){stopPart();return;}var c=audioCtx();if(!c)return;try{c.resume();}catch(e){}var src=c.createBufferSource(),gn=c.createGain();src.buffer=mb0;gn.gain.value=.7;src.connect(gn);gn.connect(c.destination);var t0=Math.min(S.music.st||0,Math.max(0,D-.5));src.start(0,t0,Math.min(W2,30));src.onended=function(){if(PSRC===src){PSRC=null;pb.textContent="Escuchar";}};PSRC=src;pb.textContent="Parar";};
+    var tip=el("div","cph2","Arrastrá el recuadro para elegir desde dónde empieza la música. El largo del recuadro es lo que dura tu video.");tip.style.cssText="font-size:12px;color:var(--tx)";
+    var o0=ok.onclick;ok.onclick=function(){stopPart();snap();P.classList.remove("partp");o0();};
+    g4.appendChild(lbp);g4.appendChild(cvp);g4.appendChild(rp);g4.appendChild(pb);g4.appendChild(tip);P.appendChild(g4);drawP();}
   else if(k==="rec"){
     var r=el("div","cpr"),mb=el("button","cpmic","");mb.type="button";mb.setAttribute("aria-label","Grabar");mb.id="cpMic";mb.innerHTML=svgI(AI.voz);
     var hint=el("div","cph2",S.voice?"Grabar de nuevo reemplaza tu voz":"Tocá para grabar");hint.id="cpHint";
@@ -4309,7 +4312,7 @@ function tlTracks(){
     if(S.audSel){ms.classList.add("sel");if(window.__audAct)ms.dataset.act=window.__audAct;var cn0=ms.querySelector("canvas");if(cn0)cn0.style.transform="scaleY("+Math.max(.15,Math.min(1.6,(S.musVol==null?.45:S.musVol)/.45))+")";}var ppx=(x1-x0)/Math.max(.1,TL.total),fi0=S.musFi==null?1:S.musFi,fo0=S.musFo==null?1.5:S.musFo;
     if(fi0>0){var a1=el("i","trfd l");a1.style.width=Math.min(x1-x0,fi0*ppx)+"px";ms.appendChild(a1);}
     if(fo0>0){var a2=el("i","trfd r");a2.style.width=Math.min(x1-x0,fo0*ppx)+"px";ms.appendChild(a2);}
-    try{if(S.music.bt===undefined)S.music.bt=beatsOf(S.music.buf)||null;var bt=S.music.bt;if(bt&&bt.period>.2){var nb=0;for(var tb=bt.phase;tb<TL.total&&nb<400;tb+=bt.period,nb++){if(tb<0)continue;var tk=el("i","trb");tk.style.left=(tb*ppx)+"px";ms.appendChild(tk);}}}catch(e){}}
+    try{if(S.music.bt===undefined)S.music.bt=beatsOf(S.music.buf)||null;var bt=S.music.bt;if(bt&&bt.period>.2){var nb=0;for(var tb=((bt.phase-(S.music.st||0))%bt.period+bt.period)%bt.period;tb<TL.total&&nb<400;tb+=bt.period,nb++){if(tb<0)continue;var tk=el("i","trb");tk.style.left=(tb*ppx)+"px";ms.appendChild(tk);}}}catch(e){}}
   else hold(r1,x0,"＋ Agregar música",function(){openAud();});
   // voz
   if(S.voice&&S.voice.buf){var r2=row(22),vo=S.voice.off||0;strip(r2,tlXat(vo),tlXat(vo+S.voice.buf.duration),"trv","Mi voz",peaksOf(S.voice.buf,60),"#5A86C4",function(){openAud();});}
@@ -4393,7 +4396,7 @@ var OCCS=[
 ];
 function photoFor(p,i){var AC2=["#F8DFCB","#C9DAF3","#D1EADD","#CAB4E0","#FAEDC3"];return mkPhoto({p:p},p.n,{cat:catName(p),badge:!!(p.ad&&daysAgo(p.ad)<=45),accent:AC2[(i||0)%5],sub:p.c==="pinatas"?"Consultá tamaño y entrega":"Consultá colores y disponibilidad"});}
 var MUSP=null;
-function useTrack(id){MUSP=trackBuf(id).then(function(buf){if(!buf)return;var T=TRACKS.filter(function(t){return t.id===id;})[0];S.music={buf:buf,name:T?T.name:"",id:id};var mn=$("musn");if(mn){mn.textContent=S.music.name;$("musx").hidden=false;}renderMusic();renderAudioTrack();});return MUSP;}
+function useTrack(id,st){id=MUSALIAS[id]||id;MUSP=trackBuf(id).then(function(buf){if(!buf)return;var T=TRACKS.filter(function(t){return t.id===id;})[0];S.music={buf:buf,name:T?T.name:"",id:id,st:Math.max(0,Math.min(st||0,Math.max(0,buf.duration-2)))};var mn=$("musn");if(mn){mn.textContent=S.music.name;$("musx").hidden=false;}renderMusic();renderAudioTrack();});return MUSP;}
 function hmCats(){
   var b=$("hmCat");if(!b)return;b.innerHTML="";
   CATS.forEach(function(c,i){var n=PRODS.filter(function(p){return p.c===c.id&&p.img;}).length;if(n<2)return;var t=el("button","hm-chip","<b>"+esc(c.name)+"</b><small>"+Math.min(n,8)+" productos</small>");t.type="button";t.dataset.k=String(i%5);t.onclick=function(){catVideo(c);};b.appendChild(t);});
@@ -4574,6 +4577,9 @@ PLANTS.forEach(function(o){if(o.n==="Inicio de semana · 30 s"||o.n==="Cierre de
 var GORD=["Videos de 30 segundos","Reels con tus fotos","Fotos y comunicados","Decoraciones","Para esta época","Vitrinas","Historias de catálogo","Todo lo que ofrecemos","Combos y packs","Saludos y fechas","Agradecimientos","Promos y avisos","Más"];
 PLANTS.forEach(function(o){if(o.g)return;var n=o.n;o.g=/^Vitrina/.test(n)?"Vitrinas":/^Historias/.test(n)?"Historias de catálogo":/^Todo lo que/.test(n)?"Todo lo que ofrecemos":/^(Combo|Pack)/.test(n)?"Combos y packs":/^(Producto|Oferta|Lanzamiento|Lista|Horarios|Pedidos|Sorteo|Novedades)/.test(n)?"Promos y avisos":/^(Gracias)/.test(n)?"Agradecimientos":/^(Cumpleaños|Navidad)/.test(n)?"Saludos y fechas":"Más";});
 (function(M){PLANTS.forEach(function(o){if(M[o.n])o.mus=M[o.n];});})({"Vitrina · Cumpleaños": "f_cumple", "Cumpleaños": "f_cumple", "Cumpleaños feliz": "f_cumple", "Combo de cumpleaños": "f_cumple", "Vitrina · Infantil": "f_acordes", "Historias · Fiestas infantiles": "f_acordes", "Día del Niño": "f_acordes", "Vitrina · Globos": "f_acordes", "Pascuas": "f_acordes", "Navidad · estilo del video": "f_navinfantil", "Año Nuevo": "f_energica", "Vitrina · Oferta": "f_energica", "Oferta relámpago": "f_energica", "Producto del día": "f_energica", "Vitrina · Noche": "f_energica", "Sorteo": "f_aventura", "Vitrina · Confeti": "f_aventura", "Historias del catálogo · Variado": "f_aventura", "Lanzamiento de producto": "f_guitarra", "Vitrina · Crema": "f_guitarra", "Vitrina · Nombres": "f_guitarra", "Todo lo que ofrecemos · 2": "f_guitarra", "Pedidos por WhatsApp": "f_guitarra", "Día del Padre": "f_guitarra", "Gracias por elegirnos": "f_guitarra", "Combo de decoración": "f_guitarra", "Vitrina · Torta y mesa dulce": "f_cocina", "Pack para la mesa dulce": "f_cocina", "Vitrina · Primavera": "f_ukefeliz", "Vitrina · Decoración": "f_ukefeliz", "Vitrina · Mar": "f_ukefeliz", "Historias · Colores de primavera": "f_ukefeliz", "Primavera": "f_ukefeliz", "Vitrina · Piñatas": "f_comica", "Vitrina · Marcos selfie": "f_comica", "Antes y después": "f_comica", "Halloween": "f_comica"});
+/* música nueva: cada plantilla arranca en la parte que mejor combina */
+var MUSALIAS={"f_pop": "m_alegre-brillante", "f_samba": "m_animada-rapida", "f_synth": "m_comercial-dinamica", "f_uku": "m_estetica-suave", "f_piano": "m_chill-relajada", "f_vals": "m_infantil-suave", "f_cocina": "m_alegre-simpatica", "f_aventura": "m_dibujitos-alegre", "f_ukefeliz": "m_estilo-de-vida", "f_cumple": "m_cumple-festivo", "f_energica": "m_animada-rapida", "f_comica": "m_dibujitos-alegre", "f_acordes": "m_infantil-alegre", "f_guitarra": "m_instrumental-suave", "f_navinfantil": "m_navidad-swing", "fiesta": "m_alegre-brillante", "cumple": "m_cumple-festivo", "caja": "m_infantil-suave", "navidad": "m_navidad-swing", "pop": "m_pop-animada", "tarde": "m_instrumental-calma", "verano": "m_buena-onda", "dulce": "m_estetica-suave", "fiestapop": "m_pop-animada", "romantica": "m_romantica-dulce", "primavera": "m_alegre-luminosa", "aplausos": "m_animada-rapida"};
+(function(M){PLANTS.forEach(function(o){var m=M[o.n];if(m){o.mus=m[0];o.ms=m[1];}else if(o.mus&&MUSALIAS[o.mus]){o.mus=MUSALIAS[o.mus];o.ms=0;}});})({"Vitrina · Crema": ["m_instrumental-suave", 34.1], "Vitrina · Cumpleaños": ["m_cumple-festivo", 20.1], "Vitrina · Primavera": ["m_buena-onda", 8.9], "Vitrina · Oferta": ["m_animada-rapida", 87.1], "Vitrina · Infantil": ["m_infantil-saltarina", 12.1], "Vitrina · Confeti": ["m_alegre-luminosa", 107.8], "Vitrina · Atardecer": ["m_estetica-suave", 68.2], "Vitrina · Mar": ["m_chill-relajada", 87.8], "Vitrina · Durazno": ["m_romantica-dulce", 21.0], "Historias del catálogo": ["m_estilo-de-vida", 65.3], "Vitrina · Piñatas": ["m_dibujitos-alegre", 52.1], "Vitrina · Globos": ["m_infantil-alegre", 75.9], "Vitrina · Torta y mesa dulce": ["m_cumple-suave", 15.1], "Vitrina · Nombres": ["m_moda-elegante", 57.8], "Vitrina · Decoración": ["m_lofi-tranquila", 96.1], "Vitrina · Marcos selfie": ["m_synthwave-retro", 40.1], "Vitrina · Noche": ["m_vlog-energico", 109.0], "Todo lo que ofrecemos · 1": ["m_moda-ritmo", 31.8], "Todo lo que ofrecemos · 2": ["m_comercial-dinamica", 15.8], "Historias · Fiestas infantiles": ["m_infantil-divertida", 6.1], "Historias · Elegantes": ["m_moda-elegante", 99.2], "Historias · Colores de primavera": ["m_buena-onda", 1.9], "Corte al ritmo": ["m_animada-rapida", 39.2], "Cine oscuro": ["m_synthwave-retro", 10.0], "Flash": ["m_pop-animada", 66.9], "Enfoque y negro": ["m_vlog-energico", 21.9], "Brillo suave": ["m_estetica-suave", 99.4], "Destellos y rayos": ["m_alegre-animada", 64.9], "Ráfaga": ["m_animada-larga", 16.0], "Sueño pastel": ["m_ambiental-calma", 109.0], "Dorado de fiesta": ["m_cumple-festivo", 20.1], "Pop de colores": ["m_alegre-brillante", 57.2], "Corazones y cariño": ["m_romantica-dulce", 95.2], "Producto del día": ["m_comercial-dinamica", 15.8], "Oferta relámpago": ["m_animada-rapida", 87.1], "Cumpleaños": ["m_cumple-infantil", 78.3], "Lanzamiento de producto": ["m_moda-ritmo", 103.8], "Lista de precios": ["m_chill-relajada", 104.0], "Horarios y ubicación": ["m_ambiental-calma", 118.0], "Sorteo": ["m_pop-animada", 18.0], "Pedidos por WhatsApp": ["m_alegre-simpatica", 65.9], "Gracias": ["m_estilo-de-vida", 92.9], "Antes y después": ["m_instrumental-calma", 23.8], "Navidad · estilo del video": ["m_navidad-swing", 0.0], "Año Nuevo": ["m_animada-larga", 71.2], "San Valentín": ["m_romantica-dulce", 95.2], "Día de la Madre": ["m_romantica-dulce", 21.0], "Día del Padre": ["m_estilo-de-vida", 65.3], "Día del Niño": ["m_dibujitos-infantil", 65.2], "Pascuas": ["m_dibujitos-suave", 47.7], "Halloween": ["m_halloween", 0.0], "Primavera": ["m_alegre-luminosa", 11.3], "Reyes Magos": ["m_infantil-suave", 83.1], "Carnaval": ["m_alegre-animada", 21.1], "Vuelta a clases": ["m_infantil-con-ritmo", 40.2], "Día del Amigo": ["m_alegre-infantil-feliz", 124.8], "Día del Maestro": ["m_instrumental-suave", 58.9], "25 de Mayo": ["m_instrumental-calma", 9.7], "9 de Julio": ["m_infantil-de-fondo", 0.7], "Video de armado de decoración": ["m_lofi-tranquila", 144.2], "Montaje rápido de decoraciones": ["m_alegre-larga", 256.1], "Montaje suave de decoraciones": ["m_ambiental-calma", 109.0], "Montaje con luces y brillo": ["m_intro-navidena", 0.0], "Montaje de armados (fotos y videos)": ["m_infantil-de-fondo", 72.1], "Armado paso a paso": ["m_chill-relajada", 87.8], "Video con subtítulos (guía)": ["m_instrumental-suave", 34.1], "Combo de cumpleaños": ["m_cumple-infantil", 13.1], "Combo de decoración": ["m_alegre-brillante", 6.1], "Pack para la mesa dulce": ["m_cumple-suave", 32.7], "Cumple soñado · 30 s": ["m_cumple-festivo", 20.1], "Piñatas que enamoran · 30 s": ["m_infantil-juguetona", 88.1], "Mundo de globos · 30 s": ["m_alegre-luminosa", 11.3], "Tortas y mesa dulce · 30 s": ["m_dibujitos-infantil", 0.8], "Recuerdos y selfies · 30 s": ["m_synthwave-retro", 10.0], "Con tu nombre · 30 s": ["m_moda-elegante", 99.2], "Decoración que enamora · 30 s": ["m_estetica-suave", 99.4], "Noche de fiesta · 30 s": ["m_animada-larga", 71.2], "Relieves y centros de mesa · 30 s": ["m_lofi-tranquila", 96.1], "Disfraces y diversión · 30 s": ["m_dibujitos-alegre", 17.7], "Recién llegado · 30 s": ["m_comercial-dinamica", 15.8], "Mix de fiesta · 30 s": ["m_infantil-con-ritmo", 12.1], "Inicio de semana · 30 s": ["m_alegre-simpatica", 43.7], "Cierre de semana · 30 s": ["m_chill-relajada", 87.8], "Vuelta a clases · 30 s": ["m_infantil-divertida", 10.8], "Verano en fiesta · 30 s": ["m_buena-onda", 8.9], "Cumple de enero · 30 s": ["m_cumple-festivo", 20.1]});
 PLANTS=PLANTS.filter(function(o){return o.vit;}).concat(PLANTS.filter(function(o){return !o.vit;}));
 function tplClean(a){a.forEach(function(sc){sc.deco="ninguna";sc.stk=[];sc.fx="ninguno";if(sc.kind==="title"&&!sc.logo&&sc.t2.text.trim())sc.card=true;});return a;}
 function plantStart(o){
@@ -4584,7 +4590,7 @@ function plantStart(o){
   bgCache=null;try{syncUI();}catch(e){}
   S.subs=(o.subs||[]).map(function(x){return {a:x[0],b:x[1],t:x[2]};});S.subOn=true;try{subsUI();$("subon").checked=true;}catch(e){}
   if(o.subs)setTimeout(function(){toast("Los subtítulos se cambian en Audio: tocá una línea y escribí.");},900);
-  if(o.mus)useTrack(o.mus);
+  if(o.mus)useTrack(o.mus,o.ms);
   if(o.tip)setTimeout(function(){toast(o.tip);},1200);
   renderAll();setMode("edit",true);seekScene(0);snap();
 }
@@ -4727,7 +4733,7 @@ function occStart(o){
   a.t1.text=o.t1;a.t2.text=o.t2;if(PAL[o.pal])S.pal=o.pal;
   a.stk=o.stk.map(function(x){return {id:UID++,k:x[0],x:x[1],y:x[2],sz:x[3],rot:0,col:"",an:"pop"};});
   bgCache=null;try{syncUI();}catch(e){}
-  trackBuf(o.mus).then(function(buf){if(!buf)return;var T=TRACKS.filter(function(t){return t.id===o.mus;})[0];S.music={buf:buf,name:T?T.name:"",id:o.mus};var mn=$("musn");if(mn){mn.textContent=S.music.name;$("musx").hidden=false;}renderMusic();renderAudioTrack();});
+  trackBuf(o.mus).then(function(buf){if(!buf)return;var T=TRACKS.filter(function(t){return t.id===o.mus;})[0];S.music={buf:buf,name:T?T.name:"",id:o.mus,st:Math.max(0,Math.min(o.ms||0,Math.max(0,buf.duration-2)))};var mn=$("musn");if(mn){mn.textContent=S.music.name;$("musx").hidden=false;}renderMusic();renderAudioTrack();});
   renderAll();seekScene(0);
 }
 function nextDates(){
@@ -5246,7 +5252,7 @@ function sched(ctx,out0,t0){
       else if(o.snd==="destello"){[1568,1976,2349,2637].forEach(function(f,i){bell(t+i*.06,f,.07,.9);});}});});}
   if(S.music&&S.music.buf&&!window.__recMute){
     var src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=S.music.buf;src.loop=true;
-    var when=Math.max(now,t0),off=(when-t0)%S.music.buf.duration,end=t0+TL.total+.3;
+    var when=Math.max(now,t0),off=((when-t0)+Math.min(S.music.st||0,Math.max(0,S.music.buf.duration-1)))%S.music.buf.duration,end=t0+TL.total+.3;
     g.gain.setValueAtTime(S.musVol,when);
     TL.L.forEach(function(it){var solo=vidOn(it.s)&&it.s.vmode==="solo"&&VAUDOK(it.s.src);if(solo){var ts3=t0+it.t0;if(ts3>=when)g.gain.setValueAtTime(0,ts3);else g.gain.setValueAtTime(0,when);}else if(it.s.mvol!=null&&it.s.mvol!==100){var ts=t0+it.t0;if(ts>=when)g.gain.setValueAtTime(S.musVol*it.s.mvol/100,ts);}else if(it.t0>0){var ts2=t0+it.t0;if(ts2>=when)g.gain.setValueAtTime(S.musVol,ts2);}});
     var fg=ctx.createGain(),fi=S.musFi==null?1:S.musFi,fo=S.musFo==null?1.5:S.musFo,tEnd=t0+TL.total,fsT=Math.max(tEnd-fo,t0+fi),v0=1;
@@ -7532,7 +7538,7 @@ function beatsOf(buf){
 function beatCut(){
   if(!S.music||!S.music.buf){toast("Elegí una música primero");return;}
   var bt=beatsOf(S.music.buf);if(!bt){toast("No pude detectar el ritmo de esta música");return;}
-  stopPlay();timeline();var P=bt.period,ph=bt.phase,t=0,cum=0;
+  stopPlay();timeline();var P=bt.period,ph=((bt.phase-(S.music.st||0))%bt.period+bt.period)%bt.period,t=0,cum=0;
   TL.L.forEach(function(x){var s=x.s,u=s.dur<P*.7?P/2:P;cum+=s.dur;var tg=ph+Math.round((cum-ph)/u)*u;if(tg-t<u*.99)tg=t+u*Math.max(1,Math.round(s.dur/u));s.dur=Math.round((tg-t)*100)/100;t=tg;});
   try{renderTimeline();}catch(e){}refresh();snap();timeline();
   toast("Escenas ajustadas al ritmo ("+bt.bpm+" pulsos por minuto). Dura "+TL.total.toFixed(1)+" s");
