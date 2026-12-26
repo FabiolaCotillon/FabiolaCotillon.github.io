@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1956">
+<meta name="build" content="20261226-2007">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4009,7 +4009,7 @@ function covBuild(){return "c20261226c";}
 function covOpen(){return COVDB||(COVDB=new Promise(function(ok){try{var r=indexedDB.open("fabCov",1);r.onupgradeneeded=function(){r.result.createObjectStore("c");};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ok(null);};}catch(e){ok(null);}}));}
 function covLoad(n){return covOpen().then(function(db){return new Promise(function(ok){if(!db)return ok(null);try{var q=db.transaction("c").objectStore("c").get(covBuild()+"|"+n);q.onsuccess=function(){ok(q.result||null);};q.onerror=function(){ok(null);};}catch(e){ok(null);}});});}
 function covSave(n,url){covOpen().then(function(db){if(!db)return;try{var t=db.transaction("c","readwrite"),st=t.objectStore("c");st.put(url,covBuild()+"|"+n);}catch(e){}});}
-var COVSV="1";
+var COVSV="2";
 function covSlug(n){return n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 function covAttach(b,o){
   if(!o.b)return;
@@ -4195,8 +4195,10 @@ function verOpen(){
     a.forEach(function(v,i){var r=el("div","lr");var d=new Date(v.ts);r.appendChild(el("span","",(d.toLocaleDateString("es-AR",{day:"numeric",month:"numeric"}))+" "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})+" · "+v.n+" escena"+(v.n===1?"":"s")));var b=el("button","btn sm","Volver a esta");b.type="button";b.style.marginLeft="auto";b.onclick=function(){snap();des(v.data);renderAll();snap();$("verm").hidden=true;toast("Volviste a la versión de las "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}));};r.appendChild(b);l.appendChild(r);});
   }).catch(function(){l.appendChild(el("p","hint","No se pudieron leer las versiones."));});
 }
+function chgDef(v){return v==null||v===""||v===false||v===0||(Array.isArray(v)&&(!v.length||(v.length===3&&v.every(function(x){return x===100;}))))||(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length);}
 function chgScore(a,b){
   if(a===b)return 0;
+  if(a===undefined&&chgDef(b))return 0;if(b===undefined&&chgDef(a))return 0;
   var ta=typeof a,tb=typeof b;
   if(a==null||b==null||ta!==tb)return 5;
   if(ta==="string")return 3;
@@ -4207,6 +4209,7 @@ function chgScore(a,b){
   for(k in b){if(k.charAt(0)==="_"||seen[k])continue;n+=chgScore(undefined,b[k]);}
   return n;
 }
+function rebaseSoon(){try{(MUSP||Promise.resolve()).then(function(){setTimeout(function(){try{if(hist.length<=4){hist=[];hi=-1;snap();}}catch(e){}},400);});}catch(e){}}
 function untouched(){try{if(hist.length>=60)return false;var base=JSON.parse(hist[0]);return chgScore(base,JSON.parse(JSON.stringify(ser(false))))<3;}catch(e){return false;}}
 function autoSave(){
   if(!AUTO_ON)return;
@@ -4622,7 +4625,7 @@ function catVideo(c){
   var L=PRODS.filter(function(p){return p.c===c.id&&p.img;});L.sort(function(a,b){return (b.ad||"")<(a.ad||"")?-1:(b.ad||"")>(a.ad||"")?1:0;});L=L.slice(0,8);
   if(L.length<1)return;
   newVideo("catalogo");var first=S.scenes[0],end=S.scenes[S.scenes.length-1];first.t1.text=c.name;first.t2.text="en Fabiola";
-  S.scenes=[first].concat(L.map(photoFor),[end]);S.sel=0;S.cta=false;useTrack("f_pop");renderAll();seekScene(0);snap();toast("Armé el video de "+c.name+" con "+L.length+" productos.");
+  S.scenes=[first].concat(L.map(photoFor),[end]);S.sel=0;S.cta=false;useTrack("f_pop");renderAll();seekScene(0);snap();rebaseSoon();toast("Armé el video de "+c.name+" con "+L.length+" productos.");
 }
 function autoNovedades(nn){
   var L=PRODS.filter(function(p){return p.ad&&daysAgo(p.ad)<=21;});if(L.length<3)L=PRODS.filter(function(p){return p.ad;});
@@ -4630,7 +4633,7 @@ function autoNovedades(nn){
   if(!L.length){alert("Todavía no cargó el catálogo. Probá de nuevo en unos segundos.");return;}
   newVideo("catalogo");var first=S.scenes[0],end=S.scenes[S.scenes.length-1];
   S.scenes=[first].concat(L.map(photoFor),[end]);S.sel=0;S.cta=false;
-  useTrack("f_pop");renderAll();seekScene(0);snap();toast("Armé el video con "+L.length+" novedades. Revisalo y exportalo.");
+  useTrack("f_pop");renderAll();seekScene(0);snap();rebaseSoon();toast("Armé el video con "+L.length+" novedades. Revisalo y exportalo.");
 }
 function prodDelDia(){
   var L=PRODS.filter(function(p){return p.img&&p.ad&&daysAgo(p.ad)<=60;});if(!L.length)L=PRODS.filter(function(p){return p.img;});
@@ -4639,7 +4642,7 @@ function prodDelDia(){
 function vitPs(k,cat,n){n=n||3;var L=PRODS.filter(function(p){return p.img&&(!cat||p.c===cat);}).slice().sort(function(a,b){return String(b.ad||"").localeCompare(String(a.ad||""));});if(L.length<n)L=PRODS.filter(function(p){return p.img;});var o=[],i=k*5,g=0;while(o.length<n&&g++<200){var p=L[i%L.length];if(o.indexOf(p)<0)o.push(p);i+=(cat?1:7);}for(i=0;o.length<n&&i<L.length;i++)if(o.indexOf(L[i])<0)o.push(L[i]);return o;}
 var VLAY=["abanico","grande","fila"];
 function vTri(mk,lay){var i0=Math.max(0,VLAY.indexOf(lay||"abanico"));return [0,1,2].map(function(j){return mk(j,VLAY[(i0+j)%3]);});}
-function vitT(dsg,k,t1,t2,t3,pal,bg,mus,nm,lay){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsg,b:function(){return vTri(function(j,l){return mkVit(dsg,t1,t2,t3,vitPs(k+j*11),{lay:l,dur:3.8});},lay);}};}
+function vitT(dsg,k,t1,t2,t3,pal,bg,mus,nm,lay,cat){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsg,b:function(){return vTri(function(j,l){return mkVit(dsg,t1,t2,t3,vitPs(k+j*(cat?3:11),cat||""),{lay:l,dur:3.8});},lay);}};}
 var HIST=[["pinatas","Piñatas de tus personajes favoritos","Hechas a mano en telgopor"],["nombres","Nombres con tu color y estilo","Con luz o sin luz"],["carteles","Carteles para cada ocasión","Cumples, bodas y egresos"],["deco","Decoraciones para tu evento","Globos, paneles y luces"],["centros","Centros de mesa y marcos de fotos","Todo personalizado"],["relieve","Dibujos en relieve","Tus personajes en grande"]];
 function histCats(nm,bg,pal,mus,cats,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){S.toldo=false;var a=mkTitle("Piñatas, decoración y cotillón en telgopor","Mendoza",true);a.t1.size=.7;a.t2.size=.8;var o=[a];cats.forEach(function(id,i){o.push(catVit(id,i,dsgs[i%dsgs.length],lays[i%lays.length],true,3.5));});return o;}};}
 function histT(nm,bg,pal,mus,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){
@@ -4689,13 +4692,13 @@ var PLANTS=[
  {n:"Sorteo",bg:"#EBDDF1",pal:"lila",mus:"fiestapop",ic:"cal",b:function(){var f=photoFor(vitPs(3,"",1)[0],2);f.dur=3;return [mkTitle("¡SORTEO!","Participá y ganá",true),f,mkTitle("Cómo participar","1. Seguinos\n2. Compartí\n3. Etiquetá a un amigo",false)];}},
  {n:"Pedidos por WhatsApp",bg:"#E6F4EC",pal:"menta",mus:"aplausos",ic:"tag",b:function(){return [mkTitle("Hacé tu pedido","Te lo preparamos con cariño",true),mkQR(WA,"Escribinos por WhatsApp","Escaneá el código")];}},
  {n:"Gracias",bg:"#FCEEE2",pal:"durazno",mus:"romantica",ic:"cal",b:function(){var o=[mkTitle("¡Gracias!","Por elegirnos siempre",true)];[["Gracias por confiar en nosotros","en cada una de tus fiestas"],["Gracias por compartir","tus momentos más lindos con nosotros"],["Cada sonrisa nos inspira","a seguir creando para vos"],["Gracias por tu cariño","y por volver siempre"],["Te esperamos de nuevo","Entre Ríos 118 · Mendoza"]].forEach(function(t){var c=mkTitle(t[0],t[1],false);if(t[0].length>26)c.t1.size=.78;c.dur=3;c.deco="corazones";var k=stkNew("corazones",.5,.3,1.1);k.ac=true;c.stk=[k];c.card=true;o.push(c);});return o;}},
- vitT("crema",0,"Nombres con tu color y estilo","Con luz o sin luz","fabiolacotillon.com.ar","crema","#FFF6DA","dulce","Vitrina · Crema"),
+ vitT("crema",0,"Nombres con tu color y estilo","Con luz o sin luz","fabiolacotillon.com.ar","crema","#FFF6DA","dulce","Vitrina · Crema",undefined,"nombres"),
  vitT("cumple",1,"Todo para tu cumple","Piñatas, globos y más","fabiolacotillon.com.ar","lila","#EBDDF1","f_pop","Vitrina · Cumpleaños","fila"),
  vitT("primavera",2,"Lo nuevo de la temporada","Colores que alegran","fabiolacotillon.com.ar","menta","#E6F4EC","dulce","Vitrina · Primavera"),
  vitT("oferta",3,"Ofertas que no te podés perder","Consultá las promos del local","fabiolacotillon.com.ar","crema","#FFF1C9","f_synth","Vitrina · Oferta","grande"),
- vitT("infantil",4,"Fiestas infantiles con mucho color","Personajes y temáticas","fabiolacotillon.com.ar","celeste","#E8F1FB","f_pop","Vitrina · Infantil","fila"),
+ vitT("infantil",4,"Fiestas infantiles con mucho color","Personajes y temáticas","fabiolacotillon.com.ar","celeste","#E8F1FB","f_pop","Vitrina · Infantil","fila","pinatas"),
  vitT("confeti",6,"Regalos que enamoran","Armamos el tuyo a medida","fabiolacotillon.com.ar","celeste","#FFFDF7","dulce","Vitrina · Confeti","grande"),
- vitT("atardecer",7,"Decoraciones con mucho encanto","Para tus momentos especiales","fabiolacotillon.com.ar","lila","#FCEEE2","romantica","Vitrina · Atardecer","abanico"),
+ vitT("atardecer",7,"Decoraciones con mucho encanto","Para tus momentos especiales","fabiolacotillon.com.ar","lila","#FCEEE2","romantica","Vitrina · Atardecer","abanico","deco"),
  vitT("mar",8,"Fiestas con temática del mar","Piñatas y decoración","fabiolacotillon.com.ar","celeste","#E3F4FA","f_pop","Vitrina · Mar","fila"),
  vitT("durazno",9,"Detalles hechos con amor","Personalizados para vos","fabiolacotillon.com.ar","durazno","#FCEEE2","romantica","Vitrina · Durazno","abanico"),
  {n:"Novedades · estilo WhatsApp",bg:"#EBDDF1",pal:"lila",mus:"",ic:"film",b:function(){
@@ -4851,7 +4854,7 @@ function plantStart(o){
   if(o.mus)musicSync(o.mus,o.ms);
   if(o.mus)useTrack(o.mus,o.ms);
   if(o.tip)setTimeout(function(){toast(o.tip);},1200);
-  renderAll();setMode("edit",true);seekScene(0);snap();
+  renderAll();setMode("edit",true);seekScene(0);snap();rebaseSoon();
 }
 function utAll(){try{return JSON.parse(localStorage.getItem("fabUserTpl")||"{}");}catch(e){return {};}}
 function utWrite(a){try{localStorage.setItem("fabUserTpl",JSON.stringify(a));return true;}catch(e){return false;}}
@@ -5076,7 +5079,9 @@ function syncAttach(){
   if(SY.unsub)SY.unsub();
   SY.unsub=col.onSnapshot(function(snap){
     SY.state="ok";SY.err="";
-    var chg=false,vids={},remoteP={};
+    var chg=false,vids={},remoteP={},tomb={};
+    snap.forEach(function(doc){var d0=doc.data()||{};if(doc.id.indexOf("t_")===0&&d0.name)tomb[d0.name]=d0.ts||0;});
+    SYTOMB=tomb;
     snap.forEach(function(doc){
       var d=doc.data()||{},id=doc.id;
       if(id==="auto"){
@@ -5089,12 +5094,19 @@ function syncAttach(){
       }else if(id.indexOf("m_")===0&&d.name){myPull(id,d);
       }else if(id.indexOf("p_")===0&&d.name){
         var A=projAll(),l=A[d.name];remoteP[d.name]=1;
-        if(!l&&SYREM[d.name]!==undefined){/* lo borraste en este equipo: se borra también en la nube, no se vuelve a bajar */}
+        if(tomb[d.name]!==undefined&&(d.ts||0)<=tomb[d.name]){try{SY.db.collection("editorVideos").doc(doc.id).delete().catch(function(){});}catch(e){}}
+        else if(!l&&SYREM[d.name]!==undefined){/* lo borraste en este equipo: se borra también en la nube, no se vuelve a bajar */}
         else{
           if(!l||(d.ts>(l.ts||0)+500)){try{A[d.name]={ts:d.ts,data:JSON.parse(d.json)};SY.nopush=true;projWrite(A);SY.nopush=false;chg=true;}catch(e){}}
           if(projAll()[d.name])SYREM[d.name]=d.ts;
         }
       }
+    });
+    Object.keys(tomb).forEach(function(n){
+      var A3=projAll();
+      if(A3[n]&&(A3[n].ts||0)<=tomb[n]){delete A3[n];try{SY.nopush=true;projWrite(A3);}finally{SY.nopush=false;}chg=true;}
+      if(!A3[n]){delete SYREM[n];delete SYKNOWN[n];delete SYDELP[n];}
+      if(Date.now()-tomb[n]>45*864e5){try{SY.db.collection("editorVideos").doc("t_"+pid(n).slice(2)).delete().catch(function(){});}catch(e){}}
     });
     if(!(snap.metadata&&snap.metadata.fromCache)){
       Object.keys(SYREM).forEach(function(n){
@@ -5120,15 +5132,15 @@ function syncPushAuto(rec){
   SY.db.collection("editorVideos").doc("auto").set(o).catch(syncErr);
 }
 function pid(n){return "p_"+encodeURIComponent(n).replace(/%/g,"_").slice(0,120);}
-var SYKNOWN={},SYMUS={},SYDELP={};
+var SYKNOWN={},SYMUS={},SYDELP={},SYTOMB={};
 var SYREM=(function(){try{var o=JSON.parse(localStorage.getItem("fabSyncRem")||"{}");return o&&typeof o==="object"?o:{};}catch(e){return {};}})();
 function remSave(){try{localStorage.setItem("fabSyncRem",JSON.stringify(SYREM));}catch(e){}}
 function syncPushProjects(){
   if(!SY.on||!SY.user||!SY.db||SY.nopush)return;
   var A=projAll(),col=SY.db.collection("editorVideos");
-  Object.keys(A).forEach(function(n){var t=A[n].ts||0;if(SYKNOWN[n]===t)return;SYKNOWN[n]=t;var js=JSON.stringify(stripSync(A[n].data));if(js.length>900000)return;SYREM[n]=t;col.doc(pid(n)).set({name:n,ts:t,dev:SY.devId,json:js}).catch(syncErr);});
+  Object.keys(A).forEach(function(n){var t=A[n].ts||0;if(SYKNOWN[n]===t)return;if(SYTOMB[n]!==undefined){if(t<=SYTOMB[n])return;try{col.doc("t_"+pid(n).slice(2)).delete().catch(function(){});}catch(e){}delete SYTOMB[n];}SYKNOWN[n]=t;var js=JSON.stringify(stripSync(A[n].data));if(js.length>900000)return;SYREM[n]=t;col.doc(pid(n)).set({name:n,ts:t,dev:SY.devId,json:js}).catch(syncErr);});
   remSave();
-  Object.keys(SYREM).forEach(function(n){if(!A[n]&&!SYDELP[n]){SYDELP[n]=1;delete SYKNOWN[n];col.doc(pid(n)).delete().catch(function(){delete SYDELP[n];});}});
+  Object.keys(SYREM).forEach(function(n){if(!A[n]&&!SYDELP[n]){SYDELP[n]=1;delete SYKNOWN[n];SYTOMB[n]=Date.now();col.doc("t_"+pid(n).slice(2)).set({name:n,ts:Date.now(),dev:SY.devId}).catch(function(){});col.doc(pid(n)).delete().catch(function(){delete SYDELP[n];});}});
 }
 function syncCardUI(){
   var w=$("hmSync");if(!w)return;w.innerHTML="";
@@ -7010,7 +7022,7 @@ $("verx").onclick=function(){$("verm").hidden=true;};
 /* ---- buscador, frase, semana, series, texto automático, gestos ---- */
 function composeVideo(t1,t2,L,msg){
   newVideo("catalogo");var first=S.scenes[0],end=S.scenes[S.scenes.length-1];first.t1.text=t1;first.t2.text=t2;
-  S.scenes=[first].concat(L.map(photoFor),[end]);S.sel=0;S.cta=false;useTrack("f_pop");renderAll();seekScene(0);snap();toast(msg);
+  S.scenes=[first].concat(L.map(photoFor),[end]);S.sel=0;S.cta=false;useTrack("f_pop");renderAll();seekScene(0);snap();rebaseSoon();toast(msg);
 }
 function hmSearch(){
   var q=norm(($("hmS").value||"").trim()),box=$("hmSR");box.innerHTML="";
@@ -7046,7 +7058,7 @@ function phraseVideo(txt){
   if(!L.length&&wantNov){autoNovedades();return;}
   if(!L.length&&!occ){toast("No encontré productos con esas palabras. Probá con otra frase, por ejemplo: piñatas, globos o cumpleaños.");return;}
   if(!L.length)L=PRODS.filter(function(p){return p.img&&p.ad;}).sort(function(a,b){return (b.ad||"")<(a.ad||"")?-1:1;}).slice(0,cnt);
-  if(occ){occStart(occ);var first=S.scenes[0],end=S.scenes[S.scenes.length-1];S.scenes=[first].concat(L.map(photoFor),[end]);S.sel=0;S.cta=false;renderAll();seekScene(0);snap();toast("Armé el video de "+occ.n+" con "+L.length+" productos. Revisalo y ajustalo.");}
+  if(occ){occStart(occ);var first=S.scenes[0],end=S.scenes[S.scenes.length-1];S.scenes=[first].concat(L.map(photoFor),[end]);S.sel=0;S.cta=false;renderAll();seekScene(0);snap();rebaseSoon();toast("Armé el video de "+occ.n+" con "+L.length+" productos. Revisalo y ajustalo.");}
   else{var t=txt.trim();t=t.charAt(0).toUpperCase()+t.slice(1);composeVideo(t.slice(0,40),"en Fabiola",L,"Armé el video con "+L.length+" productos. Revisalo y ajustalo.");}
 }
 $("hmPhGo").onclick=function(){phraseVideo($("hmPh").value);};
