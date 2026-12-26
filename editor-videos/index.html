@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1430">
+<meta name="build" content="20261226-1445">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -7544,10 +7544,17 @@ function beatCut(){
     busy=false;
     if(!mob()){home.style.removeProperty("--p");if(home.__m){home.__m=0;home.style.removeProperty("--cs");[].forEach.call(home.querySelectorAll(".hmg,.hmg button,#hmMain > *"),function(e){e.style.opacity="";e.style.transform="";e.style.marginTop="";e.style.animation="";e.style.pointerEvents="";});}return;}home.__m=1;
     var ban=document.getElementById("hmBan"),bar=document.querySelector(".hm-main");if(!bar)return;
+    var gd0=bar.parentNode.querySelector(":scope > .hmg");
+    if(bar.offsetParent===null||!gd0||gd0.offsetParent===null){
+      if(home.__ed){home.__ed=0;["--p","--pa","--pt","--pb","--cs"].forEach(function(k){home.style.setProperty(k,"0");});
+        [].forEach.call(bar.parentNode.children,function(e){e.style.opacity="";e.style.pointerEvents="";e.style.animation="";});
+        gd0&&(gd0.style.marginTop="");[].forEach.call(home.querySelectorAll(".hmg button"),function(e){e.style.opacity="";e.style.transform="";e.__ty=0;e.__f=1;});sp=0;}
+      return;}
+    home.__ed=1;
     var st=home.scrollTop,H=(ban&&ban.offsetHeight)||118,mx=Math.max(1,home.scrollHeight-home.clientHeight),p=Math.max(0,Math.min(1,st/Math.min(H*.85,mx)));
     var v=st-lastTop;lastTop=st;
     /* estirón: según la velocidad, los íconos de arriba se adelantan y los de abajo se atrasan */
-    var tg=Math.max(-18,Math.min(18,v*1.1));sp+=(tg-sp)*(Math.abs(tg)>Math.abs(sp)?.45:.16);if(Math.abs(sp)<.15&&Math.abs(tg)<.15)sp=0;
+    var tg=Math.max(-30,Math.min(30,v*1.2));sp+=(tg-sp)*(Math.abs(tg)>Math.abs(sp)?.45:.16);if(Math.abs(sp)<.15&&Math.abs(tg)<.15)sp=0;
     home.style.setProperty("--p",ss(0,1,p).toFixed(3));home.style.setProperty("--pa",ss(0,.7,p).toFixed(3));home.style.setProperty("--pt",ss(0,.4,p).toFixed(3));home.style.setProperty("--pb",ss(.35,1,p).toFixed(3));
     /* todo lo que está entre la barra y los íconos se va desvaneciendo y los íconos suben a ocupar su lugar */
     var gd=bar.parentNode.querySelector(":scope > .hmg"),S=0,pe=ss(0,1,p);
@@ -7570,13 +7577,15 @@ function beatCut(){
       var rel=Math.max(0,Math.min(1,bt/hh)),ty=-sp*(1-rel)*1.0;
       if(f>=1&&Math.abs(ty)<.2&&Math.abs(sp)<.3){if(b.__f!==1||b.__ty){b.style.opacity="";b.style.transform="";b.__f=1;b.__ty=0;}continue;}
       b.__f=f;b.__ty=ty;b.style.opacity=f>=1?"":f.toFixed(2);
-      b.style.transform="translateY("+ty.toFixed(1)+"px) scale("+((.86+.14*f)*Math.max(.9,Math.min(1.1,1+sp*.0055))).toFixed(3)+")";
+      b.style.transform="translateY("+ty.toFixed(1)+"px) scale("+((.86+.14*f)*Math.max(.86,Math.min(1.18,1+sp*.0085))).toFixed(3)+")";
     }
     if(Math.abs(sp)>.15&&!run){run=true;requestAnimationFrame(tick);}
   }
   function tick(){run=false;upd();}
   home.addEventListener("scroll",function(){if(!busy){busy=true;requestAnimationFrame(upd);}},{passive:true});
   window.addEventListener("resize",upd);
+  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".hmnav"))setTimeout(upd,80);},true);
+  setInterval(function(){if(!busy&&mob()){busy=true;requestAnimationFrame(upd);}},700);
 })();
 
 /* banner de novedades: solo imágenes a todo el ancho, con difuminado abajo, sin acción al tocar */
@@ -7584,8 +7593,9 @@ function beatCut(){
   var started=false;
   function init(){
     var ban=document.getElementById("hmBan");if(!ban||started)return;
-    var L=PRODS.filter(function(p){return p.img&&p.ad;}).sort(function(a,b){return (b.ad||"")<(a.ad||"")?-1:1;}).slice(0,6);
-    if(L.length<2)return;started=true;
+    var L=PRODS.filter(function(p){return p.img;});
+    if(L.length<4)return;started=true;
+    for(var q=L.length-1;q>0;q--){var r=Math.floor(Math.random()*(q+1)),t=L[q];L[q]=L[r];L[r]=t;}L=L.slice(0,12);
     ban.classList.add("bn");ban.innerHTML="";
     var im=[0,1].map(function(){var i=document.createElement("img");i.alt="";i.decoding="async";ban.appendChild(i);return i;});
     var fd=document.createElement("div");fd.className="bn-fade";ban.appendChild(fd);
