@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1946">
+<meta name="build" content="20261226-1956">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1512,12 +1512,15 @@ html:not(.cc) .hm-main{gap:20px;margin-bottom:12px}
 #edit .dk-snd .dk-sub{font-size:12.5px;color:var(--tx);margin:8px 0 0;line-height:1.35}
 }
 @media (min-width:1000px){
-#home .hm-main,#home .hm-main .hm-big,#home .hm-main .hm-big svg{transition:min-height .22s ease,font-size .22s ease,width .22s ease,height .22s ease,gap .22s ease,padding .22s ease,border-radius .22s ease}
-#home.scrl .hm-main{padding-top:6px;padding-bottom:8px;gap:14px}
-html:not(.cc) #home.scrl .hm-main .hm-big,#home.scrl .hm-main .hm-big{min-height:58px;padding:8px 14px;flex-direction:row;gap:12px;font-size:17px;border-radius:18px}
-#home.scrl .hm-main .hm-big svg{width:28px;height:28px}
-html:not(.cc) #home.scrl .hm-main .hm-big svg{width:28px;height:28px}
+#home .hm-main{height:208px;box-sizing:border-box;align-items:flex-start!important;transition:background .22s ease}
+#home .hm-main .hm-big,#home .hm-main .hm-big svg{transition:height .22s ease,min-height .22s ease,font-size .22s ease,width .22s ease,gap .22s ease,padding .22s ease,border-radius .22s ease}
+html:not(.cc) #home .hm-main .hm-big,#home .hm-main .hm-big{height:190px}
+#home.scrl .hm-main{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}
+#home.scrl .hm-main .hm-big{pointer-events:auto}
+html:not(.cc) #home.scrl .hm-main .hm-big,#home.scrl .hm-main .hm-big{height:58px;min-height:58px;padding:8px 14px;flex-direction:row;gap:12px;font-size:17px;border-radius:18px}
+#home.scrl .hm-main .hm-big svg,html:not(.cc) #home.scrl .hm-main .hm-big svg{width:28px;height:28px}
 #home.scrl .hm-main .hm-big small{display:none}
+}
 }
 </style>
 </head>
@@ -3166,13 +3169,20 @@ function vPill(t,x0,cy,maxW,fill,ink,lt,delay,pulse){
 var VMK=false;
 function vCard(src,x,y,cw,ch,rot,lt,delay,i,c){
   var a=cl((lt-delay)/.65);if(a<=0)return;
-  cx.save();cx.globalAlpha=Math.min(1,a*2);cx.translate(x,y+(1-ease(a))*560);cx.rotate(rot*Math.PI/180+Math.sin(lt*1.3+i*2)*.012);var sc=.85+.15*back(a);cx.scale(sc,sc);
+  cx.save();cx.globalAlpha=Math.min(1,a*2);cx.translate(x,y+(1-ease(a))*560+(a>=1?Math.sin(lt*1.7+i*2.1)*9:0));cx.rotate(rot*Math.PI/180+Math.sin(lt*1.3+i*2)*.012);var sc=.85+.15*back(a);cx.scale(sc,sc);
   var im=src?IMGOK[ksrc(src,"ninguno")]:null,pd=VMK?16:0,fb=fitBox((im&&(!im.readyState||im.readyState>=2))?im:null,cw-pd*2,ch-pd*2),iw=fb[0],ih=fb[1];cw=iw+pd*2;ch=ih+pd*2;
   cx.shadowColor="rgba(70,52,91,.35)";cx.shadowBlur=40;cx.shadowOffsetY=18;cx.fillStyle=VMK?"#FFFFFF":"#E2CFEA";rr(cx,-cw/2,-ch/2,cw,ch,VMK?46:40);cx.fill();cx.shadowColor="transparent";
   cx.save();rr(cx,-iw/2,-ih/2,iw,ih,VMK?34:40);cx.clip();
   if(im&&(!im.readyState||im.readyState>=2)){drawSlot(im,iw,ih,1.02+.05*cl(lt/4),0,0);}
   else{cx.fillStyle=c.dk?"#5A4380":"#EBDDF1";cx.fillRect(-iw/2,-ih/2,iw,ih);cx.fillStyle=c.dk?"#CAB4E0":"#9A6FC0";cx.font=fam("Fredoka",Math.round(iw*.12));cx.textAlign="center";cx.textBaseline="middle";cx.fillText("Tu foto",0,0);}
   cx.restore();cx.restore();
+}
+function vFloat(c,lt){
+  cx.save();var cols=[c.g1,c.pill,c.g2,c.g1,c.pill,c.g1,c.g2,c.pill,c.g1];
+  for(var i=0;i<9;i++){var sd=i*53.7,x=(Math.sin(sd)*.5+.5)*W,sp=60+((i*37)%50),y=H-((lt*sp+i*297)%(H+160))+40,r=16+(i*11)%22,a=.38;
+    x+=Math.sin(lt*1.2+i)*28;cx.globalAlpha=a;cx.strokeStyle=cols[i];cx.fillStyle=cols[i];cx.lineWidth=5;
+    cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);if(i%2)cx.fill();else cx.stroke();}
+  cx.restore();
 }
 function drawVitrina(s,lt){
   var c=VD[s.dsg]||VD.crema,wide=W>H,d=trDur(s)*.4,sr=s.srcs||[],lay2=wide?"abanico":(s.lay||"abanico");VMK=!!s.marco;
@@ -3182,17 +3192,19 @@ function drawVitrina(s,lt){
   if(lg){drawLogoS(s,xT,top+lg.h/2-10,lg,cl((lt-d)/.7));top+=lg.h+(wide?10:14);maxH-=lg.h*.7;}
   var tb=vText(s,c,xT,wT,top,maxH,lt,d+.1);
   var ph=vPill(s.t2,xT,tb+(wide?70:62),wT,c.pill,c.pk,lt,d+.5,false)||0,pb=tb+(wide?70:62)+ph/2;
-  var ch=wide?H*.66:H*.42,cw=ch*.8;if(cw>W*.62){cw=W*.62;ch=cw/.8;}
-  var xc2=wide?W*.76:W/2,cy=wide?H*.5:Math.max(pb+ch/2+40,H*.6),off=wide?cw*.64:W*.37,s2=.84;
+  var vTop=pb+(wide?30:44),vBot=H*.895,vAv=Math.max(300,vBot-vTop);
+  if(!wide)vFloat(c,lt);
+  var ch=wide?H*.66:Math.min(vAv*.96,H*.5),cw=ch*.8;if(cw>W*.62){cw=W*.62;ch=cw/.8;}
+  var xc2=wide?W*.76:W/2,cy=wide?H*.5:vTop+vAv/2,off=wide?cw*.64:W*.37,s2=.84;
   var sw=wide?.7:s2;
   if(lay2==="grande"){
-    var bw=W-170,bh=Math.min(H*.3,(H*.915-120-pb)*.5),sm=Math.min(W*.34,H*.2),bcy=pb+50+bh/2;
+    var bw=W-170,bh=Math.min(H*.36,vAv*.56),sm=Math.min(W*.4,(vAv-bh+40)/1.1),bcy=vTop+bh/2;
     vCard(sr[0],W/2,bcy,bw,bh,0,lt,d+.2,0,c);
-    vCard(sr[1],W*.27,bcy+bh/2-60+sm*.55,sm,sm*1.05,-6,lt,d+.4,1,c);
-    vCard(sr[2],W*.73,bcy+bh/2-60+sm*.55,sm,sm*1.05,6,lt,d+.55,2,c);
+    vCard(sr[1],W*.27,bcy+bh/2-40+sm*.55,sm,sm*1.05,-6,lt,d+.4,1,c);
+    vCard(sr[2],W*.73,bcy+bh/2-40+sm*.55,sm,sm*1.05,6,lt,d+.55,2,c);
   }else if(lay2==="fila"){
-    var fw=W*.3,fh=Math.min(H*.4,fw*2.3),fcy=Math.max(pb+fh/2+60,H*.6);
-    [[1,-W*.325,30,-4],[0,0,-30,0],[2,W*.325,30,4]].forEach(function(o,q){vCard(sr[o[0]],W/2+o[1],fcy+o[2],fw,fh,o[3],lt,d+.2+q*.15,q,c);});
+    var fw=W*.37,fh=Math.min(vAv*.92,fw*1.5),fcy=vTop+vAv/2;
+    [[1,-W*.3,28,-4],[2,W*.3,28,4],[0,0,-28,0]].forEach(function(o,q){vCard(sr[o[0]],W/2+o[1],fcy+o[2],fw,fh,o[3],lt,d+.2+q*.15,q,c);});
   }else{
     vCard(sr[1],xc2-off,cy+(wide?30:40),cw*sw,ch*sw,-11,lt,d+.35,1,c);
     vCard(sr[2],xc2+off,cy+(wide?30:40),cw*sw,ch*sw,11,lt,d+.5,2,c);
@@ -3983,7 +3995,7 @@ function covWork(){
   (async function loop(){
     while(COVQ.length){
       var h=$("home");if(!h||h.hidden||document.hidden){await new Promise(function(r){setTimeout(r,700);});continue;}
-      if(Date.now()-(window.__tch||0)<700){await new Promise(function(r){setTimeout(r,300);});continue;}
+      if(Date.now()-(window.__tch||0)<700){await new Promise(function(r){setTimeout(r,300);});continue;}if((typeof PVT!=="undefined"&&PVT)||playing){await new Promise(function(r){setTimeout(r,800);});continue;}
       try{await Promise.race([catReady,new Promise(function(r){setTimeout(r,4000);})]);}catch(e){}var q=COVQ.shift(),url=COVC[q.o.n]||await hvCover(q.o);if(url){if(PRODS.length)covSave(q.o.n,url);if(document.body.contains(q.b))covPut(q.b,url);}else if((COVMISS[q.o.n]||0)<4&&document.body.contains(q.b)){setTimeout(function(){COVQ.push(q);covWork();},2500);}
       await new Promise(function(r){setTimeout(r,90);});
     }
@@ -3997,10 +4009,15 @@ function covBuild(){return "c20261226c";}
 function covOpen(){return COVDB||(COVDB=new Promise(function(ok){try{var r=indexedDB.open("fabCov",1);r.onupgradeneeded=function(){r.result.createObjectStore("c");};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ok(null);};}catch(e){ok(null);}}));}
 function covLoad(n){return covOpen().then(function(db){return new Promise(function(ok){if(!db)return ok(null);try{var q=db.transaction("c").objectStore("c").get(covBuild()+"|"+n);q.onsuccess=function(){ok(q.result||null);};q.onerror=function(){ok(null);};}catch(e){ok(null);}});});}
 function covSave(n,url){covOpen().then(function(db){if(!db)return;try{var t=db.transaction("c","readwrite"),st=t.objectStore("c");st.put(url,covBuild()+"|"+n);}catch(e){}});}
+var COVSV="1";
+function covSlug(n){return n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 function covAttach(b,o){
   if(!o.b)return;
   if(COVC[o.n]){covPut(b,COVC[o.n]);return;}
-  covLoad(o.n).then(function(u){if(u){COVC[o.n]=u;covPut(b,u);return;}covAttach2(b,o);});
+  var im=new Image(),u0="covers/"+covSlug(o.n)+".webp?v="+COVSV;
+  im.onload=function(){COVC[o.n]=u0;covPut(b,u0);};
+  im.onerror=function(){covLoad(o.n).then(function(u){if(u){COVC[o.n]=u;covPut(b,u);return;}covAttach2(b,o);});};
+  im.src=u0;
 }
 function covAttach2(b,o){
   if(!o.b)return;
@@ -4620,7 +4637,9 @@ function prodDelDia(){
   var dd=new Date(),p=L[(dd.getFullYear()*372+dd.getMonth()*31+dd.getDate())%L.length];return p;
 }
 function vitPs(k,cat,n){n=n||3;var L=PRODS.filter(function(p){return p.img&&(!cat||p.c===cat);}).slice().sort(function(a,b){return String(b.ad||"").localeCompare(String(a.ad||""));});if(L.length<n)L=PRODS.filter(function(p){return p.img;});var o=[],i=k*5,g=0;while(o.length<n&&g++<200){var p=L[i%L.length];if(o.indexOf(p)<0)o.push(p);i+=(cat?1:7);}for(i=0;o.length<n&&i<L.length;i++)if(o.indexOf(L[i])<0)o.push(L[i]);return o;}
-function vitT(dsg,k,t1,t2,t3,pal,bg,mus,nm,lay){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsg,b:function(){return [mkVit(dsg,t1,t2,t3,vitPs(k),{lay:lay})];}};}
+var VLAY=["abanico","grande","fila"];
+function vTri(mk,lay){var i0=Math.max(0,VLAY.indexOf(lay||"abanico"));return [0,1,2].map(function(j){return mk(j,VLAY[(i0+j)%3]);});}
+function vitT(dsg,k,t1,t2,t3,pal,bg,mus,nm,lay){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsg,b:function(){return vTri(function(j,l){return mkVit(dsg,t1,t2,t3,vitPs(k+j*11),{lay:l,dur:3.8});},lay);}};}
 var HIST=[["pinatas","Piñatas de tus personajes favoritos","Hechas a mano en telgopor"],["nombres","Nombres con tu color y estilo","Con luz o sin luz"],["carteles","Carteles para cada ocasión","Cumples, bodas y egresos"],["deco","Decoraciones para tu evento","Globos, paneles y luces"],["centros","Centros de mesa y marcos de fotos","Todo personalizado"],["relieve","Dibujos en relieve","Tus personajes en grande"]];
 function histCats(nm,bg,pal,mus,cats,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){S.toldo=false;var a=mkTitle("Piñatas, decoración y cotillón en telgopor","Mendoza",true);a.t1.size=.7;a.t2.size=.8;var o=[a];cats.forEach(function(id,i){o.push(catVit(id,i,dsgs[i%dsgs.length],lays[i%lays.length],true,3.5));});return o;}};}
 function histT(nm,bg,pal,mus,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){
@@ -4683,12 +4702,12 @@ var PLANTS=[
   var L=PRODS.filter(function(p){return p.img;}).slice().sort(function(a,b){return String(b.ad||"").localeCompare(String(a.ad||""));}),seen={},o=[mkTitle("Novedades","ya en el catálogo",true)];
   L.forEach(function(p){if(o.length>6||seen[p.c])return;seen[p.c]=1;var f=photoFor(p,o.length-1);f.dur=2.1;o.push(f);});return o;}},
  histT("Historias del catálogo","#FFF6DA","crema","dulce",["crema"],["abanico"]),
- {n:"Vitrina · Piñatas",bg:"#E8F1FB",pal:"celeste",mus:"f_pop",ic:"film",vit:"infantil",b:function(){return [catVit("pinatas",0,"infantil","fila",false,4.5)];}},
- {n:"Vitrina · Globos",bg:"#FFFDF7",pal:"celeste",mus:"dulce",ic:"film",vit:"confeti",b:function(){return [catVit("globos",0,"confeti","abanico",false,4.5)];}},
- {n:"Vitrina · Torta y mesa dulce",bg:"#FCEEE2",pal:"durazno",mus:"romantica",ic:"film",vit:"durazno",b:function(){return [catVit("tortas",0,"durazno","grande",false,4.5)];}},
- {n:"Vitrina · Nombres",bg:"#FCEEE2",pal:"lila",mus:"dulce",ic:"film",vit:"atardecer",b:function(){return [catVit("nombres",0,"atardecer","fila",false,4.5)];}},
- {n:"Vitrina · Decoración",bg:"#E6F4EC",pal:"menta",mus:"dulce",ic:"film",vit:"primavera",b:function(){return [catVit("deco",0,"primavera","grande",false,4.5)];}},
- {n:"Vitrina · Marcos selfie",bg:"#3A2B5A",pal:"lila",mus:"fiestapop",ic:"film",vit:"noche",b:function(){return [catVit("selfies",0,"noche","abanico",false,4.5)];}},
+ {n:"Vitrina · Piñatas",bg:"#E8F1FB",pal:"celeste",mus:"f_pop",ic:"film",vit:"infantil",b:function(){return vTri(function(j,l){return catVit("pinatas",j*3,"infantil",l,false,3.8);},"fila");}},
+ {n:"Vitrina · Globos",bg:"#FFFDF7",pal:"celeste",mus:"dulce",ic:"film",vit:"confeti",b:function(){return vTri(function(j,l){return catVit("globos",j*3,"confeti",l,false,3.8);},"abanico");}},
+ {n:"Vitrina · Torta y mesa dulce",bg:"#FCEEE2",pal:"durazno",mus:"romantica",ic:"film",vit:"durazno",b:function(){return vTri(function(j,l){return catVit("tortas",j*3,"durazno",l,false,3.8);},"grande");}},
+ {n:"Vitrina · Nombres",bg:"#FCEEE2",pal:"lila",mus:"dulce",ic:"film",vit:"atardecer",b:function(){return vTri(function(j,l){return catVit("nombres",j*3,"atardecer",l,false,3.8);},"fila");}},
+ {n:"Vitrina · Decoración",bg:"#E6F4EC",pal:"menta",mus:"dulce",ic:"film",vit:"primavera",b:function(){return vTri(function(j,l){return catVit("deco",j*3,"primavera",l,false,3.8);},"grande");}},
+ {n:"Vitrina · Marcos selfie",bg:"#3A2B5A",pal:"lila",mus:"fiestapop",ic:"film",vit:"noche",b:function(){return vTri(function(j,l){return catVit("selfies",j*3,"noche",l,false,3.8);},"abanico");}},
  listT("Todo lo que ofrecemos · 1","#EBDDF1","lila","dulce",["pinatas","globos","tortas","deco","nombres","carteles","centros","selfies"],["crema","cumple","primavera","atardecer","infantil","durazno","confeti","mar"],["abanico","fila","grande"],"Todo lo que ofrecemos","Fabiola Cotillón · Mendoza"),
  listT("Todo lo que ofrecemos · 2","#FFF6DA","crema","f_pop",["figuras","logos","relieve","efectos","disfraces","manualidades","senaladores"],["durazno","infantil","crema","mar","cumple","primavera","atardecer"],["grande","abanico","fila"],"Y también","Más de Fabiola Cotillón"),
  histCats("Historias · Fiestas infantiles","#E8F1FB","celeste","f_pop",["pinatas","globos","tortas","selfies","efectos","figuras"],["infantil","mar","cumple","confeti"],["abanico","fila","grande"]),
@@ -5057,7 +5076,7 @@ function syncAttach(){
   if(SY.unsub)SY.unsub();
   SY.unsub=col.onSnapshot(function(snap){
     SY.state="ok";SY.err="";
-    var chg=false,vids={};
+    var chg=false,vids={},remoteP={};
     snap.forEach(function(doc){
       var d=doc.data()||{},id=doc.id;
       if(id==="auto"){
@@ -5069,10 +5088,23 @@ function syncAttach(){
       }else if(id.indexOf("v_")===0&&d.name){vids[id.slice(2)]=d;
       }else if(id.indexOf("m_")===0&&d.name){myPull(id,d);
       }else if(id.indexOf("p_")===0&&d.name){
-        var A=projAll(),l=A[d.name];
-        if(!l||(d.ts>(l.ts||0)+500)){try{A[d.name]={ts:d.ts,data:JSON.parse(d.json)};SY.nopush=true;projWrite(A);SY.nopush=false;chg=true;}catch(e){}}
+        var A=projAll(),l=A[d.name];remoteP[d.name]=1;
+        if(!l&&SYREM[d.name]!==undefined){/* lo borraste en este equipo: se borra también en la nube, no se vuelve a bajar */}
+        else{
+          if(!l||(d.ts>(l.ts||0)+500)){try{A[d.name]={ts:d.ts,data:JSON.parse(d.json)};SY.nopush=true;projWrite(A);SY.nopush=false;chg=true;}catch(e){}}
+          if(projAll()[d.name])SYREM[d.name]=d.ts;
+        }
       }
     });
+    if(!(snap.metadata&&snap.metadata.fromCache)){
+      Object.keys(SYREM).forEach(function(n){
+        if(remoteP[n])return;
+        var A2=projAll();
+        if(A2[n]&&(A2[n].ts||0)<=(SYREM[n]||0)+500){delete A2[n];try{SY.nopush=true;projWrite(A2);}finally{SY.nopush=false;}chg=true;}
+        delete SYREM[n];delete SYKNOWN[n];delete SYDELP[n];
+      });
+    }
+    remSave();
     if(chg&&!$("home").hidden)homeShow();
     SYVID=vids;try{cloudUI();}catch(e){}
     var remoteM={};snap.forEach(function(dc){if(dc.id.indexOf("m_")===0)remoteM[dc.id.slice(2)]=1;});
@@ -5088,12 +5120,15 @@ function syncPushAuto(rec){
   SY.db.collection("editorVideos").doc("auto").set(o).catch(syncErr);
 }
 function pid(n){return "p_"+encodeURIComponent(n).replace(/%/g,"_").slice(0,120);}
-var SYKNOWN={},SYMUS={};
+var SYKNOWN={},SYMUS={},SYDELP={};
+var SYREM=(function(){try{var o=JSON.parse(localStorage.getItem("fabSyncRem")||"{}");return o&&typeof o==="object"?o:{};}catch(e){return {};}})();
+function remSave(){try{localStorage.setItem("fabSyncRem",JSON.stringify(SYREM));}catch(e){}}
 function syncPushProjects(){
   if(!SY.on||!SY.user||!SY.db||SY.nopush)return;
   var A=projAll(),col=SY.db.collection("editorVideos");
-  Object.keys(A).forEach(function(n){var t=A[n].ts||0;if(SYKNOWN[n]===t)return;SYKNOWN[n]=t;var js=JSON.stringify(stripSync(A[n].data));if(js.length>900000)return;col.doc(pid(n)).set({name:n,ts:t,dev:SY.devId,json:js}).catch(syncErr);});
-  Object.keys(SYKNOWN).forEach(function(n){if(!A[n]){delete SYKNOWN[n];col.doc(pid(n)).delete().catch(function(){});}});
+  Object.keys(A).forEach(function(n){var t=A[n].ts||0;if(SYKNOWN[n]===t)return;SYKNOWN[n]=t;var js=JSON.stringify(stripSync(A[n].data));if(js.length>900000)return;SYREM[n]=t;col.doc(pid(n)).set({name:n,ts:t,dev:SY.devId,json:js}).catch(syncErr);});
+  remSave();
+  Object.keys(SYREM).forEach(function(n){if(!A[n]&&!SYDELP[n]){SYDELP[n]=1;delete SYKNOWN[n];col.doc(pid(n)).delete().catch(function(){delete SYDELP[n];});}});
 }
 function syncCardUI(){
   var w=$("hmSync");if(!w)return;w.innerHTML="";
@@ -8187,7 +8222,7 @@ function beatCut(){
   }
   var n=0,t=setInterval(function(){if(add()||++n>40)clearInterval(t);},150);
 })();
-(function(){var h=document.getElementById("home");if(!h)return;var on=false,lock=0;h.addEventListener("scroll",function(){if(innerWidth<1000){if(on){on=false;h.classList.remove("scrl");}return;}if(Date.now()<lock)return;var y=h.scrollTop;if(!on&&y>80&&h.scrollHeight-h.clientHeight>y+300){on=true;lock=Date.now()+450;h.classList.add("scrl");}else if(on&&y<6){on=false;lock=Date.now()+450;h.classList.remove("scrl");}},{passive:true});})();
+(function(){var h=document.getElementById("home");if(!h)return;var on=false;h.addEventListener("scroll",function(){if(innerWidth<1000){if(on){on=false;h.classList.remove("scrl");}return;}var y=h.scrollTop;if(!on&&y>60){on=true;h.classList.add("scrl");}else if(on&&y<20){on=false;h.classList.remove("scrl");}},{passive:true});})();
 </script>
 </body>
 </html>
