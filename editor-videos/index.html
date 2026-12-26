@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1035">
+<meta name="build" content="20261226-1040">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#EBDDF1">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1026,6 +1026,10 @@ html:not(.cc):not(.peblk) body::before{content:"";position:fixed;left:0;right:0;
 #peDone .pd-c{width:min(420px,100%);background:#1c1c1f;color:#fff;border-radius:20px;padding:22px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #peDone i{width:46px;height:46px;border-radius:50%;background:#2c2c31;display:grid;place-items:center;color:#CAB4E0}#peDone i svg{width:26px;height:26px}#peDone b{font-size:17px;font-weight:600}
 #peDone button{width:100%;min-height:46px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}#peDone .pd-ok{background:#CAB4E0;color:#2a1d3a}#peDone .pd-no{background:#2c2c31;color:#fff;font-weight:500}
+#vdDone{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}#vdDone[hidden]{display:none}
+#vdDone .pd-c{width:min(420px,100%);background:#1c1c1f;color:#fff;border-radius:20px;padding:22px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#vdDone i{width:46px;height:46px;border-radius:50%;background:#2c2c31;display:grid;place-items:center;color:#CAB4E0}#vdDone i svg{width:26px;height:26px}#vdDone b{font-size:17px;font-weight:600}
+#vdDone button{width:100%;min-height:46px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}#vdDone .pd-ok{background:#CAB4E0;color:#2a1d3a}#vdDone .pd-no{background:#2c2c31;color:#fff;font-weight:500}
 #peCr{position:absolute;inset:0;touch-action:none}
 .pe-box{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.62);touch-action:none;cursor:move}
 .pe-box s{position:absolute;pointer-events:none;border:0 solid rgba(255,255,255,.45)}
@@ -6033,7 +6037,7 @@ $("scrub").oninput=function(){stopPlay();frame(curT());};
   ["pointerdown","touchstart","wheel"].forEach(function(ev){w.addEventListener(ev,pz,{passive:true,capture:true});});
   var ph=$("scrub");["pointerdown","touchstart"].forEach(function(ev){ph.addEventListener(ev,pz,{passive:true});});})();
 $("play").onclick=function(){if(playing){if(loopOn)stopLoop();else stopPlay();return;}var v=curT();play(v>=TL.total-.2?0:v);};
-$("xox").onclick=function(){XCANCEL=true;};$("outb").onclick=function(){$("outx").click();};
+$("xox").onclick=function(){XCANCEL=true;};$("outb").onclick=function(){outClose();};
 $("savePic").onclick=function(){saveStill();};
 $("rec").onclick=function(e){if(window.__photoEd){saveStill();return;}record(e);};$("xall").onclick=exportAll;$("fsb").onclick=fsEnter;
 (function(){var b=document.createElement("button");b.type="button";b.className="ib";b.id="safeb";b.title="Ver las zonas que tapa WhatsApp";b.setAttribute("aria-label","Zonas de WhatsApp");b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M7 6.5h10M7 17.5h10"/></svg>';$("fsb").parentNode.insertBefore(b,$("fsb"));b.onclick=function(){SAFE=!SAFE;b.setAttribute("aria-pressed",String(SAFE));placeSafe();if(SAFE&&S.fmt!=="9:16")toast("Las zonas son para el formato vertical 9:16");};})();$("splb").onclick=function(){timeline();var t=curT(),it=TL.L.filter(function(e){return t>=e.t0&&t<e.t0+e.d;})[0];if(!it){toast("Poné la barra sobre una escena");return;}S.sel=it.idx;document.body.classList.add("selbar");splitScene();renderTimeline();updSelBar();};
@@ -6250,7 +6254,11 @@ var edT=0;
 function afterEdit(){clearTimeout(edT);edT=setTimeout(function(){if(playing||Date.now()-replayAt<1500||!S.scenes[S.sel])return;seekScene(S.sel);},260);}
 ["input","change"].forEach(function(ev){$("edit").addEventListener(ev,afterEdit);document.querySelector(".pn-sty").addEventListener(ev,afterEdit);});
 $("edit").addEventListener("click",function(e){if(e.target.closest("button,.sw,label"))afterEdit();});
-$("outx").onclick=function(){$("out").hidden=true;try{$("vid").pause();}catch(e){}};
+function outClose(){$("out").hidden=true;try{$("vid").pause();}catch(e){}}
+function vidDone(){var o=$("vdDone");if(!o){o=document.createElement("div");o.id="vdDone";o.innerHTML='<div class="pd-c"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><b>Video listo</b><button type="button" class="pd-ok">Hecho</button><button type="button" class="pd-no">Seguir editando</button></div>';document.body.appendChild(o);
+  o.querySelector(".pd-ok").onclick=function(){o.hidden=true;outClose();try{stopPlay();}catch(e){}try{autoSave();}catch(e){}try{saveClose();}catch(e){}window.__curPN=null;homeShow();};
+  o.querySelector(".pd-no").onclick=function(){o.hidden=true;outClose();};}o.hidden=false;}
+$("outx").onclick=function(){vidDone();};
 $("tl").addEventListener("scroll",function(){
   if(Date.now()-PROGSC<120||playing||REC||$("tl").classList.contains("dragging"))return;
   var t=tlFromScroll();if(t==null)return;if($("scrub")){$("scrub").value=TL.total?Math.min(100,t/TL.total*100):0;}updTime(t);frame(t);
