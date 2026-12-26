@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1939">
+<meta name="build" content="20261226-1946">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1945,7 +1945,7 @@ async function loadCatalog(){
 var IMG={},IMGOK={};
 function loadImg(src){
   if(IMG[src])return IMG[src];
-  IMG[src]=new Promise(function(ok){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){ok(null);};i.src=src;});
+  IMG[src]=new Promise(function(ok){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){delete IMG[src];ok(null);};i.src=src;});
   return IMG[src];
 }
 function bgKm(P,k){
@@ -2211,7 +2211,7 @@ var BGK={};
 function need(src,f){
   var k=ksrc(src,f);if(IMGP[k])return IMGP[k];
   var isBg=!src.video&&String(f).indexOf("!")>-1,u0=urlOf(src);
-  IMGP[k]=(src.video?loadVideo(src.url):loadImg(urlOf(src))).then(function(im){return pcWait(f).then(function(){return im;});}).then(function(im){IMGOK[k]=src.video?im:applyFilter(im,f);
+  IMGP[k]=(src.video?loadVideo(src.url):loadImg(urlOf(src))).then(function(im){return pcWait(f).then(function(){return im;});}).then(function(im){if(!im){delete IMGP[k];return;}IMGOK[k]=src.video?im:applyFilter(im,f);
     if(isBg){var ar=(BGK[u0]=BGK[u0]||[]);ar.push(k);while(ar.length>3){var ok=ar.shift();if(ok!==k){delete IMGOK[ok];delete IMGP[ok];}}}});
   return IMGP[k];
 }
@@ -3924,17 +3924,17 @@ var HVF={},HVB={};
 async function hvFrames(o){
   if(HVF[o.n])return HVF[o.n];if(HVB[o.n])return null;HVB[o.n]=1;
   try{
-    var sv={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing},sc2=o.keep?o.b():tplClean(o.b()),pr;
+    var sv={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing,pc:S.price},sc2,pr,tpc;S.price=false;try{sc2=o.keep?o.b():tplClean(o.b());tpc=S.price;}finally{S.price=sv.pc;}
     S.scenes=sc2;if(PAL[o.pal])S.pal=o.pal;try{pr=preload();}finally{S.scenes=sv.sc;S.pal=sv.pal;}
     await pr;
-    var sv2={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing,cf:S.conf},out=[];
+    var sv2={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing,cf:S.conf,pc:S.price},out=[];
     try{
-      S.scenes=sc2;S.conf=false;if(PAL[o.pal])S.pal=o.pal;if(S.fmt!=="9:16"){S.fmt="9:16";dims();}
+      S.scenes=sc2;S.conf=false;S.price=tpc;if(PAL[o.pal])S.pal=o.pal;if(S.fmt!=="9:16"){S.fmt="9:16";dims();}
       bgCache=null;timeline();playing=true;
       var tot=Math.min(TL.total,5),n=Math.max(8,Math.round(tot*8)),i,c,g;
       for(i=0;i<n;i++){frame(tot*i/n);c=document.createElement("canvas");c.width=118;c.height=210;g=c.getContext("2d");g.drawImage(cv,0,0,118,210);out.push(c);}
     }finally{
-      S.scenes=sv2.sc;S.sel=sv2.sel;S.pal=sv2.pal;S.conf=sv2.cf;playing=sv2.pl;
+      S.scenes=sv2.sc;S.sel=sv2.sel;S.pal=sv2.pal;S.conf=sv2.cf;S.price=sv2.pc;playing=sv2.pl;
       if(S.fmt!==sv2.fmt){S.fmt=sv2.fmt;dims();}
       bgCache=null;timeline();try{frame(0);}catch(e){}
     }
@@ -3954,21 +3954,23 @@ function hvAttach(b,o){
   b.addEventListener("pointerenter",go);b.addEventListener("pointerleave",stop);b.addEventListener("focus",go);b.addEventListener("blur",stop);
   b.addEventListener("touchstart",go,{passive:true});b.addEventListener("touchend",function(){setTimeout(stop,2200);},{passive:true});
 }
-var COVC={},COVB={},COVQ=[],COVW=0;
+var COVC={},COVB={},COVQ=[],COVW=0,COVMISS={};
 async function hvCover(o){
   if(COVC[o.n])return COVC[o.n];if(COVB[o.n]||!o.b)return null;COVB[o.n]=1;
   try{
-    var sv={sc:S.scenes,pal:S.pal},sc2=o.keep?o.b():tplClean(o.b()),pr;
+    var sv={sc:S.scenes,pal:S.pal,pc:S.price},sc2,pr,tpc;S.price=false;try{sc2=o.keep?o.b():tplClean(o.b());tpc=S.price;}finally{S.price=sv.pc;}
     S.scenes=sc2;if(PAL[o.pal])S.pal=o.pal;try{pr=preload();}finally{S.scenes=sv.sc;S.pal=sv.pal;}
     await pr;
-    var sv2={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing,cf:S.conf},url=null;
+    var miss=false;sc2.forEach(function(s){if(s.kind==="photo"&&s.src&&!s.src.video&&!IMGOK[ksrc(s.src,fkey(s))])miss=true;});
+    if(miss){COVMISS[o.n]=(COVMISS[o.n]||0)+1;return null;}
+    var sv2={sc:S.scenes,sel:S.sel,pal:S.pal,fmt:S.fmt,pl:playing,cf:S.conf,pc:S.price},url=null;
     try{
-      S.scenes=sc2;S.conf=false;if(PAL[o.pal])S.pal=o.pal;if(S.fmt!=="9:16"){S.fmt="9:16";dims();}
+      S.scenes=sc2;S.conf=false;S.price=tpc;if(PAL[o.pal])S.pal=o.pal;if(S.fmt!=="9:16"){S.fmt="9:16";dims();}
       bgCache=null;timeline();playing=true;
       frame(Math.min(TL.total*.5,o.reel?.9:1.9));
       var c=document.createElement("canvas");c.width=270;c.height=480;c.getContext("2d").drawImage(cv,0,0,270,480);url=c.toDataURL("image/jpeg",.8);
     }finally{
-      S.scenes=sv2.sc;S.sel=sv2.sel;S.pal=sv2.pal;S.conf=sv2.cf;playing=sv2.pl;
+      S.scenes=sv2.sc;S.sel=sv2.sel;S.pal=sv2.pal;S.conf=sv2.cf;S.price=sv2.pc;playing=sv2.pl;
       if(S.fmt!==sv2.fmt){S.fmt=sv2.fmt;dims();}
       bgCache=null;timeline();try{frame(0);}catch(e){}
     }
@@ -3982,8 +3984,8 @@ function covWork(){
     while(COVQ.length){
       var h=$("home");if(!h||h.hidden||document.hidden){await new Promise(function(r){setTimeout(r,700);});continue;}
       if(Date.now()-(window.__tch||0)<700){await new Promise(function(r){setTimeout(r,300);});continue;}
-      try{await catReady;}catch(e){}var q=COVQ.shift(),url=COVC[q.o.n]||await hvCover(q.o);if(url){if(PRODS.length)covSave(q.o.n,url);if(document.body.contains(q.b))covPut(q.b,url);}
-      await new Promise(function(r){setTimeout(r,25);});
+      try{await Promise.race([catReady,new Promise(function(r){setTimeout(r,4000);})]);}catch(e){}var q=COVQ.shift(),url=COVC[q.o.n]||await hvCover(q.o);if(url){if(PRODS.length)covSave(q.o.n,url);if(document.body.contains(q.b))covPut(q.b,url);}else if((COVMISS[q.o.n]||0)<4&&document.body.contains(q.b)){setTimeout(function(){COVQ.push(q);covWork();},2500);}
+      await new Promise(function(r){setTimeout(r,90);});
     }
     COVW=0;
   })();
@@ -3991,7 +3993,7 @@ function covWork(){
 var COVO=null;
 ["touchstart","touchmove","wheel","scroll"].forEach(function(ev){window.addEventListener(ev,function(){window.__tch=Date.now();},{passive:true,capture:true});});
 var COVDB=null;
-function covBuild(){return "c20261226";}
+function covBuild(){return "c20261226c";}
 function covOpen(){return COVDB||(COVDB=new Promise(function(ok){try{var r=indexedDB.open("fabCov",1);r.onupgradeneeded=function(){r.result.createObjectStore("c");};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ok(null);};}catch(e){ok(null);}}));}
 function covLoad(n){return covOpen().then(function(db){return new Promise(function(ok){if(!db)return ok(null);try{var q=db.transaction("c").objectStore("c").get(covBuild()+"|"+n);q.onsuccess=function(){ok(q.result||null);};q.onerror=function(){ok(null);};}catch(e){ok(null);}});});}
 function covSave(n,url){covOpen().then(function(db){if(!db)return;try{var t=db.transaction("c","readwrite"),st=t.objectStore("c");st.put(url,covBuild()+"|"+n);}catch(e){}});}
@@ -4004,7 +4006,7 @@ function covAttach2(b,o){
   if(!o.b)return;
   if(COVC[o.n]){covPut(b,COVC[o.n]);return;}
   if(!("IntersectionObserver" in window))return;
-  if(!COVO)COVO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;COVO.unobserve(e.target);var q=e.target._cov;if(q){COVQ.push(q);covWork();}});},{rootMargin:"900px 400px"});
+  if(!COVO)COVO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;COVO.unobserve(e.target);var q=e.target._cov;if(q){COVQ.push(q);covWork();}});},{rootMargin:"500px 400px"});
   b._cov={b:b,o:o};COVO.observe(b);
 }
 var HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>';
@@ -4147,7 +4149,7 @@ $("lstb").onclick=function(){lstRender();$("lstm").hidden=false;};
 $("lstx").onclick=function(){$("lstm").hidden=true;try{renderEditor();seekScene(S.sel);}catch(e){}};
 function ccTheme(on){var d=document.documentElement,h=document.getElementById("home"),ht=h&&h.dataset.hmt;if(on){d.classList.add("cc");d.setAttribute("data-theme","dark");}else{d.classList.remove("cc");d.removeAttribute("data-theme");}try{var col="#000000",tc=document.querySelector('meta[name=theme-color]');if(tc){var nm=document.createElement("meta");nm.name="theme-color";nm.content=col;tc.parentNode.replaceChild(nm,tc);}}catch(e){}}
 function homeHide(){try{if(HMNAVF)hmClose();}catch(e){}ccTheme(true);document.documentElement.classList.remove("bootedit");if(window.__photoEd)document.body.classList.add("pho");AUTO_ON=true;try{localStorage.setItem("fabVideoView","edit");}catch(e){}if(typeof setSheet==="function")document.body.classList.remove("sheet");$("home").hidden=true;stopPlay();stopPreview();if(typeof fitCv==="function")fitCv();refresh();}
-function newVideo(t){S.cta=false;window.__curPN=null;window.__photoEd=false;document.body.classList.remove("pho");try{var lb=$("rec").querySelector(".lb");if(lb)lb.textContent="Crear video";}catch(e){}
+function newVideo(t){S.cta=false;S.price=false;window.__curPN=null;window.__photoEd=false;document.body.classList.remove("pho");try{var lb=$("rec").querySelector(".lb");if(lb)lb.textContent="Crear video";}catch(e){}
   stopPlay();S.scenes=[mkTitle("Novedades","ya en el catálogo",true),mkEnd("¿Te gustó algo?","Escribinos y lo hacemos",PILL)];S.sel=0;S.music=null;S.voice=null;S.cover=null;S.exSel=null;S.stkSel=null;
   if(S.fmt!=="9:16")setFmt("9:16");
   S.pal="lila";S.toldo=true;S.tmov=true;S.footer=true;
@@ -4660,7 +4662,7 @@ var PLANTS=[
  reelT("Corazones y cariño","#FDEEF0","dulce",[1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.6],["corazon","fade","abrir"],{fx:["corazones","ninguno","glow","ninguno"],filter:"calido",mo:["zoom","alejar"]}),
  {n:"Novedades automáticas",bg:"#EBDDF1",ic:"film",auto:true},
  {n:"Producto del día",bg:"#FAEDC3",pal:"crema",mus:"f_synth",ic:"tag",b:function(){var f=photoFor(prodDelDia(),0);f.dur=4;S.price=true;return [mkTitle("Producto del día","Hoy en Fabiola",true),f];}},
- {n:"Oferta relámpago",bg:"#E6F4EC",pal:"menta",mus:"f_synth",ic:"tag",b:function(){var pr=mkPromo();pr.t1.text="Oferta";pr.t2.text="Consultá por WhatsApp\nlos productos en promo";pr.t3.text="Solo por hoy";var f=photoFor(vitPs(2,"",1)[0],1);f.dur=3;return [mkTitle("¡Oferta relámpago!","Solo por hoy",true),f,pr];}},
+ {n:"Oferta relámpago",bg:"#E6F4EC",pal:"menta",mus:"f_synth",ic:"tag",b:function(){S.price=true;var pr=mkPromo();pr.t1.text="Oferta";pr.t2.text="Consultá por WhatsApp\nlos productos en promo";pr.t3.text="Solo por hoy";var f=photoFor(vitPs(2,"",1)[0],1);f.dur=3;return [mkTitle("¡Oferta relámpago!","Solo por hoy",true),f,pr];}},
  {n:"Cumpleaños",bg:"#FCEEE2",pal:"durazno",mus:"f_pop",ic:"cal",b:function(){var c=mkCollage("Tu fiesta soñada");c.srcs=vitPs(1,"",4).map(function(p){return {p:p};});return [mkTitle("¡Feliz cumple!","Todo para tu fiesta",true),c];}},
  {n:"Lanzamiento de producto",bg:"#EBDDF1",pal:"lila",mus:"dulce",ic:"film",b:function(){var f=photoFor(vitPs(0,"",1)[0],0);f.dur=4;return [mkTitle("¡Llegó!","Lo nuevo de Fabiola",true),f];}},
  {n:"Lista de precios",bg:"#E8F1FB",pal:"celeste",mus:"dulce",ic:"tag",b:function(){var pc=mkPrecios();pc.t1.text="Nuestros precios";var L=PRODS.filter(function(p){return p.img&&typeof p.p==="number";}),o=[],i=0;while(o.length<5&&i<L.length){o.push(L[(i*7)%L.length].img);i++;if(o.length&&o.indexOf(L[(i*7)%L.length].img)>-1&&i>L.length)break;}pc.list=o.filter(function(x,q){return o.indexOf(x)===q;});return [mkTitle("Nuestros precios","Consultá por WhatsApp",true),pc];}},
@@ -4773,7 +4775,7 @@ PLANTS.push(
  galT("Decoración que enamora · 30 s","#E6F4EC","menta","primavera",{title:"Decoración que enamora",sub:"Armamos tu ambiente",cats:["deco"],k:7,trs:["toldo","ondas","flor","burbujas","reloj","pop","persianv","resorte"],ens:["tarjeta","zoomin","pop","espiral"],frs:["redondo","polaroid"],deco:"petalos",deco2:"",fx:["glow","ninguno","brillos","ninguno"],tstk:"guirnaldaf",stk:["guirnalda","flor","mariposa"]}),
  galT("Noche de fiesta · 30 s","#3A2B5A","noche","f_energica",{title:"Noche de fiesta",sub:"Luces, brillo y mucha onda",cats:["efectos","globos","pinatas","efectos","deco","tortas","efectos","selfies"],k:2,trs:["glitch","espiral","reloj","flor","pop","persianv","resorte","toldo"],ens:["zoomin","tobogan","resorte","pop"],frs:["redondo","polaroid"],deco:"lucesitas",nologo:true,filter:"noche",fx:["neon","luces","destello","vineta"],tstk:"disco",stk:["disco","canon","chispas"],mos:["zoom","latido","alejar"]}),
  galT("Relieves y centros de mesa · 30 s","#FFF6DA","limon","f_uku",{title:"Hecho con cariño",sub:"Relieves y centros de mesa",cats:["manualidades","figuras","relieve","manualidades","figuras","relieve","centros","figuras"],k:0,trs:["pop","toldo","persianv","flor","ondas","burbujas","resorte","reloj"],ens:["pop","resorte","tarjeta","zoomin"],frs:["redondo","polaroid"],deco:"puntitos",tstk:"mono",stk:["bolsita","cinta","dialogo"]}),
- galT("Disfraces y diversión · 30 s","#FFE9E3","coral","f_comica",{title:"A disfrazarse",sub:"Diversión para todos",cats:["disfraces"],k:1,trs:["resorte","pop","espiral","glitch","burbujas","flor","ondas","reloj"],ens:["tobogan","resorte","zoomin","pop"],frs:["redondo","polaroid"],deco:"serpentinas",tstk:"carita",stk:["canon","carita","sombrero"].filter(function(x){return !!STKBY[x];}),mos:["latido","zoom","alejar"]}),
+ galT("Disfraces y diversión · 30 s","#FFE9E3","coral","f_comica",{title:"Disfraces y más",sub:"Vinchas, coronas y bandas",cats:["disfraces"],k:1,trs:["resorte","pop","espiral","glitch","burbujas","flor","ondas","reloj"],ens:["tobogan","resorte","zoomin","pop"],frs:["redondo","polaroid"],deco:"serpentinas",tstk:"carita",stk:["canon","carita","sombrero"].filter(function(x){return !!STKBY[x];}),mos:["latido","zoom","alejar"]}),
  galT("Recién llegado · 30 s","#E4F3FA","cielo","f_synth",{title:"Recién llegado",sub:"Lo nuevo de Fabiola",newest:true,trs:["pop","toldo","flor","resorte","reloj","ondas","espiral","persianv"],ens:["resorte","zoomin","tobogan","pop"],frs:["redondo","polaroid"],deco:"brillos",tstk:"cinta",stk:["cinta","dialogo","flecha"]}),
  galT("Mix de fiesta · 30 s","#FFF0F3","rosa","f_samba",{title:"Fiesta completa",sub:"De todo para tu celebración",cats:["pinatas","globos","tortas","deco","selfies","nombres","efectos","carteles"],k:5,trs:["burbujas","resorte","toldo","glitch","flor","persianv","pop","espiral"],ens:["tarjeta","tobogan","zoomin","resorte"],frs:["redondo","polaroid"],deco:"confeti",tstk:"canon",stk:["pompon","lazo","paleta","guirnalda"]}),
  galT("Inicio de semana · 30 s","#E8F1FB","celeste","f_energica",{title:"¡Arrancamos la semana!",sub:"Lunes a viernes 9:30 a 13 y de 15 a 19",cats:["globos","pinatas","deco","tortas","globos","selfies","pinatas","deco"],k:6,trs:["toldo","pop","burbujas","resorte","flor","persianv","ondas","reloj"],ens:["zoomin","tobogan","tarjeta","resorte"],frs:["redondo","polaroid"],deco:"confeti",tstk:"globos",stk:["globo","lazo","pompon"]}),
