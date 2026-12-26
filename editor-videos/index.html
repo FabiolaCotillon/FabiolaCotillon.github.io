@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-1900">
+<meta name="build" content="20261226-1902">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3584,7 +3584,7 @@ function syncUI(){
 function renderAll(){rbuildPals();syncUI();renderCats();renderPick();renderEditor();refresh();}
 function projAll(){try{return JSON.parse(localStorage.getItem("fabVideoProjects")||"{}");}catch(e){return {};}}
 function projWrite(a){try{localStorage.setItem("fabVideoProjects",JSON.stringify(a));try{setTimeout(syncPushProjects,50);}catch(e2){}return true;}catch(e){return false;}}
-async function loadProject(name,quiet){var A0=projAll(),o=A0[name];if(!o)return false;if(!quiet){try{o.ts=Date.now();projWrite(A0);}catch(e){}}await catReady;des(o.data);if(!quiet)renderAll();return true;}
+async function loadProject(name,quiet){var A0=projAll(),o=A0[name];if(!o)return false;if(!quiet){try{o.ts=Date.now();projWrite(A0);}catch(e){}}await catReady;des(o.data);if(!quiet){renderAll();hist=[];hi=-1;snap();}return true;}
 function pmsg(t,bad){var m=$("pmsg");m.textContent=t;m.className="msg"+(bad?" bad":" ok");}
 function projUI(){
   var all=projAll(),names=Object.keys(all).sort(),sel=$("projSel"),pl=$("plist"),chosen=[];
@@ -4140,7 +4140,7 @@ function verOpen(){
     a.forEach(function(v,i){var r=el("div","lr");var d=new Date(v.ts);r.appendChild(el("span","",(d.toLocaleDateString("es-AR",{day:"numeric",month:"numeric"}))+" "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})+" · "+v.n+" escena"+(v.n===1?"":"s")));var b=el("button","btn sm","Volver a esta");b.type="button";b.style.marginLeft="auto";b.onclick=function(){snap();des(v.data);renderAll();snap();$("verm").hidden=true;toast("Volviste a la versión de las "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}));};r.appendChild(b);l.appendChild(r);});
   }).catch(function(){l.appendChild(el("p","hint","No se pudieron leer las versiones."));});
 }
-function untouched(){try{return !window.__curPN&&hist.length<=1&&JSON.stringify(ser(false))===hist[0];}catch(e){return false;}}
+function untouched(){try{return hist.length<=1&&JSON.stringify(ser(false))===hist[0];}catch(e){return false;}}
 function autoSave(){
   if(!AUTO_ON)return;
   if(untouched())return;
