@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261227-1452">
+<meta name="build" content="20261227-1505">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2000,7 +2000,7 @@ body.simple .sedtiles{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scr
 @keyframes sa-float{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
 @keyframes sa-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @keyframes sa-flash{0%,40%,100%{opacity:.2}10%,30%{opacity:1}}
-.sedtile .tp{animation:sa-fade 2.2s ease-in-out infinite}
+.sedtile .an-fade{animation:sa-fade 2.2s ease-in-out infinite}
 .sedtile .an-pop,.sedtile .an-rebote,.sedtile .an-cae{animation:sa-pop 2.2s ease infinite}
 .sedtile .an-subir,.sedtile .an-emerge,.sedtile .an-ascendente,.sedtile .an-revelar{animation:sa-up 2.2s ease infinite}
 .sedtile .an-bajar,.sedtile .an-aparece3d{animation:sa-down 2.2s ease infinite}
@@ -4742,9 +4742,41 @@ function openMusSheet(tab){
   if(tab)MSTAB=tab;MSOPEN=true;MSSV.hidden=false;try{var sm=sedOn();MSSV.classList.toggle("lite",sm);var h3=MSSV.querySelector(".mshd h3"),xb=$("msX");h3.textContent=sm?"Música":"Música y sonidos";xb.innerHTML=sm?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';}catch(e){}renderSheet();
 }
 function closeMusSheet(){stopPreview();MSOPEN=false;if(MSSV)MSSV.hidden=true;}
+/* saca el audio AAC de un video mp4/mov sin decodificar el video (para cuando el navegador no puede leer el archivo entero) */
+function mp4Adts(ab){
+  var v=new DataView(ab),u=new Uint8Array(ab),N=ab.byteLength;
+  function bx(a,b){var o=[],p=a;while(p+8<=b){var sz=v.getUint32(p),ty=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]),h=8;if(sz===1){sz=v.getUint32(p+8)*4294967296+v.getUint32(p+12);h=16;}else if(sz===0)sz=b-p;if(sz<h||p+sz>b)break;o.push({t:ty,s:p+h,e:p+sz});p+=sz;}return o;}
+  function pick(l,t){return l.filter(function(x){return x.t===t;});}
+  var moov=pick(bx(0,N),"moov")[0];if(!moov)return null;
+  var traks=pick(bx(moov.s,moov.e),"trak"),i;
+  for(i=0;i<traks.length;i++){
+    var mdia=pick(bx(traks[i].s,traks[i].e),"mdia")[0];if(!mdia)continue;var ml=bx(mdia.s,mdia.e),hd=pick(ml,"hdlr")[0];
+    if(!hd||String.fromCharCode(u[hd.s+8],u[hd.s+9],u[hd.s+10],u[hd.s+11])!=="soun")continue;
+    var minf=pick(ml,"minf")[0],stbl=minf&&pick(bx(minf.s,minf.e),"stbl")[0];if(!stbl)continue;var sl=bx(stbl.s,stbl.e);
+    var stsd=pick(sl,"stsd")[0],stsz=pick(sl,"stsz")[0],stsc=pick(sl,"stsc")[0],stco=pick(sl,"stco")[0],co64=pick(sl,"co64")[0];
+    if(!stsd||!stsz||!stsc||!(stco||co64))continue;
+    /* configuración de audio (esds) */
+    var en=bx(stsd.s+8,stsd.e)[0];if(!en||en.t!=="mp4a")continue;var es=null,z0;for(z0=en.s;z0<en.e-8;z0++){if(u[z0]===101&&u[z0+1]===115&&u[z0+2]===100&&u[z0+3]===115){es={s:z0+4,e:en.e};break;}}if(!es)continue;
+    var q=es.s+4,cfg=null,k;
+    function dl(pos){var n=0,b2,c2=0;do{b2=u[pos++];n=(n<<7)|(b2&127);c2++;}while((b2&128)&&c2<4);return [n,pos];}
+    if(u[q]===3){var d3=dl(q+1),p3=d3[1]+2,fl=u[p3];p3+=1;if(fl&128)p3+=2;if(fl&64)p3+=1+u[p3];if(fl&32)p3+=2;
+      if(u[p3]===4){var d4=dl(p3+1),p4=d4[1]+13;if(u[p4]===5){var d5=dl(p4+1);cfg=[u[d5[1]],u[d5[1]+1]];}}}
+    if(!cfg)continue;var ot=cfg[0]>>3,fi=((cfg[0]&7)<<1)|(cfg[1]>>7),ch=(cfg[1]>>3)&15;if(!ot||ch<1)continue;
+    var ss=v.getUint32(stsz.s+4),cnt=v.getUint32(stsz.s+8),sizes=[];for(k=0;k<cnt;k++)sizes.push(ss?ss:v.getUint32(stsz.s+12+k*4));
+    var nsc=v.getUint32(stsc.s+4),sc=[];for(k=0;k<nsc;k++)sc.push([v.getUint32(stsc.s+8+k*12),v.getUint32(stsc.s+12+k*12)]);
+    var offs=[],nco=v.getUint32((stco||co64).s+4);for(k=0;k<nco;k++)offs.push(stco?v.getUint32(stco.s+8+k*4):v.getUint32(co64.s+8+k*8)*4294967296+v.getUint32(co64.s+12+k*8));
+    var out=[],tot=0,si=0,c,m;
+    for(c=0;c<offs.length;c++){var spc=0;for(m=0;m<sc.length;m++){if(sc[m][0]<=c+1)spc=sc[m][1];}var off=offs[c];
+      for(m=0;m<spc&&si<sizes.length;m++,si++){var z=sizes[si];if(off+z>N)return null;var fr=z+7,hdr=new Uint8Array(7);
+        hdr[0]=255;hdr[1]=241;hdr[2]=((ot-1)<<6)|(fi<<2)|(ch>>2);hdr[3]=((ch&3)<<6)|(fr>>11);hdr[4]=(fr>>3)&255;hdr[5]=((fr&7)<<5)|31;hdr[6]=252;
+        out.push(hdr);out.push(u.subarray(off,off+z));tot+=fr;off+=z;}}
+    var r=new Uint8Array(tot),pp=0;out.forEach(function(a){r.set(a,pp);pp+=a.length;});return r.buffer;
+  }
+  return null;
+}
 async function addMyFile(f,fromVideo,onlySave){
   try{var ctx=audioCtx();var ab=await f.arrayBuffer(),id="u"+Date.now().toString(36),nm=f.name.replace(/\.[^.]+$/,"").slice(0,40),type=f.type||"audio/mpeg";
-    var buf=await ctx.decodeAudioData(ab.slice(0));
+    var buf;try{buf=await ctx.decodeAudioData(ab.slice(0));}catch(e0){var ad=null;try{ad=mp4Adts(ab);}catch(e1){}if(!ad)throw e0;buf=await ctx.decodeAudioData(ad);}
     if(fromVideo||/^video\//.test(f.type||"")){if(buf.duration>300){toast("Ese video es muy largo. Probá con uno de hasta 5 minutos.");return;}ab=await bufToWav(buf);type="audio/wav";nm="Audio de "+nm;buf=await ctx.decodeAudioData(ab.slice(0));}
     myAdd({id:id,name:nm,type:type,ab:ab});TRACKBUF[id]=Promise.resolve(buf);mySave();myPush(TRACKS[0]);
     if(onlySave){renderMusic();try{if(window.__hmRe)window.__hmRe();}catch(e){}var sy=!!(SY.on&&SY.user&&SY.db),big=TRACKS[0]&&TRACKS[0].ab&&TRACKS[0].ab.byteLength>14e6;toast("Guardado en Mis sonidos"+(sy&&!big?" y sincronizado con tus dispositivos":big?". Es muy pesado para sincronizar, queda en este dispositivo":". Para verlo en tus otros dispositivos activá la sincronización"));return;}
@@ -8121,7 +8153,9 @@ $("scrub").oninput=function(){stopPlay();frame(curT());};
   ["pointerdown","touchstart","wheel"].forEach(function(ev){w.addEventListener(ev,pz,{passive:true,capture:true});});
   var ph=$("scrub");["pointerdown","touchstart"].forEach(function(ev){ph.addEventListener(ev,pz,{passive:true});});})();
 $("sedplay").onclick=function(){$("play").onclick();};
-$("play").onclick=function(){if(playing){if(loopOn)stopLoop();else stopPlay();return;}var v=curT();play(v>=TL.total-.2?0:v);};
+$("play").onclick=function(){if(playing){if(loopOn)stopLoop();else stopPlay();return;}
+  try{window.objDesel&&objDesel(true);window.txDesel&&txDesel();window.audDesel&&audDesel();S.exSel=null;S.stkSel=null;S.selT=null;if(document.body.classList.contains("selbar")&&!sedOn()){try{$("selBack").onclick();}catch(e){}}}catch(e){}
+  var v=curT();play(v>=TL.total-.2?0:v);};
 $("xox").onclick=function(){XCANCEL=true;};$("outb").onclick=function(){outClose();};
 $("savePic").onclick=function(){saveStill();};
 $("rec").onclick=function(e){if(window.__photoEd){saveStill();return;}record(e);};$("xall").onclick=exportAll;$("fsb").onclick=fsEnter;
@@ -9515,7 +9549,7 @@ function beatCut(){
   });
   (function(){var px=0,py=0,pt=null;
     document.addEventListener("pointerdown",function(e){pt=null;if(!S.audSel)return;var t=e.target;
-      if(t.closest&&(t.closest("#audClip")||t.closest("#audSh")||t.closest(".trs")))return;
+      if(t.closest&&(t.closest("#audClip")||t.closest("#audSh")||t.closest(".trs")||t.closest("#play,#sedplay")))return;
       pt=t;px=e.clientX;py=e.clientY;},true);
     document.addEventListener("pointerup",function(e){if(!pt)return;pt=null;if(window.__tlDrag)return;if(Math.abs(e.clientX-px)>10||Math.abs(e.clientY-py)>10)return;if(!S.audSel)return;audDesel();},true);
     document.addEventListener("pointercancel",function(){pt=null;},true);})();
@@ -9557,11 +9591,13 @@ function beatCut(){
     else if(a==="dup"){var cp=JSON.parse(JSON.stringify(c.ex));cp.id=UID++;cp.x=Math.min(.9,(cp.x||.5)+.04);cp.y=Math.min(.9,(cp.y||.7)+.05);c.sc.extras.push(cp);S.exSel=cp.id;try{renderTimeline();renderEditor();}catch(x){}refresh();snap();try{tlTracks();}catch(x){}toast("Texto duplicado");}
     else if(a==="del"){c.sc.extras=c.sc.extras.filter(function(x){return x!==c.ex;});S.exSel=null;txDesel();try{renderEditor();}catch(x){}refresh();snap();try{tlTracks();}catch(x){}toast("Texto borrado");}
   });
+  var tpt=null,tpx=0,tpy=0;
   document.addEventListener("pointerdown",function(e){
-    if(!window.__txBar)return;var t=e.target;
-    if(t.closest&&(t.closest("#txClip")||t.closest(".trs")||t.closest("#cPan")||t.closest(".stage")||t.closest("#cv")))return;
-    txDesel();
+    tpt=null;if(!window.__txBar)return;var t=e.target;
+    if(t.closest&&(t.closest("#txClip")||t.closest(".trs")||t.closest("#cPan")||t.closest(".stage")||t.closest("#cv")||t.closest("#play,#sedplay")))return;
+    tpt=t;tpx=e.clientX;tpy=e.clientY;
   },true);
+  document.addEventListener("pointerup",function(e){if(!tpt)return;tpt=null;if(window.__tlDrag)return;if(Math.abs(e.clientX-tpx)>10||Math.abs(e.clientY-tpy)>10)return;if(!window.__txBar)return;txDesel();},true);
 })();
 
 (function(){
@@ -9598,7 +9634,7 @@ function beatCut(){
   };
   document.addEventListener("pointerdown",function(e){
     if(!CUR)return;var t=e.target;
-    if(t.closest&&(t.closest("#objClip")||t.closest(".stage")||t.closest("#cv")||t.closest("#cPan")||t.closest("#inl")||t.closest(".trs")))return;
+    if(t.closest&&(t.closest("#objClip")||t.closest(".stage")||t.closest("#cv")||t.closest("#cPan")||t.closest("#inl")||t.closest(".trs")||t.closest("#play,#sedplay")))return;
     objDesel(true);
   },true);
 })();
