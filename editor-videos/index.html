@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-2140">
+<meta name="build" content="20261226-2227">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6019,7 +6019,7 @@ function pickMime(){
 }
 var XCANCEL=false,LASTREC=null;S.xtra=[];
 var WLK=null;
-async function recordOne(){
+async function recordOne(retry){
   try{if(navigator.wakeLock)WLK=await navigator.wakeLock.request("screen");}catch(e){}
   LASTREC=null;try{audioCtx();}catch(e){}
   if(!window.MediaRecorder||!cv.captureStream){$("st").textContent="Este navegador no puede crear videos. Probá con Chrome o Safari actualizados.";$("st").className="msg bad";return;}
@@ -6030,7 +6030,7 @@ async function recordOne(){
   if(ctx){master=ctx.createGain();master.gain.value=.9;dest=ctx.createMediaStreamDestination();master.connect(dest);}
   var stream=cv.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});
   var chunks=[],rec;
-  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:(S.quality==="liviana"?3500000:9000000),audioBitsPerSecond:128000}:{});}catch(e){rec=new MediaRecorder(stream);}
+  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:((S.quality==="liviana"||retry)?3500000:9000000),audioBitsPerSecond:128000}:{});}catch(e){rec=new MediaRecorder(stream);}
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
   var fin=new Promise(function(ok){rec.onstop=ok;});
   frame(0);
@@ -6038,16 +6038,20 @@ async function recordOne(){
   var xc=$("xoc"),xg=xc.getContext("2d");xc.width=H>=W?240:360;xc.height=Math.round(xc.width*H/W);$("xot").textContent="Exportando en "+Math.min(W,H)+"p…";$("xop").textContent="0 %";$("xo").hidden=false;
   var ts=performance.now()+300,t0=ctx?ctx.currentTime+.3:0;
   if(ctx)sched(ctx,master,t0);
-  rec.start(250);
+  rec.start(250);var died=false;rec.onerror=function(){died=true;};
   await new Promise(function(done){
     function loop(){
       var t=Math.max(0,(performance.now()-ts)/1000);
       try{frame(Math.min(t,TL.total));setScrub(Math.min(t,TL.total));}catch(e){}
       try{cx.save();cx.globalAlpha=.01;cx.fillStyle=(Math.floor(t*30)%2)?"#000":"#fff";cx.fillRect(0,0,2,2);cx.restore();}catch(e){}
       var pc=Math.min(99.9,t/total*100);$("xop").textContent=pc.toFixed(1)+" %";try{xg.drawImage(cv,0,0,xc.width,xc.height);}catch(e){}
-      if(t>=total||XCANCEL){done();return;}requestAnimationFrame(loop);
+      if(rec.state==="inactive"&&!XCANCEL&&t<total-.5)died=true;
+      if(t>=total||XCANCEL||died){done();return;}requestAnimationFrame(loop);
     }loop();
   });
+  if(died&&!XCANCEL){try{rec.stop();}catch(e){}try{if(master)master.disconnect();}catch(e){}$("xo").hidden=true;REC=false;try{if(WLK){WLK.release();WLK=null;}}catch(e){}
+    if(!retry){$("st").textContent="Tu celular cortó la grabación antes de terminar. Reintento en calidad liviana…";$("st").className="msg";return recordOne(true);}
+    $("rec").disabled=false;$("play").disabled=false;$("st").textContent="Tu celular volvió a cortar la grabación. Cerrá otras apps, dejá la pantalla prendida sin cambiar de app y probá de nuevo.";$("st").className="msg bad";return;}
   try{rec.requestData();}catch(e){}
   rec.stop();await Promise.race([fin,new Promise(function(r){setTimeout(r,7000);})]);try{if(master)master.disconnect();}catch(e){}
   $("xo").hidden=true;
