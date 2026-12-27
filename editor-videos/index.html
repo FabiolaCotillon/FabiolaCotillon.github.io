@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261227-1447">
+<meta name="build" content="20261227-1452">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4636,7 +4636,7 @@ function b64(ab){var u=new Uint8Array(ab),s="",i;for(i=0;i<u.length;i+=30000)s+=
 function unb64(t){var s=atob(t),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 function myPush(T){
   if(!SY.on||!SY.user||!SY.db||!T||!T.ab)return;
-  if(T.ab.byteLength>5e6)return;
+  if(T.ab.byteLength>14e6)return;
   var t=b64(T.ab),n=Math.ceil(t.length/600000),col=SY.db.collection("editorVideos"),i;
   for(i=0;i<n;i++)col.doc("mc_"+T.id+"_"+i).set({d:t.slice(i*600000,(i+1)*600000)}).catch(syncErr);
   col.doc("m_"+T.id).set({name:T.name,type:T.type,n:n,ts:Date.now()}).catch(syncErr);
@@ -4742,11 +4742,12 @@ function openMusSheet(tab){
   if(tab)MSTAB=tab;MSOPEN=true;MSSV.hidden=false;try{var sm=sedOn();MSSV.classList.toggle("lite",sm);var h3=MSSV.querySelector(".mshd h3"),xb=$("msX");h3.textContent=sm?"Música":"Música y sonidos";xb.innerHTML=sm?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';}catch(e){}renderSheet();
 }
 function closeMusSheet(){stopPreview();MSOPEN=false;if(MSSV)MSSV.hidden=true;}
-async function addMyFile(f,fromVideo){
+async function addMyFile(f,fromVideo,onlySave){
   try{var ctx=audioCtx();var ab=await f.arrayBuffer(),id="u"+Date.now().toString(36),nm=f.name.replace(/\.[^.]+$/,"").slice(0,40),type=f.type||"audio/mpeg";
     var buf=await ctx.decodeAudioData(ab.slice(0));
     if(fromVideo||/^video\//.test(f.type||"")){if(buf.duration>300){toast("Ese video es muy largo. Probá con uno de hasta 5 minutos.");return;}ab=await bufToWav(buf);type="audio/wav";nm="Audio de "+nm;buf=await ctx.decodeAudioData(ab.slice(0));}
     myAdd({id:id,name:nm,type:type,ab:ab});TRACKBUF[id]=Promise.resolve(buf);mySave();myPush(TRACKS[0]);
+    if(onlySave){renderMusic();try{if(window.__hmRe)window.__hmRe();}catch(e){}var sy=!!(SY.on&&SY.user&&SY.db),big=TRACKS[0]&&TRACKS[0].ab&&TRACKS[0].ab.byteLength>14e6;toast("Guardado en Mis sonidos"+(sy&&!big?" y sincronizado con tus dispositivos":big?". Es muy pesado para sincronizar, queda en este dispositivo":". Para verlo en tus otros dispositivos activá la sincronización"));return;}
     S.music={buf:buf,name:nm,id:id};renderMusic();$("musn").textContent=nm;$("musx").hidden=false;toast("Agregado a Mis sonidos");}
   catch(e){$("musn").textContent="No se pudo leer ese audio. Probá con un mp3 o m4a.";toast("No pude leer ese archivo");}
 }
@@ -6576,7 +6577,7 @@ HMP.mus=function(b){
       if(q&&norm(T.name+" "+T.desc+" "+(MSMAP[T.id]||"")).indexOf(q)<0)return false;return true;});
     if(tab==="mias"){
       list.appendChild(el("h4","sub","Tu audio"));var tl=el("div","mstiles");
-      function tile(txt,svg,accept,fv){var l=el("label","mstile");l.innerHTML=svg+"<span>"+txt+"</span>";var f=el("input");f.type="file";if(accept)f.accept=accept;f.hidden=true;f.onchange=function(){var fl=f.files&&f.files[0];f.value="";if(!fl)return;newVideo("catalogo");addMyFile(fl,fv);};l.appendChild(f);return l;}
+      function tile(txt,svg,accept,fv){var l=el("label","mstile");l.innerHTML=svg+"<span>"+txt+"</span>";var f=el("input");f.type="file";if(accept)f.accept=accept;f.hidden=true;f.onchange=function(){var fl=f.files&&f.files[0];f.value="";if(!fl)return;if(fv){toast("Extrayendo el audio…");addMyFile(fl,true,true);return;}newVideo("catalogo");addMyFile(fl,fv);};l.appendChild(f);return l;}
       tl.appendChild(tile("Extraer de un video",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',"video/*",true));
       tl.appendChild(tile("Del dispositivo",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',"",false));
       list.appendChild(tl);list.appendChild(el("h4","sub","Mis sonidos"));
