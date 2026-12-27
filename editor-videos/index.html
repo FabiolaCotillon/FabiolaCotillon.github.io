@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261227-1840">
+<meta name="build" content="20261227-1846">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2129,6 +2129,7 @@ body.simple .sedtiles{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scr
     <button class="ib sedfull" id="sedUndo" title="Deshacer" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ib sedfull" id="sedRedo" title="Rehacer" aria-label="Rehacer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button class="ib sedfull" id="sedFull" title="Edición completa" aria-label="Edición completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <button class="ib" id="fastx" hidden title="Exportar rápido (mp4)" aria-label="Exportar rápido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></button>
     <details class="menu" id="projMenu"><summary class="btn ghost sm ic" title="Proyectos" aria-label="Proyectos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></summary>
       <div class="pop">
         <h2>Guardar este video</h2>
@@ -2160,7 +2161,7 @@ body.simple .sedtiles{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scr
   <section class="sed" id="sed" hidden><div class="sedtime"><span><b id="sedt">00:00</b><span id="sedd"> / 00:00</span></span><button type="button" class="sedplay" id="sedplay" aria-label="Reproducir"></button></div><div class="sedp" id="sedp"></div><nav class="sedbar" id="sedbar" aria-label="Editor simple"></nav></section>
 
   <section class="tlbox">
-    <div class="tlhd"><b id="tlt">00:00</b><span id="tld"> / 00:00</span><span id="tlwarn" hidden>Pasa los 30 s (máximo de los estados)</span><button type="button" class="chip" id="fit30" hidden>Ajustar a 30 s</button><button type="button" class="chip" id="fastx" hidden title="Crea el mp4 más rápido que en tiempo real" aria-label="Exportar rápido">Exportar rápido</button><button type="button" class="chip" id="lstb" style="margin-left:auto" title="Ver las escenas en lista" aria-label="Lista de escenas">Lista</button></div>
+    <div class="tlhd"><b id="tlt">00:00</b><span id="tld"> / 00:00</span><span id="tlwarn" hidden>Pasa los 30 s (máximo de los estados)</span><button type="button" class="chip" id="fit30" hidden>Ajustar a 30 s</button><button type="button" class="chip" id="lstb" style="margin-left:auto" title="Ver las escenas en lista" aria-label="Lista de escenas">Lista</button></div>
     <div class="tlw"><div class="tl" id="tl"></div><i class="ph" id="ph" hidden></i></div>
     <div class="atrack" id="atrack"></div>
     <div class="bt ctr">
@@ -2364,7 +2365,7 @@ body.simple .sedtiles{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scr
   <div class="xo-bot">
     <div class="row">
       <button class="btn" id="share" hidden>Compartir en WhatsApp o Estados</button>
-      <button class="btn ghost" id="saveGal" type="button">Guardar en la galería</button>
+      <button class="btn" id="saveGal" type="button">Guardar en la galería</button>
       <button class="btn ghost" id="savePic" type="button">Guardar como foto</button>
       <a class="btn ghost" id="dl" download="video-fabiola.mp4">Descargar archivo</a>
       <button class="btn ghost" id="cloudv" type="button" hidden>Guardar en la nube</button>
