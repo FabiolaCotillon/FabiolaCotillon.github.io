@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261227-1846">
+<meta name="build" content="20261227-1852">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6192,13 +6192,6 @@ var PLANTS=[
   out[0].extras.push(T("FIESTA",{font:"Playfair Display",size:.7,color:"#FFFFFF",fx:"sombra",anim:"vibrar",shape:"texto",x:.5,y:.49,rot:0,id:UID++,box:false,ta:.55,tb:null,grp:"idf1",nsp:true}));
   out[0].extras.push(T("ideas",{font:"Yellowtail",size:.95,color:"#F2D272",fx:"sombra",anim:"vibrar",shape:"texto",x:.49,y:.535,rot:-4,id:UID++,box:false,ta:.55,tb:null,grp:"idf2",nsp:true}));
   return out;}},
- {n:"Fiesta con onda (aplausos y cortes)",bg:"#FAEDC3",pal:"crema",mus:"f_energica",nosync:true,ic:"film",keep:true,g:"Novedades",fmt:"9:16",tip:"Cortes rápidos de una foto o video corto cada uno, con el efecto «Aplauso de manos» que tapa la pantalla entre cada uno. El título aparece en la segunda escena. Cambiá cada foto o el texto.",b:function(){S.toldo=false;var ps=aptPs(13,7),i,out=[],D=[.72,1.25,1.08,1.15,1.25,1.15,.93];
-  vitPs(13,"",20).forEach(function(q){if(ps.length<7&&ps.indexOf(q)<0)ps.push(q);});
-  for(i=0;i<D.length;i++){var f=photoFor(ps[i],i);f.full=true;f.dur=D[i];f.trans="corte";f.fx="aplauso";f.enter="none";f.float=false;f.badge=false;f.motion="zoom";out.push(f);}
-  out.forEach(function(f){f.t1.text="";f.t2.text="";f.cat="";f.extras=f.extras||[];});
-  out[1].extras.push(T("Fiesta",{font:"Abril Fatface",size:.9,color:"#F6E7A1",fx:"sombra",anim:"pop",shape:"texto",x:.5,y:.385,rot:0,id:UID++,box:false,ta:.25,tb:null,grp:"fo1",nsp:true}));
-  out[1].extras.push(T("con onda",{font:"Allura",size:1.0,color:"#F6E7A1",fx:"sombra",anim:"pop",shape:"texto",x:.5,y:.44,rot:0,id:UID++,box:false,ta:.33,tb:null,grp:"fo2",nsp:true}));
-  return out;}},
  {n:"Todo el catálogo en aplausos (cortes rápidos)",bg:"#FCEEE2",pal:"durazno",mus:"f_energica",nosync:true,ic:"film",keep:true,g:"Novedades",fmt:"9:16",tip:"14 cortes muy rápidos (medio segundo cada uno) con el efecto «Aplauso de manos» entre cada foto o video corto. Sin texto, ideal para mostrar muchos productos del catálogo. Cambiá cada foto por la tuya.",b:function(){S.toldo=false;var ps=aptPs(15,14),i,out=[],D=[.6,.45,.45,.47,.46,.5,.47,.47,.5,.46,.47,.53,.44,.5];
   vitPs(15,"",24).forEach(function(q){if(ps.length<14&&ps.indexOf(q)<0)ps.push(q);});
   for(i=0;i<D.length;i++){var f=photoFor(ps[i],i);f.full=true;f.dur=D[i];f.trans="corte";f.fx="aplauso";f.enter="none";f.float=false;f.badge=false;f.motion="zoom";f.t1.text="";f.t2.text="";f.cat="";f.extras=f.extras||[];out.push(f);}
@@ -6290,7 +6283,7 @@ moreFotos("Lanzamiento de producto",5,3.4,0,["pop","flor","toldo","reloj","espir
 moreFotos("Sorteo",4,3.2,6,["burbujas","resorte","pop","flor"],["zoomin","pop","tarjeta","resorte"]);
 PLANTS.forEach(function(o){if(o.n==="Inicio de semana · 30 s"||o.n==="Cierre de semana · 30 s")o.g="Inicio y fin de semana";});
 /* plantillas nuevas: fecha de alta (AAAA-MM-DD); se muestran en «Nuevas plantillas» durante 10 días */
-var PLNEW={"Fin de semana (cortes rápidos)":"2026-12-27","Fiestas a medida (cortes rápidos)":"2026-12-27","Hola fiesta (todo el catálogo)":"2026-12-27","Cotillón en 4 fotos (collage y cortes)":"2026-12-27","Ideas de fiesta (3 bandas y cortes)":"2026-12-27","Fiesta con onda (aplausos y cortes)":"2026-12-27","Todo el catálogo en aplausos (cortes rápidos)":"2026-12-27","Recorrido con latigazos (zoom y cortes)":"2026-12-27","Fotos de producto con carrusel (4 colores)":"2026-12-27","Todo para tu fiesta (catálogo)":"2026-12-27"};
+var PLNEW={"Fin de semana (cortes rápidos)":"2026-12-27","Fiestas a medida (cortes rápidos)":"2026-12-27","Hola fiesta (todo el catálogo)":"2026-12-27","Cotillón en 4 fotos (collage y cortes)":"2026-12-27","Ideas de fiesta (3 bandas y cortes)":"2026-12-27","Todo el catálogo en aplausos (cortes rápidos)":"2026-12-27","Recorrido con latigazos (zoom y cortes)":"2026-12-27","Fotos de producto con carrusel (4 colores)":"2026-12-27","Todo para tu fiesta (catálogo)":"2026-12-27"};
 var GORD=["Videos de 30 segundos","Presentación e instalación","Reels con tus fotos","Fotos y comunicados","Decoraciones","Para esta época","Vitrinas","Historias de catálogo","Todo lo que ofrecemos","Combos y packs","Saludos y fechas","Agradecimientos","Promos y avisos","Más"];
 PLANTS.forEach(function(o){if(o.g)return;var n=o.n;o.g=/^Vitrina/.test(n)?"Vitrinas":/^Historias/.test(n)?"Historias de catálogo":/^Todo lo que/.test(n)?"Todo lo que ofrecemos":/^(Combo|Pack)/.test(n)?"Combos y packs":/^(Producto|Oferta|Lanzamiento|Lista|Horarios|Pedidos|Sorteo|Novedades)/.test(n)?"Promos y avisos":/^(Gracias)/.test(n)?"Agradecimientos":/^(Cumpleaños|Navidad)/.test(n)?"Saludos y fechas":"Más";});
 (function(M){PLANTS.forEach(function(o){if(M[o.n])o.mus=M[o.n];});})({"Vitrina · Cumpleaños": "f_cumple", "Cumpleaños": "f_cumple", "Cumpleaños feliz": "f_cumple", "Combo de cumpleaños": "f_cumple", "Vitrina · Infantil": "f_acordes", "Historias · Fiestas infantiles": "f_acordes", "Día del Niño": "f_acordes", "Vitrina · Globos": "f_acordes", "Pascuas": "f_acordes", "Navidad · estilo del video": "f_navinfantil", "Año Nuevo": "f_energica", "Vitrina · Oferta": "f_energica", "Oferta relámpago": "f_energica", "Producto del día": "f_energica", "Vitrina · Noche": "f_energica", "Sorteo": "f_aventura", "Vitrina · Confeti": "f_aventura", "Historias del catálogo · Variado": "f_aventura", "Lanzamiento de producto": "f_guitarra", "Vitrina · Crema": "f_guitarra", "Vitrina · Nombres": "f_guitarra", "Todo lo que ofrecemos · 2": "f_guitarra", "Pedidos por WhatsApp": "f_guitarra", "Día del Padre": "f_guitarra", "Gracias por elegirnos": "f_guitarra", "Combo de decoración": "f_guitarra", "Vitrina · Torta y mesa dulce": "f_cocina", "Pack para la mesa dulce": "f_cocina", "Vitrina · Primavera": "f_ukefeliz", "Vitrina · Decoración": "f_ukefeliz", "Vitrina · Mar": "f_ukefeliz", "Historias · Colores de primavera": "f_ukefeliz", "Primavera": "f_ukefeliz", "Vitrina · Piñatas": "f_comica", "Vitrina · Marcos selfie": "f_comica", "Antes y después": "f_comica", "Halloween": "f_comica"});
