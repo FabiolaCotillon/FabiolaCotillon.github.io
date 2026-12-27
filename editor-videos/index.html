@@ -7,7 +7,7 @@
 <title>Editor de videos · Fabiola Cotillón</title>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="build" content="20261226-2014">
+<meta name="build" content="20261226-2110">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1437,7 +1437,13 @@ html:not(.cc) .hm-main{gap:20px;margin-bottom:12px}
 #dk h3 button:hover{background:rgba(155,114,196,.12)}
 #dk .dk-q{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:14px 18px 14px 46px;border:1px solid #E3D5F0;border-radius:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236F4E96' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 16px center/20px;color:#46345B;margin-bottom:22px;box-shadow:0 2px 10px rgba(70,52,91,.05)}
 #dk .dk-q:focus{outline:2px solid #C9AFE3;outline-offset:1px}
-#dk .dk-sec{margin-bottom:26px}
+#dk .dk-sec{margin-bottom:20px}
+#dk .dk-tools{padding:16px 18px 6px;margin-bottom:0}
+#dk .dk-tools .dk-sec{margin-bottom:10px}
+#dk .dk-tools h3{font-size:13px;font-weight:600;color:#8A74A0;text-transform:uppercase;letter-spacing:.06em;margin:0 0 2px}
+#dk .dk-tools .dk-g{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:0}
+#dk .dk-tools .dk-g button{padding:10px 4px;gap:6px;font-size:13px}
+#dk .dk-tools .dk-g button svg{width:28px;height:28px}
 #dk .dk-pj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 #dk .dk-pc{font:inherit;text-align:left;background:#fff;border:1px solid #EADFF3;border-radius:18px;padding:8px;cursor:pointer;color:#46345B;box-shadow:0 2px 10px rgba(70,52,91,.06);transition:transform .16s,box-shadow .16s,border-color .16s}
 #dk .dk-pc:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(98,64,128,.14);border-color:#C9AFE3}
@@ -2913,6 +2919,229 @@ function drawQR(s,lt){
   }
 }
 
+/* ===== pantalla de botones (lista de opciones) ===== */
+function mkChips(a,sub,chips,foot){var c=base("chips",4,"fade","ninguna","campana");c.chips=chips.slice();c.t1=T(a);c.t2=T(sub||"",{anim:"subir"});c.t3=T(foot||"",{anim:"fade",size:.8});return c;}
+function drawChips(s,lt){
+  var P=PAL[S.pal],ly=lay(),mid=(ly.top+ly.bot)/2,d=trDur(s)*.4,has2=s.t2.text.trim(),has3=s.t3.text.trim(),n=s.chips.length;
+  var l1=layout(s.t1,W-160,2,130,60),l2=has2?layout(s.t2,W-200,2,64,34):null,l3=has3?layout(s.t3,W-160,2,48,28):null;
+  var csz=n>6?60:68,ph=csz+54,gap=n>6?24:32,hC=n?n*ph+(n-1)*gap:0;
+  var tot=l1.h+(has2?l2.h+28:0)+(n?hC+56:0)+(has3?l3.h+50:0),y=Math.max(ly.top,mid-tot/2);
+  drawLay(s.t1,l1,y+l1.h/2,lt,d+.1,P.ink,P.ac);y+=l1.h;
+  if(has2){y+=28;drawLay(s.t2,l2,y+l2.h/2,lt,d+.3,P.tx,P.tx);y+=l2.h;}
+  y+=56;
+  s.chips.forEach(function(txt,i){
+    var a=cl((lt-d-.5-i*.28)/.45),cy=y+ph/2+i*(ph+gap);if(a<=0)return;
+    cx.save();cx.font=fam("Fredoka",csz);var tw=cx.measureText(txt).width,pw=tw+120,sc=.82+.18*back(a);
+    cx.globalAlpha=Math.min(1,a*1.6);cx.translate(W/2,cy);cx.scale(sc,sc);
+    cx.shadowColor="rgba(70,52,91,.18)";cx.shadowBlur=18;cx.shadowOffsetY=8;cx.fillStyle="#FFFFFF";rr(cx,-pw/2,-ph/2,pw,ph,ph/2);cx.fill();cx.shadowColor="transparent";
+    cx.lineWidth=6;cx.strokeStyle=P.ink;rr(cx,-pw/2,-ph/2,pw,ph,ph/2);cx.stroke();
+    cx.fillStyle=P.ink;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(txt,0,3);cx.restore();});
+  y+=hC;
+  if(has3){y+=50;drawLay(s.t3,l3,y+l3.h/2,lt,d+.6+n*.28,P.tx,P.tx);}
+}
+/* ===== paso a paso con celular dibujado ===== */
+function mkTuto(tag,txt,hl,scr,dur,ring,os){var c=base("tuto",dur||4,"fade","ninguna","campana");c.tag=tag;c.hl=hl||"";c.scr=scr;c.t1=T(txt);if(ring)c.ring=ring;if(os)c.os=os;return c;}
+var TIMG={};function tutoImg(n){var m=TIMG[n];if(!m){m=new Image();m.src="tuto/"+n+".jpg";TIMG[n]=m;}return m.complete&&m.naturalWidth?m:null;}
+function tutoPre(o){o.forEach(function(c){if(c.scr&&c.scr.indexOf("img:")===0)tutoImg(c.scr.slice(4));});return o;}
+function drawTuto(s,lt){
+  var P=PAL[S.pal],ly=lay(),d=trDur(s)*.4,INK=P.ink,a=cl((lt-d)/.5),ios=s.os?s.os==="ios":s.tag==="IPHONE";
+  if(s.tag){cx.save();cx.globalAlpha=a;cx.font=fam("Fredoka",30);var tw=cx.measureText(s.tag).width+64;cx.fillStyle=P.ink;rr(cx,W/2-tw/2,ly.top+10,tw,56,28);cx.fill();cx.fillStyle="#FFFFFF";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(s.tag,W/2,ly.top+39);cx.restore();}
+  /* tarjeta de la instrucción (mismo estilo que los saludos) */
+  var txt=s.t1.text,hl=s.hl&&txt.indexOf(s.hl)>-1?s.hl:"",pre=(hl?txt.slice(0,txt.indexOf(hl)):txt).trim(),post=hl?txt.slice(txt.indexOf(hl)+hl.length).trim():"";
+  var sz=Math.round(54*(s.t1.size||1)),lines=[];
+  cx.save();cx.font=fam("Fredoka",sz);wrapLines(pre,W-220).forEach(function(l){if(l)lines.push([l,sz,INK]);});
+  if(hl){cx.font=fam("Fredoka",sz+10);wrapLines(hl,W-220).forEach(function(l){lines.push([l,sz+10,P.ac]);});}
+  if(post)wrapLines(post,W-220).forEach(function(l){lines.push([l,Math.round(sz*.8),P.tx]);});
+  var lh=1.18,th=0;lines.forEach(function(l){th+=l[1]*lh;});var bh=th+70,bw=W-120,by=ly.top+96;
+  cx.globalAlpha=a;cx.translate(0,(1-ease(a))*-30);
+  cx.shadowColor="rgba(70,52,91,.2)";cx.shadowBlur=26;cx.shadowOffsetY=10;cx.fillStyle="rgba(255,255,255,.95)";rr(cx,60,by,bw,bh,40);cx.fill();cx.shadowColor="transparent";
+  cx.setLineDash([2,9]);cx.lineCap="round";cx.lineWidth=3;cx.strokeStyle=P.pill;rr(cx,76,by+16,bw-32,bh-32,28);cx.stroke();cx.setLineDash([]);
+  var y=by+35;cx.textAlign="center";cx.textBaseline="middle";lines.forEach(function(l){cx.font=fam("Fredoka",l[1]);cx.fillStyle=l[2];cx.fillText(l[0],W/2,y+l[1]*lh/2+2);y+=l[1]*lh;});
+  cx.restore();
+  /* celular */
+  var pw=760,ph=2100,px=(W-pw)/2,py0=by+bh+46,py=py0+(1-ease(cl((lt-d-.1)/.7)))*240,k=(pw-30)/608,hv=(H-py0-16)/k;
+  cx.save();cx.translate(px,py);
+  var R0=ios?104:88,gr=cx.createLinearGradient(0,0,pw,0);gr.addColorStop(0,ios?"#6E6579":"#4A4452");gr.addColorStop(.5,ios?"#2F2838":"#25202C");gr.addColorStop(1,ios?"#6E6579":"#4A4452");
+  cx.fillStyle="#3A3342";var bt=ios?[[210,50],[300,92],[412,92]]:[[300,110]],bt2=ios?[[340,150]]:[[300,110],[440,80]];
+  bt.forEach(function(q){rr(cx,-6,q[0],10,q[1],4);cx.fill();});bt2.forEach(function(q){rr(cx,pw-4,q[0]+(ios?0:20),10,q[1],4);cx.fill();});
+  cx.shadowColor="rgba(70,52,91,.32)";cx.shadowBlur=44;cx.shadowOffsetY=20;cx.fillStyle=gr;rr(cx,0,0,pw,ph,R0);cx.fill();cx.shadowColor="transparent";
+  cx.lineWidth=3;cx.strokeStyle="rgba(255,255,255,.22)";rr(cx,1.5,1.5,pw-3,ph-3,R0-1);cx.stroke();
+  cx.fillStyle="#08060B";rr(cx,9,9,pw-18,ph-18,R0-8);cx.fill();
+  cx.beginPath();rr(cx,15,15,pw-30,ph-30,ios?90:74);cx.clip();cx.translate(15,15);cx.scale((pw-30)/608,(pw-30)/608);
+  tutoScreen(s.scr,608,hv,lt-d,ios,s.ring);
+  cx.restore();
+}
+function tutoIcon(x,y,sz){cx.save();cx.fillStyle="#FAEDC3";rr(cx,x,y,sz,sz,sz*.23);cx.fill();var m=null;try{m=logoCanvas({logo:"uni",logoFill:"#FFFFFF",logoOutline:true,logoShadow:"ninguna"},sz*.8);}catch(e){}if(m){var w2=sz*.8,h2=w2*m.height/m.width;if(h2>sz*.84){h2=sz*.84;w2=h2*m.width/m.height;}cx.drawImage(m,x+(sz-w2)/2,y+(sz-h2)/2,w2,h2);}cx.restore();}
+function tutoRing(x,y,t){var k=(t%1.1)/1.1;cx.save();cx.globalAlpha=.95*(1-k*.6);cx.lineWidth=7;cx.strokeStyle="#7A57A3";cx.beginPath();cx.arc(x,y,26+k*30,0,Math.PI*2);cx.stroke();cx.fillStyle="rgba(122,87,163,.16)";cx.beginPath();cx.arc(x,y,24,0,Math.PI*2);cx.fill();cx.restore();}
+/* íconos de línea sencillos */
+function tg(kind,x,y,s,col){cx.save();cx.translate(x,y);cx.strokeStyle=col||"#1C1C1E";cx.fillStyle=col||"#1C1C1E";cx.lineWidth=Math.max(2.4,s*.09);cx.lineCap="round";cx.lineJoin="round";var h=s/2;
+  if(kind==="back"){cx.beginPath();cx.moveTo(h*.4,-h*.8);cx.lineTo(-h*.5,0);cx.lineTo(h*.4,h*.8);cx.stroke();}
+  else if(kind==="fwd"){cx.beginPath();cx.moveTo(-h*.4,-h*.8);cx.lineTo(h*.5,0);cx.lineTo(-h*.4,h*.8);cx.stroke();}
+  else if(kind==="share"){cx.beginPath();cx.moveTo(0,h*.35);cx.lineTo(0,-h*.95);cx.moveTo(-h*.4,-h*.55);cx.lineTo(0,-h*.95);cx.lineTo(h*.4,-h*.55);cx.stroke();cx.beginPath();cx.moveTo(-h*.35,-h*.2);cx.lineTo(-h*.8,-h*.2);cx.lineTo(-h*.8,h*.95);cx.lineTo(h*.8,h*.95);cx.lineTo(h*.8,-h*.2);cx.lineTo(h*.35,-h*.2);cx.stroke();}
+  else if(kind==="book"){cx.beginPath();cx.moveTo(0,-h*.6);cx.lineTo(0,h*.8);cx.moveTo(0,-h*.6);cx.quadraticCurveTo(-h*.5,-h*.9,-h*.95,-h*.6);cx.lineTo(-h*.95,h*.6);cx.quadraticCurveTo(-h*.5,h*.4,0,h*.8);cx.quadraticCurveTo(h*.5,h*.4,h*.95,h*.6);cx.lineTo(h*.95,-h*.6);cx.quadraticCurveTo(h*.5,-h*.9,0,-h*.6);cx.stroke();}
+  else if(kind==="tabs"){rr(cx,-h*.55,-h*.4,h*1.3,h*1.2,h*.18);cx.stroke();cx.beginPath();cx.moveTo(-h*.55,-h*.75);cx.lineTo(h*.55,-h*.75);cx.lineTo(h*.75,-h*.55);cx.stroke();}
+  else if(kind==="copy"){rr(cx,-h*.25,-h*.25,h*1.1,h*1.1,h*.2);cx.stroke();cx.beginPath();cx.moveTo(-h*.55,h*.4);cx.lineTo(-h*.75,h*.4);cx.lineTo(-h*.75,-h*.75);cx.lineTo(h*.35,-h*.75);cx.lineTo(h*.35,-h*.5);cx.stroke();}
+  else if(kind==="star"){cx.beginPath();for(var i=0;i<10;i++){var r=i%2?h*.42:h*.95,an=-Math.PI/2+i*Math.PI/5;cx.lineTo(Math.cos(an)*r,Math.sin(an)*r+h*.05);}cx.closePath();cx.stroke();}
+  else if(kind==="find"){cx.beginPath();cx.arc(-h*.1,-h*.1,h*.6,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(h*.35,h*.35);cx.lineTo(h*.85,h*.85);cx.stroke();}
+  else if(kind==="plus"){rr(cx,-h*.85,-h*.85,h*1.7,h*1.7,h*.3);cx.stroke();cx.beginPath();cx.moveTo(0,-h*.4);cx.lineTo(0,h*.4);cx.moveTo(-h*.4,0);cx.lineTo(h*.4,0);cx.stroke();}
+  else if(kind==="reload"){cx.beginPath();cx.arc(0,0,h*.7,-Math.PI*.2,Math.PI*1.5);cx.stroke();cx.beginPath();cx.moveTo(h*.35,-h*.95);cx.lineTo(h*.75,-h*.55);cx.lineTo(h*.2,-h*.45);cx.stroke();}
+  else if(kind==="lock"){rr(cx,-h*.6,-h*.15,h*1.2,h*.95,h*.2);cx.stroke();cx.beginPath();cx.arc(0,-h*.15,h*.4,Math.PI,0);cx.stroke();}
+  else if(kind==="dots"){for(var j=-1;j<=1;j++){cx.beginPath();cx.arc(0,j*h*.62,h*.16,0,Math.PI*2);cx.fill();}}
+  else if(kind==="down"){cx.beginPath();cx.moveTo(0,-h*.8);cx.lineTo(0,h*.45);cx.moveTo(-h*.45,0);cx.lineTo(0,h*.45);cx.lineTo(h*.45,0);cx.stroke();cx.beginPath();cx.moveTo(-h*.7,h*.85);cx.lineTo(h*.7,h*.85);cx.stroke();}
+  else if(kind==="info"){cx.beginPath();cx.arc(0,0,h*.85,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(0,-h*.05);cx.lineTo(0,h*.45);cx.stroke();cx.beginPath();cx.arc(0,-h*.4,h*.07,0,Math.PI*2);cx.fill();}
+  else if(kind==="newtab"){rr(cx,-h*.8,-h*.8,h*1.6,h*1.6,h*.25);cx.stroke();cx.beginPath();cx.moveTo(0,-h*.4);cx.lineTo(0,h*.4);cx.moveTo(-h*.4,0);cx.lineTo(h*.4,0);cx.stroke();}
+  else if(kind==="clock"){cx.beginPath();cx.arc(0,0,h*.85,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(0,-h*.5);cx.lineTo(0,0);cx.lineTo(h*.4,h*.3);cx.stroke();}
+  else if(kind==="home"){cx.beginPath();cx.moveTo(-h*.95,0);cx.lineTo(0,-h*.9);cx.lineTo(h*.95,0);cx.moveTo(-h*.7,-h*.1);cx.lineTo(-h*.7,h*.85);cx.lineTo(h*.7,h*.85);cx.lineTo(h*.7,-h*.1);cx.stroke();cx.beginPath();cx.moveTo(-h*.22,h*.85);cx.lineTo(-h*.22,h*.25);cx.lineTo(h*.22,h*.25);cx.lineTo(h*.22,h*.85);cx.stroke();}
+  else if(kind==="grid"){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){rr(cx,q[0]*h*.45-h*.35,q[1]*h*.45-h*.35,h*.7,h*.7,h*.15);cx.stroke();});}
+  else if(kind==="chat"){cx.beginPath();cx.arc(0,-h*.05,h*.85,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(-h*.6,h*.5);cx.lineTo(-h*.9,h*.95);cx.lineTo(-h*.3,h*.75);cx.stroke();cx.beginPath();cx.moveTo(-h*.3,-h*.4);cx.quadraticCurveTo(-h*.3,h*.2,h*.3,h*.3);cx.stroke();}
+  else if(kind==="bag"){rr(cx,-h*.7,-h*.35,h*1.4,h*1.25,h*.2);cx.stroke();cx.beginPath();cx.arc(0,-h*.35,h*.4,Math.PI,0);cx.stroke();}
+  else if(kind==="msg"){rr(cx,-h*.95,-h*.8,h*1.9,h*1.45,h*.35);cx.stroke();cx.beginPath();cx.moveTo(-h*.3,h*.65);cx.lineTo(-h*.4,h*1.0);cx.lineTo(h*.1,h*.65);cx.stroke();[-.4,0,.4].forEach(function(d){cx.beginPath();cx.arc(d*h,-h*.1,h*.07,0,Math.PI*2);cx.fill();});}
+  else if(kind==="phone"){rr(cx,-h*.5,-h*.9,h,h*1.8,h*.22);cx.stroke();cx.beginPath();cx.moveTo(0,-h*.35);cx.lineTo(0,h*.25);cx.moveTo(-h*.25,0);cx.lineTo(0,h*.25);cx.lineTo(h*.25,0);cx.stroke();}
+  cx.restore();}
+function tutoSite(w,top,bot){
+  cx.save();cx.beginPath();cx.rect(0,top,w,bot-top);cx.clip();cx.translate(0,top);
+  var i,hh=bot-top,fw=w/6;
+  for(i=0;i<6;i++){cx.fillStyle=i%2?"#E2CFEA":"#EBDDF1";cx.fillRect(i*fw,0,fw,hh);}
+  /* confeti suave */
+  var cf=[[40,480,"#C9DAF3"],[120,560,"#F3DE97"],[500,440,"#D1EADD"],[560,620,"#CAB4E0"],[70,700,"#D1EADD"],[300,720,"#CAB4E0"],[530,780,"#F3DE97"],[200,400,"#CAB4E0"]];
+  cf.forEach(function(q){cx.fillStyle=q[2];cx.globalAlpha=.7;cx.fillRect(q[0],q[1],10,16);});cx.globalAlpha=1;
+  /* toldo */
+  var cols=["#CAB4E0","#FAEDC3","#D1EADD","#C9DAF3","#EDE2F6","#F8DFCB"];cx.shadowColor="rgba(98,64,128,.22)";cx.shadowBlur=14;cx.shadowOffsetY=6;
+  for(i=0;i<6;i++){cx.fillStyle=cols[i];cx.beginPath();cx.moveTo(i*fw,0);cx.lineTo((i+1)*fw,0);cx.lineTo((i+1)*fw,fw/2);cx.arc(i*fw+fw/2,fw/2,fw/2,0,Math.PI);cx.closePath();cx.fill();}
+  cx.shadowColor="transparent";
+  /* título y buscador */
+  cx.fillStyle="#46345B";cx.font=fam("Fredoka",39);cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.lineWidth=5;cx.strokeStyle="rgba(255,255,255,.55)";cx.strokeText("¿QUÉ ESTÁS BUSCANDO?",w/2,148);cx.fillText("¿QUÉ ESTÁS BUSCANDO?",w/2,148);
+  cx.shadowColor="rgba(98,64,128,.2)";cx.shadowBlur=16;cx.shadowOffsetY=6;cx.fillStyle="#FFFFFF";rr(cx,36,182,w-72,90,45);cx.fill();cx.shadowColor="transparent";
+  cx.fillStyle="#6F4E96";cx.font=fam("Fredoka",29);cx.textAlign="left";cx.fillText("Ej: Sonic, Bluey, nombres...",76,228);
+  cx.fillStyle="#B48FC4";cx.beginPath();cx.arc(w-71,227,35,0,Math.PI*2);cx.fill();tg("find",w-71,227,38,"#46345B");
+  /* guirnalda de banderines */
+  cx.strokeStyle="#9A7FB5";cx.lineWidth=2.4;cx.beginPath();cx.moveTo(36,276);cx.quadraticCurveTo(w/2,310,w-36,276);cx.stroke();
+  cx.fillStyle="#B48FC4";[36,w-36].forEach(function(x){cx.beginPath();cx.arc(x,276,10,0,Math.PI*2);cx.fill();});
+  var fc=["#CAB4E0","#FAEDC3","#D1EADD","#C9DAF3","#EDE2F6","#F8DFCB","#CAB4E0","#FAEDC3","#D1EADD","#C9DAF3"];
+  for(i=0;i<10;i++){var t0=(i+.5)/10,fx=36+(w-72)*t0,fy=276+(1-Math.pow(2*t0-1,2))*17;cx.fillStyle=fc[i];cx.beginPath();cx.moveTo(fx-26,fy);cx.lineTo(fx+26,fy+2);cx.lineTo(fx+26,fy+66);cx.lineTo(fx,fy+48);cx.lineTo(fx-26,fy+66);cx.closePath();cx.fill();}
+  /* piñata unicornio colgada */
+  cx.strokeStyle="#9A7FB5";cx.lineWidth=7;cx.setLineDash([5,5]);cx.beginPath();cx.moveTo(262,292);cx.lineTo(276,440);cx.stroke();cx.setLineDash([]);
+  var m=null;try{m=logoCanvas({logo:"uni",logoOutline:true,logoLine:"#B79AD6",logoShadow:"solida"},300);}catch(e){}
+  if(m)cx.drawImage(m,w/2-m.width/2+40,430,m.width,m.height);
+  var rc=["#F4B6C8","#CAB4E0","#F8C9AE","#C9DAF3","#D1EADD"];
+  for(i=0;i<5;i++){cx.strokeStyle=rc[i];cx.lineWidth=7;cx.beginPath();var bx=372+i*7;cx.moveTo(bx,762);for(var k=1;k<=7;k++)cx.lineTo(bx+(k%2?18:-18)+i*2,762+k*34);cx.stroke();}
+  /* barra de abajo de la página */
+  var by=hh-128;cx.shadowColor="rgba(98,64,128,.25)";cx.shadowBlur=18;cx.shadowOffsetY=-2;cx.fillStyle="#FFF6DA";rr(cx,18,by,w-36,112,56);cx.fill();cx.shadowColor="transparent";
+  cx.lineWidth=3;cx.strokeStyle="rgba(180,143,196,.6)";rr(cx,18,by,w-36,112,56);cx.stroke();
+  var tabs=[["Inicio","home"],["Catálogo","grid"],["WhatsApp","chat"],["Carrito","bag"],["Contacto","msg"]],tw=(w-36)/5;
+  tabs.forEach(function(q,j){var tx=18+tw*j+tw/2;if(j===0){cx.fillStyle="rgba(180,143,196,.35)";rr(cx,24,by+6,tw-4,100,50);cx.fill();}
+    tg(q[1],tx,by+40,34,"#6F4E96");cx.fillStyle="#6F4E96";cx.font=fam("Fredoka",19);cx.textAlign="center";cx.fillText(q[0],tx,by+88);});
+  cx.restore();
+}
+function tutoBars(w,dark,ios){
+  cx.save();var col=dark?"#FFFFFF":"#1C1C1E";cx.fillStyle=col;cx.strokeStyle=col;cx.font=fam("Fredoka",ios?27:25);cx.textBaseline="middle";cx.textAlign="left";cx.fillText("9:41",ios?58:34,34);
+  var rx=w-(ios?50:36),by=34,i;
+  /* batería */
+  cx.lineWidth=2.4;cx.globalAlpha=.55;rr(cx,rx-52,by-11,46,22,7);cx.stroke();cx.globalAlpha=1;rr(cx,rx-49,by-8,36,16,4.5);cx.fill();cx.globalAlpha=.55;rr(cx,rx-4,by-4,4,8,2);cx.fill();cx.globalAlpha=1;
+  /* wifi */
+  var wx=ios?rx-84:rx-92,wy=by+8;cx.lineCap="round";cx.lineWidth=3.6;[8,15,22].forEach(function(r){cx.beginPath();cx.arc(wx,wy,r,Math.PI*1.25,Math.PI*1.75);cx.stroke();});cx.beginPath();cx.arc(wx,wy,2.6,0,Math.PI*2);cx.fill();
+  /* señal */
+  for(i=0;i<4;i++){rr(cx,(ios?rx-146:rx-170)+i*10,by+9-(i+1)*6-2,7,(i+1)*6+2,2);cx.fill();}
+  if(ios){cx.fillStyle="#000";rr(cx,w/2-76,14,152,42,21);cx.fill();}else{cx.fillStyle="#111";cx.beginPath();cx.arc(w/2,32,11,0,Math.PI*2);cx.fill();}
+  cx.restore();
+}
+function tutoHome(w,h,t,ios){
+  var g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,ios?"#CFE0F7":"#D9E6F5");g.addColorStop(.5,"#F2D9E6");g.addColorStop(1,"#FAEDC3");cx.fillStyle=g;cx.fillRect(0,0,w,h);
+  var cols=["#C9DAF3","#F8C9AE","#D1EADD","#F3DE97","#CAB4E0","#F4B6C8","#BCD3EE","#D8CBEF","#F5C99B","#B9DEC9"],labs=["Mapas","Fotos","Cámara","Reloj","Notas","Música","Ajustes","Tienda"],sz=116,gx=(w-4*sz)/5,r,c,n=0,rows=4;
+  cx.textAlign="center";cx.textBaseline="middle";
+  for(r=0;r<rows;r++)for(c=0;c<4;c++){var x=gx+c*(sz+gx),y=120+r*(sz+58);
+    if(r===1&&c===1){var k=cl(t/.5),sc=1+.2*Math.sin(k*Math.PI);cx.save();cx.translate(x+sz/2,y+sz/2);cx.scale(sc,sc);cx.translate(-sz/2,-sz/2);cx.shadowColor="rgba(70,52,91,.3)";cx.shadowBlur=14;cx.shadowOffsetY=6;tutoIcon(0,0,sz);cx.shadowColor="transparent";cx.restore();cx.fillStyle="#2B2233";cx.font=fam("Fredoka",21);cx.fillText("Fabiola",x+sz/2,y+sz+24);
+      if(t>.7)tutoRing(x+sz/2,y+sz/2,t-.7);}
+    else{cx.fillStyle=cols[n%cols.length];rr(cx,x,y,sz,sz,ios?27:58);cx.fill();cx.fillStyle="rgba(43,34,51,.7)";cx.font=fam("Fredoka",19);cx.fillText(labs[n%labs.length],x+sz/2,y+sz+24);}n++;}
+  /* base del celular */
+  if(ios){cx.fillStyle="rgba(255,255,255,.45)";rr(cx,24,h-180,w-48,150,44);cx.fill();for(c=0;c<4;c++){cx.fillStyle=cols[(c*3+2)%cols.length];rr(cx,gx+c*(sz+gx)-6+6,h-163,sz-12,sz-12,24);cx.fill();}
+    cx.fillStyle="rgba(43,34,51,.55)";for(c=0;c<3;c++){cx.beginPath();cx.arc(w/2-20+c*20,h-212,5,0,Math.PI*2);cx.fill();}}
+  else{cx.fillStyle="rgba(255,255,255,.75)";rr(cx,34,h-210,w-68,84,42);cx.fill();cx.fillStyle="#6A5A7A";cx.font=fam("Fredoka",23);cx.textAlign="left";cx.fillText("Buscar",96,h-168);cx.fillStyle="#9A6FC0";cx.beginPath();cx.arc(64,h-168,12,0,Math.PI*2);cx.fill();
+    for(c=0;c<4;c++){cx.fillStyle=cols[(c*3+1)%cols.length];cx.beginPath();cx.arc(gx+sz/2+c*(sz+gx),h-72,48,0,Math.PI*2);cx.fill();}}
+}
+function tutoScreen(id,w,h,t,ios,ring){
+  var INK="#1C1C1E",rows,i,y;
+  if(id.indexOf("img:")===0){
+    var im=tutoImg(id.slice(4)),oy=ios?62:52;
+    if(!im){cx.fillStyle="#EBDDF1";cx.fillRect(0,0,w,h);tutoBars(w,false,ios);return;}
+    if(!im._bg){var q=document.createElement("canvas");q.width=q.height=1;var qc=q.getContext("2d");qc.drawImage(im,6,6,4,4,0,0,1,1);var px=qc.getImageData(0,0,1,1).data;im._bg="rgb("+px[0]+","+px[1]+","+px[2]+")";}
+    cx.fillStyle=im._bg;cx.fillRect(0,0,w,h);
+    var av=h-oy,ih=w*im.naturalHeight/im.naturalWidth,iw=w,ox=0;
+    if(ih>av){ih=av;iw=Math.min(w,av*im.naturalWidth/im.naturalHeight*1.08);ox=(w-iw)/2;}
+    cx.drawImage(im,ox,oy,iw,ih);
+    if(ring&&t>.7)tutoRing(ox+ring[0]*iw,oy+ring[1]*ih,t-.7);
+    tutoBars(w,false,ios);return;}
+  if(id==="home"){tutoHome(w,h,t-.2,ios);tutoBars(w,false,ios);return;}
+  if(ios){
+    if(id==="safari"||id==="sheet"||id==="add"){
+      cx.fillStyle="#F2F2F7";cx.fillRect(0,0,w,h);
+      if(id!=="add"){
+        tutoSite(w,70,h-250);
+        /* barra de Safari */
+        cx.fillStyle="rgba(247,247,250,.97)";cx.fillRect(0,h-250,w,250);cx.fillStyle="#E3E3E8";rr(cx,26,h-236,w-52,70,22);cx.fill();
+        cx.fillStyle=INK;cx.font=fam("Fredoka",22);cx.textBaseline="middle";cx.textAlign="left";cx.fillText("AA",50,h-201);cx.textAlign="center";cx.fillText("fabiolacotillon.com.ar",w/2,h-201);tg("reload",w-52,h-201,26,INK);
+        var xs=[.11,.3,.5,.7,.89],ty=h-110;tg("back",w*xs[0],ty,34,"#7A57A3");tg("fwd",w*xs[1],ty,34,"#B9B0C8");tg("share",w*xs[2],ty,40,"#7A57A3");tg("book",w*xs[3],ty,40,"#7A57A3");tg("tabs",w*xs[4],ty,38,"#7A57A3");
+        cx.fillStyle="#1C1C1E";rr(cx,w/2-70,h-26,140,6,3);cx.fill();
+        if(id==="safari"&&t>.5)tutoRing(w*xs[2],ty,t-.5);
+      }
+      if(id==="sheet"){
+        cx.fillStyle="rgba(30,20,45,.45)";cx.fillRect(0,0,w,h);
+        var sy=h*.14;cx.fillStyle="#F2F2F7";rr(cx,0,sy,w,h,34);cx.fill();cx.fillStyle="#C7C7CC";rr(cx,w/2-36,sy+12,72,7,3.5);cx.fill();
+        tutoIcon(28,sy+40,70);cx.fillStyle=INK;cx.font=fam("Fredoka",28);cx.textAlign="left";cx.fillText("Fabiola",120,sy+64);cx.fillStyle="#8E8E93";cx.font=fam("Fredoka",20);cx.fillText("fabiolacotillon.com.ar  ›",120,sy+96);
+        cx.fillStyle="#E3E3E8";cx.beginPath();cx.arc(w-52,sy+72,24,0,Math.PI*2);cx.fill();cx.strokeStyle="#6C6C70";cx.lineWidth=3.4;cx.beginPath();cx.moveTo(w-61,sy+63);cx.lineTo(w-43,sy+81);cx.moveTo(w-43,sy+63);cx.lineTo(w-61,sy+81);cx.stroke();
+        var ap=[["AirDrop","#BCD3EE"],["Mensajes","#B9DEC9"],["Mail","#C9DAF3"],["Notas","#F3DE97"],["Más","#E3E3E8"]],ax=(w-5*96)/6;
+        ap.forEach(function(q,j){var cxp=ax+j*(96+ax)+48;cx.fillStyle=q[1];cx.beginPath();cx.arc(cxp,sy+190,38,0,Math.PI*2);cx.fill();cx.fillStyle=INK;cx.font=fam("Fredoka",18);cx.textAlign="center";cx.fillText(q[0],cxp,sy+250);});
+        /* lista de acciones que se desliza hacia arriba */
+        var lx=24,ly0=sy+290,lw=w-48,rh=84,off=-cl((t-.4)/.9)*ease(cl((t-.4)/.9))*0-ease(cl((t-.4)/.9))*190;
+        cx.save();cx.beginPath();cx.rect(0,sy+280,w,h);cx.clip();
+        rows=[["Copiar","copy"],["Agregar a favoritos","star"],["Agregar a la lista de lectura","book"],["Buscar en la página","find"],["Agregar a inicio","plus"],["Marcar","info"]];
+        cx.fillStyle="#FFFFFF";rr(cx,lx,ly0+off,lw,rows.length*rh,22);cx.fill();
+        rows.forEach(function(r,j){var yy=ly0+off+j*rh;if(j>0){cx.fillStyle="#E5E5EA";cx.fillRect(lx+24,yy,lw-24,2);}
+          if(j===4){cx.fillStyle="rgba(154,111,192,.16)";rr(cx,lx+6,yy+6,lw-12,rh-12,16);cx.fill();cx.lineWidth=4;cx.strokeStyle="#9A6FC0";rr(cx,lx+6,yy+6,lw-12,rh-12,16);cx.stroke();}
+          cx.fillStyle=INK;cx.font=fam("Fredoka",25);cx.textAlign="left";cx.textBaseline="middle";cx.fillText(r[0],lx+34,yy+rh/2+2);tg(r[1],lx+lw-52,yy+rh/2,34,"#1C1C1E");});
+        cx.restore();
+        if(t>1.4)tutoRing(lx+lw-100,ly0+off+4*rh+rh/2,t-1.4);
+      }
+      if(id==="add"){
+        cx.fillStyle="#F2F2F7";cx.fillRect(0,0,w,h);cx.fillStyle="#FFFFFF";cx.fillRect(0,70,w,92);
+        cx.font=fam("Fredoka",25);cx.textBaseline="middle";cx.textAlign="left";cx.fillStyle="#007AFF";cx.fillText("Cancelar",28,116);cx.textAlign="center";cx.fillStyle=INK;cx.fillText("Agregar a inicio",w/2,116);cx.textAlign="right";cx.fillStyle="#007AFF";cx.fillText("Agregar",w-28,116);
+        cx.fillStyle="#FFFFFF";rr(cx,24,210,w-48,190,22);cx.fill();tutoIcon(48,236,104);cx.fillStyle="#1C1C1E";cx.textAlign="left";cx.font=fam("Fredoka",28);cx.fillText("Fabiola",180,262);cx.fillStyle="#E5E5EA";cx.fillRect(172,306,w-220,2);cx.fillStyle="#8E8E93";cx.font=fam("Fredoka",21);cx.fillText("fabiolacotillon.com.ar",180,346);
+        cx.font=fam("Fredoka",20);cx.fillStyle="#8E8E93";["Se agregará un ícono a tu pantalla de inicio","para que puedas abrir este sitio web rápido."].forEach(function(l,j){cx.fillText(l,34,446+j*30);});
+        if(t>.5)tutoRing(w-76,116,t-.5);
+      }
+      tutoBars(w,id==="sheet",true);return;
+    }
+  }else{
+    if(id==="chrome"||id==="menu"||id==="dialog"){
+      cx.fillStyle="#FFFFFF";cx.fillRect(0,0,w,h);
+      tutoSite(w,170,h-70);
+      cx.fillStyle="#F1F3F7";cx.fillRect(0,0,w,170);
+      cx.fillStyle="#FFFFFF";rr(cx,22,70,w-190,84,42);cx.fill();tg("lock",62,112,26,"#5F6368");cx.fillStyle="#1C1C1E";cx.font=fam("Fredoka",23);cx.textAlign="left";cx.textBaseline="middle";cx.fillText("fabiolacotillon.com.ar",92,113);
+      cx.strokeStyle="#5F6368";cx.lineWidth=3.4;rr(cx,w-142,90,40,40,9);cx.stroke();cx.fillStyle="#5F6368";cx.font=fam("Fredoka",20);cx.textAlign="center";cx.fillText("1",w-122,111);
+      tg("dots",w-54,112,34,"#5F6368");
+      cx.fillStyle="#FFFFFF";cx.fillRect(0,h-70,w,70);cx.fillStyle="#1C1C1E";rr(cx,w/2-70,h-34,140,7,3.5);cx.fill();
+      if(id==="chrome"&&t>.5)tutoRing(w-54,112,t-.5);
+      if(id==="menu"){
+        cx.fillStyle="rgba(0,0,0,.12)";cx.fillRect(0,0,w,h);
+        var mx=w-452,my=62,mw=430,mh=96+6*78+10;cx.shadowColor="rgba(0,0,0,.3)";cx.shadowBlur=34;cx.shadowOffsetY=12;cx.fillStyle="#FFFFFF";rr(cx,mx,my,mw,mh,26);cx.fill();cx.shadowColor="transparent";
+        ["fwd","star","down","info","reload"].forEach(function(q,j){tg(q,mx+46+j*84,my+50,34,"#3C4043");});
+        cx.fillStyle="#E8EAED";cx.fillRect(mx,my+96,mw,2);
+        rows=[["Pestaña nueva","newtab"],["Pestaña de incógnito","newtab"],["Historial","clock"],["Descargas","down"],["Favoritos","star"],["Instalar app","phone"]];
+        rows.forEach(function(r,j){var yy=my+104+j*78;if(j===5){cx.fillStyle="rgba(154,111,192,.16)";rr(cx,mx+8,yy+4,mw-16,70,16);cx.fill();cx.lineWidth=4;cx.strokeStyle="#9A6FC0";rr(cx,mx+8,yy+4,mw-16,70,16);cx.stroke();}
+          tg(r[1],mx+48,yy+39,30,"#3C4043");cx.fillStyle="#1C1C1E";cx.font=fam("Fredoka",24);cx.textAlign="left";cx.fillText(r[0],mx+92,yy+41);});
+        if(t>.5)tutoRing(mx+mw-60,my+104+5*78+39,t-.5);
+      }
+      if(id==="dialog"){
+        cx.fillStyle="rgba(0,0,0,.45)";cx.fillRect(0,0,w,h);var dy=h*.30;
+        cx.fillStyle="#FFFFFF";rr(cx,44,dy,w-88,360,34);cx.fill();cx.fillStyle="#1C1C1E";cx.font=fam("Fredoka",31);cx.textAlign="left";cx.fillText("Instalar app",84,dy+64);
+        tutoIcon(84,dy+110,92);cx.font=fam("Fredoka",28);cx.fillText("Fabiola",204,dy+138);cx.fillStyle="#5F6368";cx.font=fam("Fredoka",21);cx.fillText("fabiolacotillon.com.ar",204,dy+178);
+        cx.font=fam("Fredoka",26);cx.fillStyle="#1A73E8";cx.textAlign="right";cx.fillText("Cancelar",w-262,dy+310);cx.fillText("Instalar",w-92,dy+310);
+        if(t>.5)tutoRing(w-150,dy+310,t-.5);
+      }
+      tutoBars(w,false,false);return;
+    }
+  }
+}
 /* ===== lista de precios ===== */
 function drawPrecios(s,lt){
   var P=PAL[S.pal],ly=lay(),d=trDur(s)*.4,wide=W>H,items=s.list.map(function(im){return PBY[im];}).filter(Boolean).slice(0,8);
@@ -3493,7 +3722,7 @@ function drawScene(s,lt){
 function drawScene2(s,lt){
   var k=s.kind;
   decoDraw(s.deco,lt,s.id*7);
-  XQF=1;if(k==="photo"){drawExtras(s,lt,1);drawPhoto(s,lt);XQF=1;}else if(k==="end")drawEnd(s,lt);else if(k==="promo")drawPromo(s,lt);else if(k==="qr")drawQR(s,lt);else if(k==="precios")drawPrecios(s,lt);else if(k==="collage")drawCollage(s,lt);else if(k==="vitrina")drawVitrina(s,lt);else if(k==="combo")drawCombo(s,lt);else drawTitle(s,lt);
+  XQF=1;if(k==="photo"){drawExtras(s,lt,1);drawPhoto(s,lt);XQF=1;}else if(k==="end")drawEnd(s,lt);else if(k==="promo")drawPromo(s,lt);else if(k==="qr")drawQR(s,lt);else if(k==="precios")drawPrecios(s,lt);else if(k==="collage")drawCollage(s,lt);else if(k==="vitrina")drawVitrina(s,lt);else if(k==="combo")drawCombo(s,lt);else if(k==="chips")drawChips(s,lt);else if(k==="tuto")drawTuto(s,lt);else drawTitle(s,lt);
   drawExtras(s,lt);
   drawStickers(s,lt);
   if(s.wm)drawWm(s);
@@ -4649,7 +4878,7 @@ function histCats(nm,bg,pal,mus,cats,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:m
 function histT(nm,bg,pal,mus,dsgs,lays){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){
   S.toldo=false;var a=mkTitle("Piñatas, decoración y cotillón en telgopor","Mendoza",true);a.t1.size=.7;a.t2.size=.8;a.deco="confeti";
   var o=[a];HIST.forEach(function(h,i){o.push(mkVit(dsgs[i%dsgs.length],h[1],h[2],"fabiolacotillon.com.ar",vitPs(i,h[0]),{lay:lays[i%lays.length],logo:"fab",dur:3.5}));});return o;}};}
-var CT={pinatas:["Piñatas","Elegí el personaje o tema"],deco:["Armados de decoración","Por temática"],nombres:["Nombres decorados","Para cumples y eventos"],carteles:["Carteles","Para bodas, bautismos y más"],centros:["Centros de mesa","Para cada celebración"],figuras:["Figuras de telgopor","Para decorar mesa y salón"],logos:["Logos personalizados","Para tu evento o emprendimiento"],selfies:["Marcos selfie y fotos","Rincones para tus selfies"],relieve:["Personajes en relieve","Dibujos a tu medida"],globos:["Globos","Globos e infladores"],tortas:["Torta y mesa dulce","Adornos, velas y bolsitas"],efectos:["Ambientación","Cortinas, guirnaldas y más"],disfraces:["Vinchas, coronas y bandas","Para disfrazarte y festejar"],manualidades:["Pulseras y manualidades","Pinturas y materiales"],senaladores:["Señaladores de bienvenida","Personalizados para tu fiesta"]};
+var CT={pinatas:["Piñatas","Elegí el personaje o tema"],deco:["Armados de decoración","Por temática"],nombres:["Nombres personalizados","Para cumples y eventos"],carteles:["Carteles","Para bodas, bautismos y más"],centros:["Centros de mesa","Para cada celebración"],figuras:["Figuras de telgopor","Para decorar mesa y salón"],logos:["Logos personalizados","Para tu evento o emprendimiento"],selfies:["Marcos selfie y fotos","Rincones para tus selfies"],relieve:["Personajes en relieve","Dibujos a tu medida"],globos:["Globos","Globos e infladores"],tortas:["Torta y mesa dulce","Adornos, velas y bolsitas"],efectos:["Ambientación","Cortinas, guirnaldas y más"],disfraces:["Vinchas, coronas y bandas","Para disfrazarte y festejar"],manualidades:["Pulseras y manualidades","Pinturas y materiales"],senaladores:["Señaladores de bienvenida","Personalizados para tu fiesta"]};
 function catVit(id,k,dsg,lay,logo,dur){return mkVit(dsg,CT[id][0],CT[id][1],"fabiolacotillon.com.ar",vitPs(k,id),{lay:lay,logo:logo?"fab":"",dur:dur||3});}
 function catCol(id,k){var c=mkCollage(CT[id][0]);c.srcs=vitPs(k,id,4).map(function(p){return {p:p};});c.dur=3;return c;}
 function listT(nm,bg,pal,mus,cats,dsgs,lays,intro,sub){return {n:nm,bg:bg,pal:pal,mus:mus,ic:"film",vit:dsgs[0],b:function(){S.toldo=false;var a=mkTitle(intro,sub,true);a.t1.size=.8;var o=[a];cats.forEach(function(id,i){o.push(catVit(id,i,dsgs[i%dsgs.length],lays[i%lays.length],true,2.8));});return o;}};}
@@ -4736,6 +4965,76 @@ var PLANTS=[
  avisoT("Horarios de atención","#FAEDC3","crema","Horarios de atención","Lunes a viernes\n9:30 a 13 y de 15 a 19\nSábados\n10 a 17","Entre Ríos 118 · Ciudad de Mendoza"),
  avisoT("Comunicado importante","#EBDDF1","lila","Aviso importante","Queremos contarles una novedad.\nSeguinos en redes y en nuestro\ncatálogo para enterarte primero.","Gracias por acompañarnos"),
  avisoT("Local cerrado por feriado","#FCEEE2","durazno","Local cerrado","Hoy no atendemos por feriado.\nVolvemos a la atención habitual\nel próximo día hábil.","Gracias por su comprensión"),
+ {n:"Presentación del local",bg:"#EBDDF1",pal:"lila",mus:"m_buena-onda",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",tip:"Cada pantalla se cambia tocándola: textos, fotos de las vitrinas y dirección.",b:function(){S.toldo=true;S.footer=false;S.conf=true;
+  var o=[],c;
+  c=mkTitle("","Todo para tu cumple",true);c.dur=2.8;c.logoSize=1.05;c.t2.size=1.5;c.deco="confeti";c.stk=[stkNew("globos",.2,.78,1.05),stkNew("regalo",.8,.78,.95)];o.push(c);
+  o.push(catVit("pinatas",0,"cumple","abanico",false,3.2));
+  o.push(catVit("deco",2,"confeti","grande",false,3.2));
+  o.push(catVit("nombres",1,"crema","fila",false,3.2));
+  c=mkChips("Candy Bar y Alquiler","para tu cumple",["Mesas dulces","Consultá por tu fecha"]);c.dur=3;c.trans="zoom";c.deco="confeti";o.push(c);
+  c=mkChips("Pedí tu diseño a medida","",["Elegí personaje","Elegí colores","Elegí tamaño"],"Piñatas · Nombres · Carteles · Logos");c.dur=3.2;c.trans="zoom";o.push(c);
+  c=mkTitle("Visitanos","Entre Ríos 118 · Mendoza\nLunes a viernes\n9:30 a 13 y de 15 a 19\nSábados 10 a 17",true);c.card=true;c.dur=4;c.t1.size=.9;c.t2.size=.75;c.trans="tarjeta";o.push(c);
+  c=mkQR(WEB,"Mirá el catálogo","Escaneá el código");c.dur=3.4;c.trans="zoom";o.push(c);
+  c=mkEnd("¡Te esperamos!","Todo para tu cumple","");c.t3=T("");c.dur=3.2;c.stk=[stkNew("globos",.18,.2,1),stkNew("regalo",.82,.2,.9)];o.push(c);return o;}},
+ {n:"Instalá la app en iPhone",bg:"#E8F1FB",pal:"celeste",mus:"m_instrumental-suave",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;
+  var o=[mkTitle("Instalá la app de Fabiola","En iPhone · usá Safari",true)];o[0].dur=3.2;
+  o.push(mkTuto("IPHONE","Abrí la página en Safari y tocá Compartir","Compartir","safari",4.2));
+  o.push(mkTuto("IPHONE","Deslizá hacia arriba y elegí Agregar a inicio","Agregar a inicio","sheet",5));
+  o.push(mkTuto("IPHONE","Tocá Agregar arriba a la derecha","Agregar","add",3.8));
+  o.push(mkTuto("IPHONE","Listo: ya tenés la app en tu pantalla de inicio","pantalla de inicio","home",4.2));
+  var e=mkEnd("¡Listo!","Entrá cuando quieras al catálogo","");e.t3=T("");e.t4.size=1.5;o.push(e);return o;}},
+ {n:"Instalá la app en Android",bg:"#E6F4EC",pal:"menta",mus:"m_instrumental-suave",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;
+  var o=[mkTitle("Instalá la app de Fabiola","En Android · usá Chrome",true)];o[0].dur=3.2;
+  o.push(mkTuto("ANDROID","Abrí Chrome y tocá los tres puntos","tres puntos","chrome",4.2));
+  o.push(mkTuto("ANDROID","Elegí Instalar app","Instalar app","menu",4));
+  o.push(mkTuto("ANDROID","Confirmá tocando Instalar","Instalar","dialog",3.8));
+  o.push(mkTuto("ANDROID","Listo: ya tenés la app en tu pantalla de inicio","pantalla de inicio","home",4.2));
+  var e=mkEnd("¡Listo!","Entrá cuando quieras al catálogo","");e.t3=T("");e.t4.size=1.5;o.push(e);return o;}},
+ {n:"Cómo pedir en el catálogo",bg:"#FCEEE2",pal:"durazno",mus:"m_instrumental-suave",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;
+  var o=[mkTitle("Cómo pedir en el catálogo","Paso a paso, es muy fácil",true)];o[0].dur=3;
+  o.push(mkTuto("PASO 1 DE 5","Tocá Catálogo para ver todo","Catálogo","img:home",3.6,[.3174,.9408],"ios"));
+  o.push(mkTuto("PASO 2 DE 5","Elegí una categoría o buscá lo que querés","buscá","img:cats",3.8,[.5385,.1707],"ios"));
+  o.push(mkTuto("PASO 3 DE 5","Tocá Agregar en lo que te guste","Agregar","img:prods",3.6,[.2718,.7662],"ios"));
+  o.push(mkTuto("PASO 4 DE 5","Abrí el Carrito","Carrito","img:added",3.4,[.6826,.9408],"ios"));
+  o.push(mkTuto("PASO 5 DE 5","Tocá Pedir por WhatsApp para enviarnos tu pedido","Pedir por WhatsApp","img:cart",4,[.5,.737],"ios"));
+  var e=mkEnd("¡Y listo!","Te respondemos por WhatsApp","");e.t3=T("");e.t4.size=1.5;o.push(e);return tutoPre(o);}},
+ {n:"Cómo armar un pedido a medida",bg:"#EBDDF1",pal:"lila",mus:"m_instrumental-suave",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;
+  var o=[mkTitle("Pedido a medida","Diseñalo como lo imaginás",true)];o[0].dur=3;
+  o.push(mkTuto("PASO 1 DE 5","Tocá Pedí tu diseño a medida","diseño a medida","img:med_home",3.6,[.5,.8988],"ios"));
+  o.push(mkTuto("PASO 2 DE 5","Elegí qué querés personalizar","personalizar","img:med_sheet",3.6,[.2641,.6341],"ios"));
+  o.push(mkTuto("PASO 3 DE 5","Contanos tu idea: escribí el nombre o texto","nombre o texto","img:med_f1",3.8,[.5,.5357],"ios"));
+  o.push(mkTuto("PASO 4 DE 5","Elegí tamaño, tipografía, colores y luz","tamaño, tipografía, colores y luz","img:med_f2",3.8,[.1768,.7157],"ios"));
+  o.push(mkTuto("PASO 5 DE 5","Tocá Enviar pedido por WhatsApp","Enviar pedido por WhatsApp","img:med_f3",3.8,[.541,.92],"ios"));
+  var e=mkEnd("¡Gracias!","Te confirmamos precio y entrega","");e.t3=T("");e.t4.size=1.5;o.push(e);return tutoPre(o);}},
+ {n:"Cómo ubicarnos",bg:"#E8F1FB",pal:"celeste",mus:"m_instrumental-suave",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;
+  var o=[mkTitle("Cómo ubicarnos","Estamos en Ciudad de Mendoza",true)];o[0].dur=3;
+  o.push(mkTuto("PASO 1 DE 3","Tocá Contacto en el catálogo","Contacto","img:home",3.6,[.8651,.9408],"ios"));
+  o.push(mkTuto("PASO 2 DE 3","Ahí está nuestra dirección en el mapa","dirección","img:ct1",3.8,null,"ios"));
+  o.push(mkTuto("PASO 3 DE 3","Tocá Cómo llegar y mirá los horarios","Cómo llegar","img:ct2",4,[.5,.6177],"ios"));
+  var e=mkEnd("¡Te esperamos!","Entre Ríos 118 · Mendoza","");e.t3=T("");e.t4.size=1.5;o.push(e);return tutoPre(o);}},
+ {n:"Presentación · Recorrido",bg:"#FCEEE2",pal:"durazno",mus:"m_buena-onda",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;
+  var o=[mkTitle("Conocé Fabiola Cotillón","Entre Ríos 118 · Mendoza",true)];o[0].dur=3;o[0].deco="confeti";
+  o.push(catVit("pinatas",1,"durazno","abanico",false,3.2));
+  o.push(catVit("figuras",0,"celeste","grande",false,3.2));
+  o.push(catVit("tortas",0,"crema","fila",false,3.2));
+  o.push(catVit("globos",0,"menta","abanico",false,3.2));
+  var c=mkTitle("Todo en un solo lugar","Decoración y piñatas\nGlobos y mesa dulce\nNombres y carteles",true);c.card=true;c.dur=3.6;c.trans="tarjeta";o.push(c);
+  c=mkQR(WEB,"Mirá el catálogo","Escaneá el código");c.dur=3.2;o.push(c);
+  var e=mkEnd("¡Te esperamos!","Todo para tu cumple","");e.t3=T("");e.t4.size=1.5;e.dur=3.4;o.push(e);return o;}},
+ {n:"Presentación · Servicios",bg:"#E6F4EC",pal:"menta",mus:"m_buena-onda",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;S.conf=true;
+  var o=[mkTitle("¿Qué hacemos?","Todo para tu cumple",true)];o[0].dur=2.8;
+  var c=mkChips("Piñatas y decoración","a tu medida",["Piñatas de personajes","Armados de decoración","Centros de mesa"]);c.dur=3.4;o.push(c);
+  c=mkChips("Personalizados","con tu nombre o logo",["Nombres personalizados","Carteles y logos","Marcos selfie"]);c.dur=3.4;o.push(c);
+  c=mkChips("Para la fiesta","todo listo",["Globos y velas","Bolsitas y mesa dulce","Candy Bar y alquiler"]);c.dur=3.4;o.push(c);
+  o.push(catVit("deco",1,"menta","grande",false,3.2));
+  c=mkQR(WEB,"Elegí en el catálogo","Escaneá el código");c.dur=3.2;o.push(c);
+  var e=mkEnd("Escribinos","Entre Ríos 118 · Mendoza","");e.t3=T("");e.t4.size=1.5;e.dur=3.2;o.push(e);return o;}},
+ {n:"Presentación corta",bg:"#E8F1FB",pal:"celeste",mus:"m_buena-onda",ic:"film",keep:true,noEnd:true,g:"Presentación e instalación",b:function(){S.toldo=true;S.footer=false;S.conf=true;
+  var o=[mkTitle("Todo para tu cumple","Fabiola Cotillón · Mendoza",true)];o[0].dur=2.6;o[0].deco="confeti";
+  o.push(catVit("pinatas",2,"celeste","abanico",false,3));
+  o.push(catVit("nombres",0,"crema","fila",false,3));
+  var c=mkTitle("Visitanos","Entre Ríos 118 · Mendoza\nLunes a viernes 9:30 a 13 y 15 a 19\nSábados 10 a 17",true);c.card=true;c.dur=3.6;c.t1.size=.9;c.t2.size=.7;c.trans="tarjeta";o.push(c);
+  var e=mkEnd("¡Te esperamos!","Mirá más en el catálogo","");e.t3=T("");e.t4.size=1.5;e.dur=3;o.push(e);return o;}},
  avisoT("Cómo hacer tu pedido","#E6F4EC","menta","Cómo hacer tu pedido","1. Elegí en el catálogo\n2. Escribinos por WhatsApp\n3. Coordinamos entrega o retiro","fabiolacotillon.com.ar"),
  {n:"Video de armado de decoración",bg:"#E6F4EC",pal:"menta",mus:"f_guitarra",ic:"film",keep:true,g:"Decoraciones",tip:"Tocá la foto y elegí «Cambiar foto» para poner tu video. Se ve el fondo unos segundos y después ocupa toda la pantalla.",et:["¿Te gustó la decoración?","Escribinos y la armamos para tu fiesta"],b:function(){S.toldo=true;var ps=PRODS.filter(function(p){return p.c==="deco"&&p.img;});var f=photoFor(ps[0]||vitPs(1,"",1)[0],0);f.dur=8;f.expand=3;f.badge=false;f.cat="Decoración";f.t1.text="Armado de decoración";f.t2.text="Así lo dejamos listo";return [f];}},
  montT("Montaje rápido de decoraciones","#FCEEE2","durazno","f_energica",8,1.3,["zoomblur","destello","negro","zoomout","temblor","circulo","zoom","diag"],{title:"Nuestras decoraciones",sub:"Fabiola Cotillón",k:1}),
@@ -4812,7 +5111,7 @@ moreFotos("Oferta relámpago",5,3,5,["resorte","pop","persianv","burbujas","onda
 moreFotos("Lanzamiento de producto",5,3.4,0,["pop","flor","toldo","reloj","espiral"],["zoomin","resorte","pop","tobogan","tarjeta"],true);
 moreFotos("Sorteo",4,3.2,6,["burbujas","resorte","pop","flor"],["zoomin","pop","tarjeta","resorte"]);
 PLANTS.forEach(function(o){if(o.n==="Inicio de semana · 30 s"||o.n==="Cierre de semana · 30 s")o.g="Inicio y fin de semana";});
-var GORD=["Videos de 30 segundos","Reels con tus fotos","Fotos y comunicados","Decoraciones","Para esta época","Vitrinas","Historias de catálogo","Todo lo que ofrecemos","Combos y packs","Saludos y fechas","Agradecimientos","Promos y avisos","Más"];
+var GORD=["Videos de 30 segundos","Presentación e instalación","Reels con tus fotos","Fotos y comunicados","Decoraciones","Para esta época","Vitrinas","Historias de catálogo","Todo lo que ofrecemos","Combos y packs","Saludos y fechas","Agradecimientos","Promos y avisos","Más"];
 PLANTS.forEach(function(o){if(o.g)return;var n=o.n;o.g=/^Vitrina/.test(n)?"Vitrinas":/^Historias/.test(n)?"Historias de catálogo":/^Todo lo que/.test(n)?"Todo lo que ofrecemos":/^(Combo|Pack)/.test(n)?"Combos y packs":/^(Producto|Oferta|Lanzamiento|Lista|Horarios|Pedidos|Sorteo|Novedades)/.test(n)?"Promos y avisos":/^(Gracias)/.test(n)?"Agradecimientos":/^(Cumpleaños|Navidad)/.test(n)?"Saludos y fechas":"Más";});
 (function(M){PLANTS.forEach(function(o){if(M[o.n])o.mus=M[o.n];});})({"Vitrina · Cumpleaños": "f_cumple", "Cumpleaños": "f_cumple", "Cumpleaños feliz": "f_cumple", "Combo de cumpleaños": "f_cumple", "Vitrina · Infantil": "f_acordes", "Historias · Fiestas infantiles": "f_acordes", "Día del Niño": "f_acordes", "Vitrina · Globos": "f_acordes", "Pascuas": "f_acordes", "Navidad · estilo del video": "f_navinfantil", "Año Nuevo": "f_energica", "Vitrina · Oferta": "f_energica", "Oferta relámpago": "f_energica", "Producto del día": "f_energica", "Vitrina · Noche": "f_energica", "Sorteo": "f_aventura", "Vitrina · Confeti": "f_aventura", "Historias del catálogo · Variado": "f_aventura", "Lanzamiento de producto": "f_guitarra", "Vitrina · Crema": "f_guitarra", "Vitrina · Nombres": "f_guitarra", "Todo lo que ofrecemos · 2": "f_guitarra", "Pedidos por WhatsApp": "f_guitarra", "Día del Padre": "f_guitarra", "Gracias por elegirnos": "f_guitarra", "Combo de decoración": "f_guitarra", "Vitrina · Torta y mesa dulce": "f_cocina", "Pack para la mesa dulce": "f_cocina", "Vitrina · Primavera": "f_ukefeliz", "Vitrina · Decoración": "f_ukefeliz", "Vitrina · Mar": "f_ukefeliz", "Historias · Colores de primavera": "f_ukefeliz", "Primavera": "f_ukefeliz", "Vitrina · Piñatas": "f_comica", "Vitrina · Marcos selfie": "f_comica", "Antes y después": "f_comica", "Halloween": "f_comica"});
 /* música nueva: cada plantilla arranca en la parte que mejor combina */
@@ -6524,6 +6823,16 @@ function renderEditor0(){
     pl.appendChild(chipList(s.list,function(im){return PBY[im]?PBY[im].n:im;},function(i){s.list.splice(i,1);renderEditor();refresh();}));
     w.appendChild(pl);
     cT.appendChild(textEditor(s.t1,"Letra del título",{style:true}));
+  }else if(k==="chips"){
+    cT.appendChild(textSimple(s.t1,"Título",2));cT.appendChild(textSimple(s.t2,"Subtítulo",2));cT.appendChild(textSimple(s.t3,"Texto de abajo",2));
+    var ta=el("textarea");ta.rows=6;ta.value=(s.chips||[]).join("\n");ta.oninput=function(){s.chips=ta.value.split("\n").map(function(x){return x.trim();}).filter(Boolean).slice(0,8);refresh();};
+    w.appendChild(fld("Botones (uno por renglón, hasta 8)",ta));
+    cT.appendChild(textEditor(s.t1,"Letra del título",{style:true}));
+  }else if(k==="tuto"){
+    var tg=el("input");tg.type="text";tg.value=s.tag||"";tg.oninput=function(){s.tag=tg.value.toUpperCase();refresh();};w.appendChild(fld("Etiqueta de arriba (ej: IPHONE)",tg));
+    cT.appendChild(textSimple(s.t1,"Instrucción",2));
+    var hh=el("input");hh.type="text";hh.value=s.hl||"";hh.oninput=function(){s.hl=hh.value;refresh();};w.appendChild(fld("Palabra resaltada (debe estar en la instrucción)",hh));
+    var sc=selectEl([["safari","iPhone: Safari"],["sheet","iPhone: menú compartir"],["add","iPhone: Agregar a inicio"],["home","Pantalla de inicio"],["chrome","Android: Chrome"],["menu","Android: menú"],["dialog","Android: Instalar"]],s.scr,function(v){s.scr=v;refresh();});w.appendChild(fld("Pantalla del celular",sc));
   }else if(k==="combo"){
     var cf=el("fieldset","fs");cf.appendChild(el("legend","","Productos del combo (de 1 a 4)"));
     cf.appendChild(pickerEl(function(p){if(s.srcs.length>=4)return;s.srcs.push({p:p});renderEditor();refresh();},async function(f){if(s.srcs.length>=4)return;var src=await customSrc(f);if(src&&!src.video){s.srcs.push(src);renderEditor();refresh();}}));
@@ -7348,21 +7657,18 @@ function deskHome(){
   var GR=[["Crear un video",["Se viene","Con una frase","Por categoría","Tipo de video","Con un producto","Tu semana","Plantillas"]],
     ["Subir y editar",["Subir fotos o video","Productos","Elementos","Música","Mis logos","Editar foto","Quitar fondo","Collage de fotos","Creador de portadas","Captura de fotograma"]],
     ["Grabar",["Cámara","Grabar voz","Teleprompter"]],
-    ["Más",["Biblioteca","Ajustes","Cómo se usa","Todas las herramientas"]]];
+    ["Más",["Cómo se usa","Todas las herramientas"]]];
   var orig={};[].forEach.call(g.children,function(b){var sp2=b.querySelector("span");if(sp2)orig[sp2.textContent.trim()]=b;});
-  var secs=[];
+  var secs=[],tools=el("div","dk-card dk-tools");main.appendChild(tools);
   GR.forEach(function(gr){var items=gr[1].filter(function(k){return orig[k];});if(!items.length)return;
     var w=el("div","dk-sec"),hh=el("h3","",gr[0]),gg=el("div","dk-g");w.appendChild(hh);w.appendChild(gg);
     items.forEach(function(k){var o=orig[k],b=el("button","");b.type="button";b.innerHTML=o.innerHTML;b.dataset.k=k.toLowerCase();b.onclick=function(){o.click();};gg.appendChild(b);});
-    secs.push(w);main.appendChild(w);});
+    secs.push(w);tools.appendChild(w);});
   q.oninput=function(){var v=norm(q.value);secs.forEach(function(w){var n=0;[].forEach.call(w.querySelectorAll(".dk-g button"),function(b){var ok=!v||norm(b.dataset.k).indexOf(v)>-1;b.style.display=ok?"":"none";if(ok)n++;});w.style.display=n?"":"none";});};
   /* lateral: novedades + atajos */
   var nv=el("div","dk-card");nv.appendChild(el("h3","","Novedades del catálogo"));
   try{var ps=newestPs(0,6),gr2=el("div","dk-nv");ps.forEach(function(p){var i=el("i",""),w0="../"+String(p.img).replace(/\.jpg$/,".webp"),j0="../"+String(p.img);i.style.backgroundImage="url('"+w0.replace(/'/g,"%27")+"')";i.title=p.n||"";(function(i,j0){var t=new Image();t.onerror=function(){i.style.backgroundImage="url('"+j0.replace(/'/g,"%27")+"')";};t.src=w0;})(i,j0);gr2.appendChild(i);});nv.appendChild(gr2);}catch(e){}
   var go=el("button","dk-go","Armar video con novedades");go.type="button";go.onclick=function(){hmOpen("tipo");};nv.appendChild(go);side.appendChild(nv);
-  var kc=el("div","dk-card");kc.appendChild(el("h3","","Atajos de teclado"));
-  kc.insertAdjacentHTML("beforeend",'<div class="dk-key"><div>Reproducir o pausar<kbd>Espacio</kbd></div><div>Cambiar de escena<kbd>← →</kbd></div><div>Borrar escena<kbd>Supr</kbd></div><div>Deshacer<kbd>Ctrl + Z</kbd></div><div>Volver<kbd>Esc</kbd></div></div>');
-  side.appendChild(kc);
   g.parentNode.insertBefore(dk,g);
 }
 (function(){
