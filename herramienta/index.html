@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#F6EEFA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16101C" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -209,6 +209,20 @@ body.htb #app{padding-bottom:40px}
 }
 @media (min-width:960px) and (prefers-color-scheme:dark){.tb nav{box-shadow:8px 0 24px rgba(0,0,0,.35)}}
 @media (min-width:1500px){#app{max-width:1240px}.tiles{grid-template-columns:repeat(4,1fr)}.lst #plist{grid-template-columns:1fr 1fr 1fr}}
+@media (min-width:1100px){
+#app{max-width:1560px}
+.tiles{grid-template-columns:repeat(4,1fr)}
+.tiles .tile:last-child:nth-child(odd){grid-column:auto}
+.lst #plist{grid-template-columns:1fr 1fr 1fr}
+.lst>input[type=search]{max-width:620px}
+#app[data-s=datos] .pad,#app[data-s=local] .pad,#app[data-s=bk] .pad,#app[data-s=pend] .pad,#app[data-s=offers] .pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;align-content:start;align-items:start}
+#app[data-s=datos] .pad>*,#app[data-s=local] .pad>*,#app[data-s=bk] .pad>*,#app[data-s=pend] .pad>*,#app[data-s=offers] .pad>*{min-width:0}
+#app[data-s=datos] .pad>.note,#app[data-s=datos] .pad>.btn,#app[data-s=local] .pad>.note:first-child,#app[data-s=bk] .pad>.note,#app[data-s=bk] .pad>.lbl,#app[data-s=pend] .pad>.lbl,#app[data-s=offers] .pad>.btn,#app[data-s=offers] .pad>.lbl,#app[data-s=offers] .pad>.note{grid-column:1/-1}
+#app[data-s=pend] .pad>.rw,#app[data-s=offers] .pad>.row{margin-bottom:0}
+#app[data-s=bk] .pad>.card{grid-column:1/-1}
+#app[data-s=local] .pad>.card{grid-column:1;grid-row:2/span 3}#app[data-s=local] .pad{grid-template-rows:auto auto auto 1fr}#app[data-s=local] .pad>.lbl,#app[data-s=local] .pad>.note:last-child{grid-column:2;align-self:start}
+}
+@media (min-width:1500px){#app{max-width:1620px}.tiles{grid-template-columns:repeat(5,1fr)}.lst #plist{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -816,7 +830,7 @@ async function render(){
    case"pend":h=vPend();break;case"texts":h=vTexts();break;case"notes":h=vNotes();break;case"dest":h=vDest();break;case"bn":h=vBn();break;case"bn1":h=vBn1();break;case"bntx":h=vBnTx();break;case"bnan":h=vBnAn();break;case"seas":h=vSeas();break;case"seas1":h=vSeas1();break;case"trash":h=await vTrash();break;case"faq":h=vFaq();break;case"faq1":h=vFaq1();break;case"menu":h=vMenu();break;case"covers":h=vCovers();break;case"covpick":h=vCovPick();break;case"price":h=vPrice();break;case"check":h=vCheck();break;case"bulk":h=vBulk();break;case"cats":h=vCats();break;case"cat1":h=vCat1();break;case"catnew":h=vCatNew();break;
    case"offers":h=vOffers();break;case"offer":h=vOffer();break;case"aviso":h=vAviso();break;default:h=vHome()}
  }catch(e){h=`<div class="pad"><div class="msg">${esc(e.message)}</div></div>`}
- app.innerHTML=h;const an=R.anim;R.anim=null;app.classList.remove("a-f","a-b","a-t");if(an){void app.offsetWidth;app.classList.add("a-"+an)}tabBar();hydrate();adjDraw()}
+ app.dataset.s=R.screen;app.innerHTML=h;const an=R.anim;R.anim=null;app.classList.remove("a-f","a-b","a-t");if(an){void app.offsetWidth;app.classList.add("a-"+an)}tabBar();hydrate();adjDraw()}
 const THC=new Map();
 function tryImg(u){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(true);i.onerror=()=>ok(false);i.src=u})}
 /* miniaturas: primero la copia liviana que ya sirve el sitio (rápida y en caché); si no está, la de GitHub */
