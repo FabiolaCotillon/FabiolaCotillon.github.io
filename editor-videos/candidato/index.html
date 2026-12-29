@@ -4740,15 +4740,26 @@ function syncUI(){
 function renderAll(){rbuildPals();syncUI();renderCats();renderPick();renderEditor();refresh();}
 function projAll(){try{return JSON.parse(localStorage.getItem("fabVideoProjects")||"{}");}catch(e){return {};}}
 function projWrite(a){try{var old0=projAll();localStorage.setItem("fabVideoProjects",JSON.stringify(a));try{if(!SY.nopush){var rm0=false;Object.keys(old0).forEach(function(n){if(!a[n]&&SYREM[n]===undefined){SYREM[n]=0;rm0=true;}});if(rm0)remSave();}}catch(e3){}try{setTimeout(syncPushProjects,50);}catch(e2){}return true;}catch(e){return false;}}
+/* Lee los datos de un proyecto SIN tocar el registro guardado. Las copias automáticas ("Copia · …") guardan data como texto JSON;
+   los guardados manuales, como objeto. Devuelve un objeto nuevo (copia en memoria) o lanza Error si está dañado. */
+function projData(o,name){
+  var d=o&&o.data,auto=false;
+  if(typeof d==="string"){auto=true;try{d=JSON.parse(d);}catch(e){throw new Error("los datos guardados de esta copia están dañados (no se pudieron leer)");}}
+  if(!d||typeof d!=="object"||Array.isArray(d))throw new Error("los datos guardados de este proyecto están dañados o vacíos");
+  if(!Array.isArray(d.scenes))throw new Error("los datos guardados de este proyecto están incompletos (sin escenas)");
+  if(auto){d.voz=0;d.vozOff=0;}  /* una copia automática nunca guarda la voz: no avisar de una voz que no existe */
+  return d;
+}
 async function loadProject(name,quiet){var A0=projAll(),o=A0[name];if(!o){if(!quiet){try{recAviso("No se encontró el proyecto «"+name+"».");}catch(e){}}return false;}
   try{
     if(!quiet){try{o.ts=Date.now();projWrite(A0);}catch(e){}}
     var cr=await Promise.race([catReady.then(function(){return 1;},function(){return 1;}),new Promise(function(r){setTimeout(function(){r(0);},15000);})]);
     if(!cr)throw new Error("el catálogo no terminó de cargar; revisá la conexión y probá de nuevo");
-    var rs=await pvbRestore(name,o.data);
-    var rv=await pvvRestore(name,o.data);
-    des(o.data);
-    var mu=null;try{mu=await pvmCheck(o.data);}catch(e){}
+    var dd=projData(o,name);
+    var rs=await pvbRestore(name,dd);
+    var rv=await pvvRestore(name,dd);
+    des(dd);
+    var mu=null;try{mu=await pvmCheck(dd);}catch(e){}
     if(!quiet){renderAll();hist=[];hi=-1;snap();setTimeout(function(){thumbFix(name);},1200);
       if(rs.miss){try{recAviso((rs.miss===1?"No se pudo recuperar el video":"No se pudieron recuperar "+rs.miss+" videos")+" de «"+name+"» ("+(rs.why||"motivo desconocido")+"). El resto del proyecto se abrió completo y el video guardado no se tocó. Si guardás este proyecto otra vez, el video guardado se conserva. Para reemplazarlo, volvé a agregar el video.");}catch(e){}}}
       var av=[];if(rv.miss)av.push("No se pudo recuperar la voz grabada ("+rv.why+"). La voz guardada no se tocó y, si guardás otra vez sin grabar otra, se conserva.");if(mu)av.push(mu);if(av.length){try{recAviso(av.join(" "));}catch(e){}}
@@ -9153,7 +9164,7 @@ $("upl").onchange=async function(){
 function hsh(t){var h=5381,i;for(i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h);}
 function sigNow(){try{return hsh(JSON.stringify(ser(false)));}catch(e){return "";}}
 function setClean(){try{localStorage.setItem("fabVideoClean",String(Date.now()));localStorage.setItem("fabVideoCleanSig",sigNow());}catch(e){}}
-function autoBackup(){setClean();try{var A=projAll(),d=new Date(),nm="Copia · "+d.toLocaleDateString("es-AR")+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);A[nm]={ts:Date.now(),data:JSON.stringify(ser(false))};var ks=Object.keys(A).filter(function(k){return k.indexOf("Copia · ")===0;}).sort(function(a,b){return A[b].ts-A[a].ts;});ks.slice(10).forEach(function(k){delete A[k];});projWrite(A);}catch(e){}}
+function autoBackup(){setClean();try{var A=projAll(),d=new Date(),nm="Copia · "+d.toLocaleDateString("es-AR")+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);var sd=ser(false);sd.voz=0;sd.vozOff=0;A[nm]={ts:Date.now(),data:JSON.stringify(sd)};var ks=Object.keys(A).filter(function(k){return k.indexOf("Copia · ")===0;}).sort(function(a,b){return A[b].ts-A[a].ts;});ks.slice(10).forEach(function(k){delete A[k];});projWrite(A);}catch(e){}}
 async function exportAll(){
   var keep=S.fmt,fm=["9:16","4:5","16:9"],links=[];$("xall").disabled=true;
   for(var i=0;i<fm.length;i++){setFmt(fm[i]);await new Promise(function(r){setTimeout(r,500);});await record();if(XCANCEL)break;links.push({f:fm[i],href:$("dl").href,name:$("dl").download.replace(/(\.\w+)$/,"-"+fm[i].replace(":","x")+"$1")});}
