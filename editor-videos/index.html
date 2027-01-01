@@ -8036,13 +8036,16 @@ async function recordOne(retry){
   if(XCANCEL){REC=false;$("rec").disabled=false;$("play").disabled=false;$("st").textContent="Cancelaste la creación del video.";return;}
   if(!chunks.length){REC=false;$("rec").disabled=false;$("play").disabled=false;$("st").textContent="No se pudo crear el video en este navegador. Probá de nuevo o usá «Guardar como foto».";$("st").className="msg bad";return;}
   var type=(rec.mimeType||mime||"video/webm").split(";")[0],ext=type.indexOf("mp4")>-1?"mp4":"webm";
-  var blob=new Blob(chunks,{type:type}),url=xUrlNew(blob);chunks.length=0;
+  var blob=new Blob(chunks,{type:type}),mfx=null;chunks.length=0;
+  if(ext==="mp4"){try{mfx=await mp4Fix(blob,total);blob=mfx.blob;}catch(e5){}mp4Log(mfx,"mediarecorder");}
+  var url=xUrlNew(blob);
   var v=$("vid");v.src=url;$("out").hidden=false;
   var first=(S.scenes[0]&&S.scenes[0].t1.text)||"video";
   var name=first.split("\n")[0].replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,"").trim().replace(/\s+/g,"-").slice(0,30)||"video";
   var dl=$("dl");dl.href=url;dl.download="Fabiola-"+name+"."+ext;
   $("fmtnote").textContent=ext==="mp4"?"Formato mp4, apto para WhatsApp e Instagram.":"Este navegador generó un archivo .webm. Si WhatsApp no lo acepta, creá el video con Safari o con Chrome actualizado, que dan mp4.";
   $("fmtnote").className="msg"+(ext==="mp4"?" ok":"");
+  if(mfx&&mfx.state!=="ok"&&mfx.state!=="reempaquetado"){$("fmtnote").textContent+=" Aviso: no se pudo comprobar la duración del archivo; si el reproductor muestra un tiempo raro, el video igual se reproduce completo.";}
   var sh=$("share");sh.hidden=true;sh.textContent="Compartir en WhatsApp o Estados";
   try{var file=new File([blob],dl.download,{type:type});if(navigator.share){sh.hidden=false;sh.onclick=function(){
     var can=true;try{can=!navigator.canShare||navigator.canShare({files:[file]});}catch(e){}
@@ -8128,26 +8131,35 @@ function mp4Mux(o){
   var V=o.vs,A=o.as||[],hasA=!!(o.ac&&A.length);
   var vd=[],i,ad=[],cts=null,vShift=0,reord=false;
   for(i=1;i<V.length;i++){if(V[i].ts<V[i-1].ts){reord=true;break;}}
-  if(!reord){for(i=0;i<V.length;i++){var nx=i+1<V.length?V[i+1].ts:V[i].ts+Math.round(1e6/o.fps);vd.push(Math.max(1,Math.round((nx-V[i].ts)*TSV/1e6)));}}
+  if(o.dts){ /* re-empaquetado: tiempos de decodificación explícitos (duraciones = diferencias de DTS; ctts = PTS-DTS) */
+    var d90=[],mn2=0,anyc=false;for(i=0;i<V.length;i++)d90.push(Math.round(o.dts[i]*TSV/1e6));
+    for(i=0;i<V.length;i++)vd.push(Math.max(1,i+1<V.length?d90[i+1]-d90[i]:Math.round((o.lastDur||1e6/o.fps)*TSV/1e6)));
+    cts=[];for(i=0;i<V.length;i++){var df2=Math.round(V[i].ts*TSV/1e6)-d90[i];cts.push(df2);if(df2<mn2)mn2=df2;if(df2!==0)anyc=true;}
+    if(anyc){vShift=-mn2;for(i=0;i<cts.length;i++)cts[i]+=vShift;}else cts=null;
+  }else if(!reord){for(i=0;i<V.length;i++){var nx=i+1<V.length?V[i+1].ts:V[i].ts+Math.round(1e6/o.fps);vd.push(Math.max(1,Math.round((nx-V[i].ts)*TSV/1e6)));}}
   else{ /* el codificador reordena cuadros (B): se conserva el orden de decodificación, dts parejo y ctts para la presentación */
     var fd=Math.round(TSV/o.fps),mn=0;cts=[];
     for(i=0;i<V.length;i++){vd.push(fd);var df=Math.round(V[i].ts*TSV/1e6)-i*fd;cts.push(df);if(df<mn)mn=df;}
     vShift=-mn;for(i=0;i<cts.length;i++)cts[i]+=vShift;
   }
   var vDur=0;for(i=0;i<vd.length;i++)vDur+=vd[i];
-  var aDur=0;if(hasA){for(i=0;i<A.length;i++){ad.push(1024);aDur+=1024;}}
-  var adl0=(hasA&&o.ac.delay>0&&o.ac.delay<aDur)?o.ac.delay:0;var movDur=Math.max(Math.round((vDur-vShift)*1000/TSV),hasA?Math.round((aDur-adl0)*1000/o.ac.sr):0);
+  var aDur=0;if(hasA){for(i=0;i<A.length;i++){var d_=(o.adur&&o.adur[i]>0)?o.adur[i]:1024;ad.push(d_);aDur+=d_;}} /* adur (opcional): duraciones reales de cada cuadro AAC en ticks del audio */
+  var adl0=(hasA&&o.ac.delay>0&&o.ac.delay<aDur)?o.ac.delay:0;var vst=o.vstart>0?Math.round(o.vstart/1000):0,ast=(hasA&&o.astart>0)?Math.round(o.astart/1000):0;
+  var movDur=Math.max(vst+Math.round((vDur-vShift)*1000/TSV),hasA?ast+Math.round((aDur-adl0)*1000/o.ac.sr):0);
   /* orden de las muestras en mdat (intercaladas por tiempo) */
   var ord=[],vi=0,ai=0;
   while(vi<V.length||ai<A.length){
-    if(ai>=A.length||(vi<V.length&&(reord?Math.round(vi*1e6/o.fps):V[vi].ts)<=A[ai].ts))ord.push({k:"v",i:vi++});else ord.push({k:"a",i:ai++});
+    if(ai>=A.length||(vi<V.length&&(o.dts?o.dts[vi]:(reord?Math.round(vi*1e6/o.fps):V[vi].ts))<=A[ai].ts))ord.push({k:"v",i:vi++});else ord.push({k:"a",i:ai++});
   }
   function rl(arr){var out=[],c=0,last=null;for(var j=0;j<arr.length;j++){if(arr[j]===last)c++;else{if(last!==null)out.push([c,last]);last=arr[j];c=1;}}if(last!==null)out.push([c,last]);return out;}
   function sttsB(arr){var r=rl(arr),p=[u32(r.length)];r.forEach(function(e){p.push(u32(e[0]),u32(e[1]));});return fb.apply(null,["stts",0,0].concat(p));}
   function stszB(L){var p=[u32(0),u32(L.length)];L.forEach(function(d){p.push(u32(d.length));});return fb.apply(null,["stsz",0,0].concat(p));}
   function stcoB(offs){var p=[u32(offs.length)];offs.forEach(function(x){p.push(u32(x));});return fb.apply(null,["stco",0,0].concat(p));}
   function cttsB(a){var r=rl(a),p=[u32(r.length)];r.forEach(function(e){p.push(u32(e[0]),u32(e[1]));});return fb.apply(null,["ctts",0,0].concat(p));}
-  function edts(segMs,mt){return box("edts",fb("elst",0,0,u32(1),u32(segMs),u32(mt>>>0),u16(1),u16(0)));}
+  function edtsN(L){var p=[u32(L.length)];L.forEach(function(e){p.push(u32(e[0]),u32(e[1]>>>0),u16(1),u16(0));});return box("edts",fb.apply(null,["elst",0,0].concat(p)));}
+  function edts(segMs,mt){return edtsN([[segMs,mt]]);}
+  function vEd(){var L=[];if(vst>0)L.push([vst,-1]);if(vShift>0)L.push([Math.round((vDur-vShift)*1000/TSV),vShift]);else if(L.length)L.push([Math.round(vDur*1000/TSV),0]);return L.length?[edtsN(L)]:[];}
+  function aEd(adl){var L=[];if(ast>0)L.push([ast,-1]);if(adl>0)L.push([Math.round((aDur-adl)*1000/o.ac.sr),adl]);else if(L.length)L.push([Math.round(aDur*1000/o.ac.sr),0]);return L.length?[edtsN(L)]:[];}
   var stscB=fb("stsc",0,0,u32(1),u32(1),u32(1),u32(1));
   var dinf=box("dinf",fb("dref",0,0,u32(1),fb("url ",0,1)));
   function hdlr(t,n){return fb("hdlr",0,0,u32(0),str(t),zero(12),str(n),u8(0));}
@@ -8167,11 +8179,11 @@ function mp4Mux(o){
   if(!keys.length)keys.push(1);
   function moov(vo,ao){
     var stblV=box.apply(null,["stbl",fb("stsd",0,0,u32(1),avc1),sttsB(vd),fb.apply(null,["stss",0,0,u32(keys.length)].concat(keys.map(u32)))].concat(cts?[cttsB(cts)]:[]).concat([stscB,stszB(V.map(function(s){return s.d;})),stcoB(vo)]));
-    var trV=box.apply(null,["trak",tkhd(1,movDur,0,o.w,o.h)].concat(vShift>0?[edts(Math.round((vDur-vShift)*1000/TSV),vShift)]:[]).concat([box("mdia",mdhd(TSV,vDur),hdlr("vide","VideoHandler"),box("minf",fb("vmhd",0,1,zero(8)),dinf,stblV))]));
+    var trV=box.apply(null,["trak",tkhd(1,movDur,0,o.w,o.h)].concat(vEd()).concat([box("mdia",mdhd(TSV,vDur),hdlr("vide","VideoHandler"),box("minf",fb("vmhd",0,1,zero(8)),dinf,stblV))]));
     var parts=[fb("mvhd",0,0,u32(0),u32(0),u32(1000),u32(movDur),u32(0x10000),u16(0x100),zero(10),MAT,zero(24),u32(hasA?3:2)),trV];
     if(hasA){
       var stblA=box("stbl",fb("stsd",0,0,u32(1),mp4a),sttsB(ad),stscB,stszB(A.map(function(s){return s.d;})),stcoB(ao));
-      var adl=(o.ac.delay>0&&o.ac.delay<aDur)?o.ac.delay:0;parts.push(box.apply(null,["trak",tkhd(2,movDur,0x100,0,0)].concat(adl>0?[edts(Math.round((aDur-adl)*1000/o.ac.sr),adl)]:[]).concat([box("mdia",mdhd(o.ac.sr,aDur),hdlr("soun","SoundHandler"),box("minf",fb("smhd",0,0,zero(4)),dinf,stblA))])));
+      var adl=(o.ac.delay>0&&o.ac.delay<aDur)?o.ac.delay:0;parts.push(box.apply(null,["trak",tkhd(2,movDur,0x100,0,0)].concat(aEd(adl)).concat([box("mdia",mdhd(o.ac.sr,aDur),hdlr("soun","SoundHandler"),box("minf",fb("smhd",0,0,zero(4)),dinf,stblA))])));
     }
     return box.apply(null,["moov"].concat(parts));
   }
@@ -8183,6 +8195,165 @@ function mp4Mux(o){
   ord.forEach(function(e){parts.push(e.k==="v"?V[e.i].d:A[e.i].d);});
   return new Blob(parts,{type:"video/mp4"});
 }
+/*MP4X-BEGIN r1*/
+/* ===== verificación de MP4 (duración declarada vs real) y re-empaquetado de MP4 fragmentado (MediaRecorder) a MP4 estándar ===== */
+/* Lee un MP4 (progresivo o fragmentado) y devuelve las pistas con su tabla de muestras; no modifica nada. */
+function mp4Parse(u8){
+  var n=u8.length,dv=new DataView(u8.buffer,u8.byteOffset,n),R={ok:false,err:"",top:[],frag:false,moovFirst:false,bad:false,mvhd:null,tracks:[]};
+  function t4(p){return String.fromCharCode(u8[p],u8[p+1],u8[p+2],u8[p+3]);}
+  function g32(p){return dv.getUint32(p);}
+  function i32(p){return dv.getInt32(p);}
+  function g64(p){return dv.getUint32(p)*4294967296+dv.getUint32(p+4);}
+  function rd(s,e){var L=[],p=s,sz,h,t;while(p+8<=e){sz=g32(p);t=t4(p+4);h=8;if(sz===1){if(p+16>e){R.bad=true;break;}sz=g64(p+8);h=16;}else if(sz===0)sz=e-p;if(sz<h||p+sz>e){R.bad=true;break;}L.push({t:t,s:p,e:p+sz,h:h});p+=sz;}return L;}
+  function kid(b){return rd(b.s+b.h,b.e);}
+  function f1(L,t){for(var i=0;i<L.length;i++)if(L[i].t===t)return L[i];return null;}
+  function fa(L,t){return L.filter(function(x){return x.t===t;});}
+  function esd(b){var p=b.s+12,e=b.e,o={asc:null,oti:0,br:0};
+    function ln(){var l=0,c,k=0;do{c=u8[p++];l=(l<<7)|(c&127);k++;}while((c&128)&&k<4);return l;}
+    while(p<e){var tg=u8[p++],L=ln();
+      if(tg===3){p+=2;var fl=u8[p++];if(fl&128)p+=2;if(fl&64)p+=1+u8[p];if(fl&32)p+=2;continue;}
+      if(tg===4){o.oti=u8[p];o.br=g32(p+9);p+=13;continue;}
+      if(tg===5){o.asc=u8.slice(p,p+L);p+=L;continue;}
+      p+=L;}
+    return o;}
+  try{
+    var top=rd(0,n),moov=f1(top,"moov"),mdat=f1(top,"mdat"),mk,mh,v,o,trex={},mvx,byId={};
+    R.top=top.map(function(b){return b.t;});
+    if(!moov){R.err="sin moov";return R;}
+    R.frag=!!f1(top,"moof");R.moovFirst=!mdat||moov.s<mdat.s;
+    mk=kid(moov);mh=f1(mk,"mvhd");if(!mh){R.err="sin mvhd";return R;}
+    v=u8[mh.s+8];o=mh.s+12;R.mvhd=v===1?{ts:g32(o+16),dur:g64(o+20)}:{ts:g32(o+8),dur:g32(o+12)};
+    mvx=f1(mk,"mvex");if(mvx)fa(kid(mvx),"trex").forEach(function(x){var q=x.s+12;trex[g32(q)]={dur:g32(q+8),size:g32(q+12),fl:g32(q+16)};});
+    fa(mk,"trak").forEach(function(tk){
+      var tc=kid(tk),th=f1(tc,"tkhd"),md=f1(tc,"mdia");if(!th||!md)return;
+      var T={id:0,type:"",ts:0,mdDur:0,tkDur:0,w:0,h:0,codec:"",avcC:null,asc:null,ch:0,sr:0,br:0,elst:[],prog:false,sttsN:-1,samples:[]},q,vv,mc,mhd,hd,mi,sb,A,a;
+      vv=u8[th.s+8];q=th.s+12;T.id=g32(q+(vv===1?16:8));T.tkDur=vv===1?g64(q+24):g32(q+16);
+      mc=kid(md);mhd=f1(mc,"mdhd");hd=f1(mc,"hdlr");mi=f1(mc,"minf");if(!mhd||!hd||!mi)return;
+      vv=u8[mhd.s+8];q=mhd.s+12;T.ts=g32(q+(vv===1?16:8));T.mdDur=vv===1?g64(q+20):g32(q+12);T.type=t4(hd.s+16);
+      var ed=f1(tc,"edts");if(ed){var el=f1(kid(ed),"elst");if(el){vv=u8[el.s+8];var cn=g32(el.s+12),p=el.s+16,i;for(i=0;i<cn;i++){if(vv===1){T.elst.push({seg:g64(p),mt:g32(p+8)*4294967296+g32(p+12)});p+=20;}else{T.elst.push({seg:g32(p),mt:i32(p+4)});p+=12;}}}}
+      sb=kid(f1(kid(mi),"stbl")||{s:0,h:0,e:0});
+      var sd=f1(sb,"stsd");
+      if(sd){var es=sd.s+16;T.codec=t4(es+4);var ee=es+g32(es);
+        if(T.codec==="avc1"){T.w=dv.getUint16(es+32);T.h=dv.getUint16(es+34);var ac=f1(rd(es+86,ee),"avcC");if(ac)T.avcC=u8.slice(ac.s+8,ac.e);}
+        else if(T.codec==="mp4a"){T.ch=dv.getUint16(es+24);T.sr=g32(es+32)>>>16;var ek=f1(rd(es+36,ee),"esds");if(ek){var ed2=esd(ek);T.asc=ed2.asc;T.br=ed2.br;T.oti=ed2.oti;}}}
+      var stts=f1(sb,"stts");
+      if(stts){
+        var cnt=g32(stts.s+12),p2=stts.s+16,durs=[],i2,c,d,k;
+        for(i2=0;i2<cnt;i2++){c=g32(p2);d=g32(p2+4);p2+=8;for(k=0;k<c;k++)durs.push(d);}
+        T.sttsN=durs.length;T.prog=durs.length>0;
+        var ctb=f1(sb,"ctts"),cto=null;
+        if(ctb){vv=u8[ctb.s+8];cto=[];var cc=g32(ctb.s+12),p3=ctb.s+16;for(i2=0;i2<cc;i2++){c=g32(p3);d=vv===1?i32(p3+4):g32(p3+4);p3+=8;for(k=0;k<c;k++)cto.push(d);}}
+        var ssb=f1(sb,"stss"),sync=null;if(ssb){sync={};var sc2=g32(ssb.s+12);for(i2=0;i2<sc2;i2++)sync[g32(ssb.s+16+4*i2)]=1;}
+        var sz=f1(sb,"stsz"),cs=g32(sz.s+12),cn2=g32(sz.s+16),sizes=[];for(i2=0;i2<cn2;i2++)sizes.push(cs?cs:g32(sz.s+20+4*i2));
+        var scb=f1(sb,"stsc"),scn=g32(scb.s+12),stsc=[];for(i2=0;i2<scn;i2++)stsc.push([g32(scb.s+16+12*i2),g32(scb.s+20+12*i2)]);
+        var cob=f1(sb,"stco")||f1(sb,"co64"),big=cob.t==="co64",con=g32(cob.s+12),si=0,dts=0,pos,spc,j;
+        for(i2=0;i2<con&&si<cn2;i2++){pos=big?g64(cob.s+16+8*i2):g32(cob.s+16+4*i2);spc=1;for(j=0;j<stsc.length;j++)if(i2+1>=stsc[j][0])spc=stsc[j][1];
+          for(k=0;k<spc&&si<cn2;k++){T.samples.push({off:pos,size:sizes[si],dts:dts,dur:si<durs.length?durs[si]:0,cto:cto&&si<cto.length?cto[si]:0,key:sync?!!sync[si+1]:true});dts+=(si<durs.length?durs[si]:0);pos+=sizes[si];si++;}}
+      }
+      byId[T.id]=T;R.tracks.push(T);
+    });
+    if(R.frag){
+      var nxt={};
+      top.forEach(function(mf){
+        if(mf.t!=="moof")return;
+        fa(kid(mf),"traf").forEach(function(tf){
+          var tc=kid(tf),th=f1(tc,"tfhd");if(!th)return;
+          var fl=g32(th.s+8)&16777215,id=g32(th.s+12),p=th.s+16,base=mf.s,dd=0,ds=0,df=0,T=byId[id],tr=trex[id]||{dur:0,size:0,fl:0};
+          dd=tr.dur;ds=tr.size;df=tr.fl;
+          if(fl&1){base=g64(p);p+=8;}if(fl&2)p+=4;if(fl&8){dd=g32(p);p+=4;}if(fl&16){ds=g32(p);p+=4;}if(fl&32){df=g32(p);p+=4;}
+          if(!T)return;
+          var td=f1(tc,"tfdt");if(td){nxt[id]=u8[td.s+8]===1?g64(td.s+12):g32(td.s+12);}
+          var cur=nxt[id]||0;
+          fa(tc,"trun").forEach(function(ru){
+            var vr=u8[ru.s+8],rf=g32(ru.s+8)&16777215,cn=g32(ru.s+12),q=ru.s+16,doff=0,fsf=null,i,d,s,f,c,ps;
+            if(rf&1){doff=i32(q);q+=4;}if(rf&4){fsf=g32(q);q+=4;}
+            ps=base+doff;
+            for(i=0;i<cn;i++){d=dd;s=ds;f=df;c=0;
+              if(rf&256){d=g32(q);q+=4;}if(rf&512){s=g32(q);q+=4;}
+              if(rf&1024){f=g32(q);q+=4;}else if(i===0&&fsf!==null)f=fsf;
+              if(rf&2048){c=vr===1?i32(q):g32(q);q+=4;}
+              T.samples.push({off:ps,size:s,dts:cur,dur:d,cto:c,key:!(f&65536)});ps+=s;cur+=d;}
+          });
+          nxt[id]=cur;
+        });
+      });
+    }
+    R.ok=R.tracks.length>0;if(!R.ok)R.err="sin pistas";
+  }catch(e){R.ok=false;R.err="error de lectura: "+(e&&e.message||e);}
+  return R;
+}
+/* Compara la duración declarada con la real (suma de muestras) y revisa la coherencia de las tablas. exp = duración esperada en s (opcional). */
+function mp4Check(u8,exp){
+  var P=mp4Parse(u8),E=[],W=[],info={frag:false,moovFirst:false,declared:0,real:0,expected:exp||0,tracks:[]},n=u8.length;
+  if(!P.ok)return {ok:false,errors:["MP4 ilegible: "+(P.err||"estructura inválida")],warns:[],info:info,parsed:P};
+  if(P.bad)E.push("caja truncada o inválida");
+  info.frag=P.frag;info.moovFirst=P.moovFirst;
+  var mts=P.mvhd.ts||1,declared=P.mvhd.dur/mts,movie=0;info.declared=declared;
+  if(P.frag)E.push("MP4 fragmentado (moof): sin duración declarada en varios reproductores");
+  P.tracks.forEach(function(T){
+    var ts=T.ts||1,s=T.samples,m=s.length,i,sum=0,ini=Infinity,fin=-Infinity,keys=0,lastKey=-1,maxGap=0,off=0,mono=true,last=-1;
+    if(!m){E.push("pista "+T.type+" sin muestras");return;}
+    for(i=0;i<m;i++){var x=s[i];sum+=x.dur;if(x.dts+x.cto<ini)ini=x.dts+x.cto;if(x.dts+x.cto+x.dur>fin)fin=x.dts+x.cto+x.dur;
+      if(x.key){keys++;if(lastKey>=0&&x.dts-lastKey>maxGap)maxGap=x.dts-lastKey;lastKey=x.dts;}
+      if(x.off<0||x.size<=0||x.off+x.size>n)off++;if(x.off<=last)mono=false;last=x.off;}
+    var real=sum/ts,span=(fin-ini)/ts,play=span;
+    if(T.elst.length){var sg=0;T.elst.forEach(function(e){sg+=e.seg;});play=sg/mts;
+      T.elst.forEach(function(e){if(e.mt>=0&&e.mt>T.mdDur)E.push("pista "+T.type+": elst con media_time fuera de la pista");});}
+    if(play>movie)movie=play;
+    info.tracks.push({type:T.type,codec:T.codec,n:m,ts:ts,mdhd:T.mdDur/ts,tkhd:T.tkDur/mts,real:real,span:span,play:play,keys:keys,maxKeyGap:maxGap/ts,elst:T.elst.length});
+    if(T.prog&&T.sttsN!==m)E.push("pista "+T.type+": stts ("+T.sttsN+") y stsz ("+m+") no coinciden");
+    if(off)E.push("pista "+T.type+": "+off+" muestras fuera del archivo");
+    if(!mono)W.push("pista "+T.type+": offsets de muestras no crecientes");
+    if(Math.abs(T.mdDur-sum)>ts*0.05)E.push("pista "+T.type+": mdhd "+(T.mdDur/ts).toFixed(3)+" s ≠ suma de muestras "+real.toFixed(3)+" s");
+    if(T.type==="vide"){if(!s[0].key)E.push("el primer cuadro de video no es clave");if(maxGap/ts>10)W.push("claves separadas por "+(maxGap/ts).toFixed(1)+" s");}
+    if(T.prog){var mx=0;for(i=0;i<m;i++)if(s[i].cto>mx)mx=s[i].cto;if(mx/ts>2)W.push("pista "+T.type+": offsets de composición de "+(mx/ts).toFixed(1)+" s");}
+  });
+  info.real=movie;
+  if(declared<=0)E.push("duración declarada 0 (mvhd)");
+  else{var tol=Math.max(0.12,0.01*movie);
+    if(Math.abs(declared-movie)>tol)E.push("duración declarada "+declared.toFixed(3)+" s ≠ real "+movie.toFixed(3)+" s");
+    P.tracks.forEach(function(T){if(T.tkDur<=0&&T.samples.length)E.push("pista "+T.type+": tkhd con duración 0");else if(T.tkDur/mts>declared+tol)E.push("pista "+T.type+": tkhd "+(T.tkDur/mts).toFixed(3)+" s supera la duración declarada");});
+    info.tracks.forEach(function(t){if(t.elst&&t.play<t.span-tol)E.push("pista "+t.type+": la edit list (elst) cubre "+t.play.toFixed(3)+" s pero las muestras duran "+t.span.toFixed(3)+" s");if(t.type==="vide"&&Math.abs(t.tkhd-t.play)>tol&&Math.abs(t.tkhd-declared)>tol&&t.tkhd>0)E.push("video: tkhd "+t.tkhd.toFixed(3)+" s ≠ real "+t.play.toFixed(3)+" s");});}
+  var vt=info.tracks.filter(function(t){return t.type==="vide";})[0],at=info.tracks.filter(function(t){return t.type==="soun";})[0];
+  if(vt&&at&&Math.abs(vt.play-at.play)>0.35)W.push("video ("+vt.play.toFixed(2)+" s) y audio ("+at.play.toFixed(2)+" s) difieren");
+  if(!P.moovFirst)W.push("moov después de mdat (no optimizado para reproducción inmediata)");
+  if(exp>0&&Math.abs(movie-exp)>Math.max(1,0.06*exp))W.push("duración real "+movie.toFixed(2)+" s lejos de la esperada "+exp.toFixed(2)+" s");
+  return {ok:E.length===0,errors:E,warns:W,info:info,parsed:P};
+}
+/* Convierte un MP4 fragmentado (MediaRecorder de Chrome) en un MP4 estándar con las mismas muestras (sin recodificar), moov al inicio y duraciones exactas. */
+function mp4Defrag(u8){
+  var P=mp4Parse(u8);if(!P.ok)return {ok:false,why:"ilegible: "+P.err};if(!P.frag)return {ok:false,why:"no es fragmentado"};
+  var vt=null,at=null,i;P.tracks.forEach(function(T){if(T.type==="vide"&&!vt)vt=T;else if(T.type==="soun"&&!at)at=T;else if(T.samples.length)P.extra=true;});
+  if(!vt||vt.codec!=="avc1"||!vt.avcC||!vt.samples.length)return {ok:false,why:"video no es H.264 avc1"};
+  if(P.extra)return {ok:false,why:"pistas adicionales"};
+  if(at&&(at.codec!=="mp4a"||!at.asc||at.oti!==64||!at.samples.length))return {ok:false,why:"audio no es AAC mp4a"};
+  var vs=vt.samples,as=at?at.samples:[];
+  if(at){if(at.ts!==at.sr)return {ok:false,why:"audio con timescale distinto de la frecuencia de muestreo"};for(i=0;i<as.length;i++)if(!(as[i].dur>0)||as[i].dur>at.sr*10)return {ok:false,why:"audio con duraciones de cuadro inválidas"};}
+  var vT=vt.ts,aT=at?at.ts:1,v0=vs[0].dts*1e6/vT,a0=at?as[0].dts*1e6/aT:Infinity,T0=Math.min(v0,a0);
+  var V=[],dts=[],A=[],ptsMin=Infinity;
+  for(i=0;i<vs.length;i++){var pts=(vs[i].dts+vs[i].cto)*1e6/vT;V.push({d:u8.subarray(vs[i].off,vs[i].off+vs[i].size),ts:Math.round(pts-T0),key:vs[i].key});dts.push(Math.round(vs[i].dts*1e6/vT-T0));}
+  for(i=0;i<as.length;i++)A.push({d:u8.subarray(as[i].off,as[i].off+as[i].size),ts:Math.round(as[i].dts*1e6/aT-T0)});
+  var last=vs[vs.length-1],fps=Math.max(1,Math.round(vT/Math.max(1,(vs.length>1?(last.dts-vs[0].dts)/(vs.length-1):last.dur))));
+  var blob=mp4Mux({w:vt.w,h:vt.h,fps:fps,vdesc:vt.avcC,vs:V,dts:dts,lastDur:last.dur*1e6/vT,vstart:dts[0],
+    ac:at?{sr:at.sr||aT,ch:at.ch||2,desc:at.asc,br:at.br||128000,delay:0}:null,as:A,adur:at?as.map(function(x){return x.dur;}):null,astart:at?A[0].ts:0});
+  return {ok:true,blob:blob,info:{vn:V.length,an:A.length,vstartMs:Math.round(dts[0]/1000),astartMs:at?Math.round(A[0].ts/1000):0}};
+}
+/* Verifica el blob exportado; si es un MP4 con problemas de duración, intenta re-empaquetarlo. Nunca empeora: si no puede, devuelve el original. */
+async function mp4Fix(blob,exp){
+  var r={blob:blob,state:"ok",msg:"",before:null,after:null};
+  try{
+    var u8=new Uint8Array(await blob.arrayBuffer()),c=mp4Check(u8,exp);r.before={errors:c.errors,warns:c.warns,info:c.info};
+    if(c.ok){r.after=r.before;return r;}
+    var d=mp4Defrag(u8);
+    if(!d.ok){r.state="sin-reempaquetar";r.msg=d.why;return r;}
+    var c2=mp4Check(new Uint8Array(await d.blob.arrayBuffer()),exp);r.after={errors:c2.errors,warns:c2.warns,info:c2.info};
+    if(c2.ok){r.blob=d.blob;r.state="reempaquetado";return r;}
+    r.state="reempaquetado-invalido";r.msg=c2.errors.join("; ");
+  }catch(e){r.state="error";r.msg=String(e&&e.message||e).slice(0,160);}
+  return r;
+}
+function mp4Log(r,via){try{if(!r||r.state==="ok"||!window.fabLog)return;var b=r.before||{};fabLog("mp4-"+r.state,(b.errors||[]).slice(0,3).join("; ")||r.msg,via+" decl="+(b.info&&b.info.declared)+" real="+(b.info&&b.info.real)+(r.msg?" | "+r.msg:""));}catch(e){}}
+/*MP4X-END*/
 /* retraso (relleno inicial) del codificador AAC del dispositivo: se mide codificando un clic y decodificándolo; si no se puede medir con certeza, 0 */
 async function aacDelay(sr){
   try{
@@ -8285,6 +8456,8 @@ async function recordFast(){
     await venc.flush();if(ferr)throw ferr;
     if(!vS.length||!vdesc)throw new Error("sin video");
     var blob=mp4Mux({w:W,h:H,fps:30,vdesc:vdesc,vs:vS,ac:needA?{sr:sr,ch:2,desc:adesc,br:128000,delay:adly}:null,as:aS});vS.length=0;aS.length=0;
+    var fchk=mp4Check(new Uint8Array(await blob.arrayBuffer()),total);
+    if(!fchk.ok){try{fabLog("mp4-rapido-invalido",fchk.errors.slice(0,3).join("; "));}catch(e4){}throw new Error("MP4 inválido: "+fchk.errors[0]);}
     cleanup();
     fxFinish(blob);
     return true;
